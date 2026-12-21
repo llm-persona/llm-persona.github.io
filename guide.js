@@ -1,27 +1,56 @@
 const $ = (id) => document.getElementById(id);
-const paths = {
-  left: 'M19 12H5m7-7-7 7 7 7',
-  right: 'M5 12h14m-7-7 7 7-7 7',
-  next: 'm9 6 6 6-6 6',
-  external: 'M6 18 18 6M6 6h12v12',
-  close: 'm6 6 12 12M6 18 18 6',
-  chat: 'M20 11c0 5-4 8-9 8l-7 2 1-5a8 8 0 1 1 15-5ZM8 11l2 2 5-5',
-  history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2',
-  population: 'M2 20h20M2 17c7 0 5-13 10-13s3 13 10 13M12 9v1m0 3v1m0 3v1',
-  study: 'M3 3v18h18M7 16v-5m5 5V6m5 10V9',
-  book: 'M12 6C9 4 5 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
-  cart: 'M2 3h3l3 13h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
-  table: 'M3 4h18v16H3ZM3 9h18M3 14h18M9 9v11',
-  person: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0',
-  need: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-5 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 12h.01',
-  image: 'M3 4h18v16H3Zm0 13 5-5 3 3 4-6 6 8M9 8H8',
-  screen: 'M2 4h20v13H2ZM8 21h8m-4-4v4',
+// SVG elements from lucide-static 1.94.0 (https://lucide.dev/icons/).
+// The Lucide and Feather notices are included in assets/lucide-LICENSE.txt.
+const lucide = {
+  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
+  'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+  'chevron-right': '<path d="m9 18 6-6-6-6" />',
+  'external-link':
+    '<path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />',
+  x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+  'message-circle-check':
+    '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /><path d="m16 9-5.5 5.5L8 12" />',
+  history:
+    '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" />',
+  'chart-bell-curve': '<path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M7 16c3.5 0 2.5-10 6-10s2.5 10 6 10" />',
+  'chart-column':
+    '<path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" />',
+  'book-open':
+    '<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',
+  'shopping-cart':
+    '<path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /><circle cx="18" cy="20" r="2" /><circle cx="8" cy="20" r="2" />',
+  table:
+    '<path d="M12 3v18" /><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" />',
+  'user-round': '<circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" />',
+  target: '<circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" />',
+  image:
+    '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />',
+  monitor:
+    '<rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" />',
+  captions:
+    '<rect width="18" height="14" x="3" y="5" rx="2" ry="2" /><path d="M7 15h4m4 0h2M7 11h2m4 0h4" />',
+  'clipboard-list':
+    '<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" />',
+  'spell-check': '<path d="m20 15-5.5 5.5L12 18" /><path d="m4 16 6-12 5.115 10.23" /><path d="M6 12h8" />',
+  'message-circle':
+    '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />',
+  palette:
+    '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />',
+  'arrow-up': '<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />',
+  'arrow-down': '<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />',
+  'chevrons-up-down': '<path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" />',
 };
-const icon = (id, size = 20) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
+const icon = (name, size = 20) =>
+  `<svg class="lucide lucide-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lucide[name]}</svg>`;
 document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
 const groups = [
-  ['Judgments', 'chat', 1, 3, 'How do persona framing and task relevance affect LLM judgment?'],
+  [
+    'Judgments',
+    'message-circle-check',
+    1,
+    3,
+    'How do persona framing and task relevance affect LLM judgment?',
+  ],
   [
     'Personal history',
     'history',
@@ -31,17 +60,21 @@ const groups = [
   ],
   [
     'Population distributions',
-    'population',
+    'chart-bell-curve',
     8,
     11,
     'How should LLMs be used to estimate the distribution of opinions?',
   ],
 ];
 const scenarios = {
-  easier: ['Spanish readability', 'book', 'Can the model identify difficult words in Spanish sentences?'],
+  easier: [
+    'Spanish readability',
+    'book-open',
+    'Can the model identify difficult words in Spanish sentences?',
+  ],
   dark_patterns: [
     'Online shopping',
-    'cart',
+    'shopping-cart',
     'Does a shopping interface use a dark pattern to influence the buyer?',
   ],
   tabular_accessibility: [
@@ -49,36 +82,40 @@ const scenarios = {
     'table',
     'Can a blind reader navigate this table correctly with a screen reader?',
   ],
-  autalic: ['Online comments', 'chat', 'Does a comment use ableist language about autism?'],
+  autalic: ['Online comments', 'message-circle', 'Does a comment use ableist language about autism?'],
   dhh_word_complexity: [
     'Word complexity',
-    'book',
+    'spell-check',
     'How difficult would a deaf or hard-of-hearing reader find an English word?',
   ],
   caption_occlusion: [
     'Live TV captions',
-    'screen',
+    'captions',
     'How important is the part of the picture hidden by a live caption?',
   ],
-  'popquorn-politeness': ['Politeness', 'chat', 'How polite would a particular reader find a request?'],
+  'popquorn-politeness': [
+    'Politeness',
+    'message-circle',
+    'How polite would a particular reader find a request?',
+  ],
   'popquorn-offensiveness': [
     'Offensive language',
-    'chat',
+    'message-circle',
     'How offensive would a particular reader find a comment?',
   ],
   'aesthetics-distributions': [
     'Website appeal',
-    'screen',
+    'monitor',
     'How visually appealing is a webpage at first glance?',
   ],
   'cvd-figures': [
     'Color accessibility',
-    'image',
+    'palette',
     'How accessible is a figure to a viewer with a color vision deficiency?',
   ],
   centering: [
     'Usability survey',
-    'table',
+    'clipboard-list',
     'How strongly do respondents agree with a usability survey statement?',
   ],
   contextref: [
@@ -304,7 +341,7 @@ function comparisonTable() {
       )
       .join('');
     return `<button type="button" class="summary-row" aria-label="${title}. ${catalog[id].mode}. ${label}" aria-controls="example">
-      <span class="task">${icon(mark, 20)}<span>${title}${modality(id)}</span>${icon('next', 16)}</span>${data}
+      <span class="task">${icon(mark, 20)}<span>${title}${modality(id)}</span>${icon('chevron-right', 16)}</span>${data}
     </button>`;
   });
   const panel = $('comparisons');
@@ -328,7 +365,7 @@ function comparisonTable() {
     $('detail').innerHTML =
       g <= 3 ? promptExamples(id, view, results) : g <= 7 ? historyExample(results) : chartExamples(id, view);
     $('source-link').href = '#g' + g + '/datasets/' + id;
-    $('source-link').innerHTML = 'View ' + catalog[id].name + ' results ' + icon('right', 18);
+    $('source-link').innerHTML = 'View ' + catalog[id].name + ' results ' + icon('arrow-right', 18);
     if (announce)
       $('live').textContent = title + '. ' + $('question').innerText + ' ' + $('detail').innerText;
   }
@@ -364,7 +401,7 @@ function promptExamples(id, view, values) {
     .map((q, i) => {
       const quote = (q ? 'This user needs ' : 'You are ') + prompts[q] + '.';
       const delta = relative(values[i + 1], values[0]);
-      return `<div class="sample"><h5>${icon(q ? 'need' : 'person', 19)}${view.columns[i + 1]}</h5>
+      return `<div class="sample"><h5>${icon(q ? 'target' : 'user-round', 19)}${view.columns[i + 1]}</h5>
       <blockquote>“${quote}”</blockquote><div class="difference"><b>${changeText(delta)}</b> vs. neutral</div></div>`;
     })
     .join('')}</div>`;
@@ -472,7 +509,7 @@ function show(selected) {
   $('experiment').textContent = experiment;
   $('result').textContent = finding;
   $('continue').innerHTML =
-    (g < 11 ? 'Next · ' + lessons[g + 1][0] : 'Back to the first guideline') + icon('right');
+    (g < 11 ? 'Next · ' + lessons[g + 1][0] : 'Back to the first guideline') + icon('arrow-right');
   if (inDatasets) datasetList(groups, selected);
   else comparisonTable();
 }
@@ -489,10 +526,10 @@ for (const [name, mark, start, end, question] of groups) {
       'beforeend',
       `<tr class="guideline-row">
       <th scope="row"><a href="#g${i}"><span>G${i}</span>${title}</a></th>
-      <td><div>${experiments}${icon('right', 19)}</div></td>
+      <td><div>${experiments}${icon('arrow-right', 19)}</div></td>
     </tr>`,
     );
-    links += `<a href="#g${i}"><span>G${i}</span>${lessons[i][0]}${icon('next', 16)}</a>`;
+    links += `<a href="#g${i}"><span>G${i}</span>${lessons[i][0]}${icon('chevron-right', 16)}</a>`;
     choices += `<option value="${i}">G${i} · ${lessons[i][0]}</option>`;
   }
   $('contents').insertAdjacentHTML(

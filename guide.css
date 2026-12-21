@@ -1450,33 +1450,11 @@ figcaption {
   outline-offset: 0;
 }
 .sort-arrow {
-  width: 12px;
-  flex: none;
   display: inline-flex;
-  flex-direction: column;
-  gap: 3px;
-  align-items: center;
-  justify-content: center;
+  flex: none;
 }
-.sort-arrow:before,
-.sort-arrow:after {
-  content: '';
-  border-inline: 4px solid transparent;
-  opacity: 0.72;
-}
-.sort-arrow:before {
-  border-bottom: 5px solid currentColor;
-}
-.sort-arrow:after {
-  border-top: 5px solid currentColor;
-}
-[data-order='ascending'] .sort-arrow:after,
-[data-order='descending'] .sort-arrow:before {
-  opacity: 0.12;
-}
-[data-order='ascending'] .sort-arrow:before,
-[data-order='descending'] .sort-arrow:after {
-  opacity: 1;
+[data-order='none'] .sort-arrow {
+  opacity: 0.78;
 }
 .ds-keys > .sort-key:first-child,
 .outcomes th:first-child .sort-key {

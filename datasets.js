@@ -200,7 +200,7 @@ function outcomeTitle(key) {
 }
 function modality(id) {
   const mode = catalog[id].mode;
-  return `<span class="modality">${icon(mode === textInput ? 'book' : 'image', 16)}${mode}</span>`;
+  return `<span class="modality">${icon(mode === textInput ? 'book-open' : 'image', 16)}${mode}</span>`;
 }
 function dataGroups() {
   const groups = [];
@@ -542,7 +542,7 @@ function renderGroup({ title, ids }, selected) {
       const label = nums.map((v, i) => columns[i].label + ' ' + columns[i].format(v)).join(', ');
       return `<details data-id="${id}" ${selected.has(id) ? 'open' : ''}>
       <summary aria-label="${catalog[id].name}, ${catalog[id].mode}. ${label}">
-      <span class="ds-title">${icon('next', 18)}<span>${catalog[id].name}${modality(id)}</span></span>
+      <span class="ds-title">${icon('chevron-right', 18)}<span>${catalog[id].name}${modality(id)}</span></span>
       ${nums.map((v, i) => `<span class="ds-value" data-value="${v ?? ''}">${numberCell(data, columns[i], v)}</span>`).join('')}
       </summary>${taskResults(id)}</details>`;
     })
@@ -569,6 +569,11 @@ function defaultSort(section, nested) {
     11: ['Mean rating', 1],
   }[g];
   return { label, direction };
+}
+function setSortIcon(button, direction) {
+  button.dataset.order = direction;
+  const symbol = { ascending: 'arrow-up', descending: 'arrow-down', none: 'chevrons-up-down' };
+  button.querySelector('.sort-arrow').innerHTML = icon(symbol[direction], 16);
 }
 function activateSort(section, choices) {
   const nested = section.classList.contains('task-chart');
@@ -609,7 +614,7 @@ function activateSort(section, choices) {
     }
     keys.forEach((key, i) => {
       const state = i === index ? direction : 'none';
-      key.dataset.order = state;
+      setSortIcon(key, state);
       key.setAttribute(
         'aria-label',
         key.textContent +
@@ -623,7 +628,7 @@ function activateSort(section, choices) {
       }
     });
     select.value = index;
-    reverse.dataset.order = direction;
+    setSortIcon(reverse, direction);
     reverse.setAttribute(
       'aria-label',
       keys[index].textContent + ' sorted ' + direction + '. Reverse sort order',
@@ -793,7 +798,7 @@ function initLibrary() {
             count === null
               ? '<span class="sr">Participant count unavailable</span><b aria-hidden="true" title="Participant count unavailable">—</b>'
               : count.toLocaleString('en-US');
-          return `<section class="library-row"><div class="lib-name${shade('name')}"><h2>${name}</h2><a href="${url}" class="citation" target="_blank" rel="noopener" aria-label="${name} source, ${cite} (opens in a new tab)">${cite} ${icon('external', 16)}</a></div>
+          return `<section class="library-row"><div class="lib-name${shade('name')}"><h2>${name}</h2><a href="${url}" class="citation" target="_blank" rel="noopener" aria-label="${name} source, ${cite} (opens in a new tab)">${cite} ${icon('external-link', 16)}</a></div>
      <div class="lib-task">${modality(id)}<p>${task}</p></div>
      <div class="lib-total${shade('items')}">${n} <span>${exp.value || 'unique'} items</span><i style="--size:${(n / peak) * 100}%" aria-hidden="true"></i></div>
      <div class="lib-people${shade('people')}">${participantText} <span aria-hidden="true">people</span>${count === null ? '' : '<b class="sr"> people</b>'}</div>
@@ -803,7 +808,7 @@ function initLibrary() {
       (count ? '' : '<p class="empty">No datasets match. Try a different search or filter.</p>');
     for (const button of list.querySelectorAll('button')) {
       const key = button.dataset.sort;
-      button.dataset.order = key === field ? (order === 1 ? 'ascending' : 'descending') : 'none';
+      setSortIcon(button, key === field ? (order === 1 ? 'ascending' : 'descending') : 'none');
       button.onclick = () => {
         order = key === field ? -order : key === 'name' ? 1 : -1;
         field = key;
