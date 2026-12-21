@@ -21,9 +21,21 @@ const icon = (id, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
 document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
 const groups = [
-  ['Judgments', 'chat', 1, 3],
-  ['Personal history', 'history', 4, 7],
-  ['Population distributions', 'population', 8, 11],
+  ['Judgments', 'chat', 1, 3, 'How do persona framing and task relevance affect LLM judgment?'],
+  [
+    'Personal history',
+    'history',
+    4,
+    7,
+    'How should a user’s rating history be used for personalized prediction?',
+  ],
+  [
+    'Population distributions',
+    'population',
+    8,
+    11,
+    'How should LLMs be used to estimate the distribution of opinions?',
+  ],
 ];
 const scenarios = {
   easier: ['Spanish readability', 'book', 'Can the model identify difficult words in Spanish sentences?'],
@@ -464,10 +476,22 @@ function show(selected) {
   if (inDatasets) datasetList(groups, selected);
   else comparisonTable();
 }
-for (const [name, mark, start, end] of groups) {
+for (const [name, mark, start, end, question] of groups) {
+  const section = $('guideline-index').createTBody();
+  section.innerHTML = `<tr class="topic"><th scope="rowgroup" colspan="2"><div>
+    <strong>${icon(mark, 22)}${name}</strong><span>${question}</span>
+    </div></th></tr>`;
   let links = '',
     choices = '';
   for (let i = start; i <= end; i++) {
+    const [, title, , experiments] = lessons[i];
+    section.insertAdjacentHTML(
+      'beforeend',
+      `<tr class="guideline-row">
+      <th scope="row"><a href="#g${i}"><span>G${i}</span>${title}</a></th>
+      <td><div>${experiments}${icon('right', 19)}</div></td>
+    </tr>`,
+    );
     links += `<a href="#g${i}"><span>G${i}</span>${lessons[i][0]}${icon('next', 16)}</a>`;
     choices += `<option value="${i}">G${i} · ${lessons[i][0]}</option>`;
   }
@@ -477,31 +501,40 @@ for (const [name, mark, start, end] of groups) {
   );
   $('choose').insertAdjacentHTML('beforeend', `<optgroup label="${name}">${choices}</optgroup>`);
 }
+const homeTitle = document.title;
+const skip = document.querySelector('.skip');
+const explore = document.querySelector('.explore');
+skip.onclick = (event) => {
+  event.preventDefault();
+  const target = document.querySelector(skip.hash);
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start' });
+};
 function readHash() {
-  const library = ['#datasets', '#library-title'].includes(location.hash);
-  $('library').hidden = !library;
-  $('guide').hidden = library;
-  document.querySelector('.hero').hidden = library;
-  document.querySelector('.skip').href = library ? '#library-title' : '#lesson';
-  document.querySelector('.skip').textContent = library
-    ? 'Skip to datasets'
-    : 'Skip to the current guideline';
-  $('library-link').setAttribute('aria-current', library ? 'page' : 'false');
-  document.querySelector('.explore').setAttribute('aria-current', library ? 'false' : 'page');
-  if (library) {
-    document.title = 'Datasets · Persona Guide';
-    if (!$('library-list').children.length) initLibrary();
-    $('library-title').focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-    return;
-  }
-
   const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?)?$/);
+  const library = location.hash === '#datasets';
+  const home = !route && !library;
+  $('home').hidden = !home;
+  $('library').hidden = !library;
+  $('guide').hidden = !route;
+  skip.href = home ? '#guideline-index' : library ? '#library-title' : '#lesson';
+  skip.textContent = home
+    ? 'Skip to the guidelines table'
+    : library
+      ? 'Skip to datasets'
+      : 'Skip to the current guideline';
+  const current = home ? $('home-link') : library ? $('library-link') : explore;
+  for (const a of document.querySelectorAll('.page-links a')) {
+    if (a === current) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
   if (!route) {
-    if (!location.hash) {
-      g = 1;
-      inDatasets = false;
-      show();
+    document.body.classList.remove('browsing');
+    document.title = home ? homeTitle : 'Datasets · Persona Guide';
+    if (library && !$('library-list').children.length) initLibrary();
+    if (location.hash) {
+      $(home ? 'home-title' : 'library-title').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
     }
     return;
   }
@@ -520,8 +553,7 @@ function readHash() {
   } else {
     $('live').textContent = document.title + '. ' + $('heading').textContent;
   }
-  if (inDatasets || origin.id === 'overview-link') window.scrollTo(0, 0);
-  else $('guide').scrollIntoView();
+  window.scrollTo(0, 0);
 }
 function go(n) {
   const hash = '#g' + (((n + 10) % 11) + 1) + (inDatasets ? '/datasets' : '');
@@ -538,9 +570,4 @@ $('study').onclick = (e) => {
     $('study').close();
 };
 window.addEventListener('hashchange', readHash);
-if (
-  ['#datasets', '#library-title'].includes(location.hash) ||
-  /^#g(?:[1-9]|1[01])(?:\/datasets(?:\/[a-z0-9_-]+)?)?$/.test(location.hash)
-)
-  readHash();
-else show();
+readHash();

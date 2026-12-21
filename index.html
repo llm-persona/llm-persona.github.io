@@ -15,16 +15,19 @@
     <script defer src="guide.js"></script>
   </head>
   <body>
-    <a class="skip" href="#lesson">Skip to the current guideline</a>
+    <a class="skip" href="#guideline-index">Skip to the guidelines table</a>
     <header>
       <div class="wrap top">
-        <a href="./index.html" class="brand"
+        <a href="#home" class="brand"
           ><img alt="" src="assets/mark.svg" width="38" height="38" />Persona Guide</a
         >
         <nav aria-label="Main">
-          <a class="explore" href="#g1" aria-current="page">Guidelines</a
-          ><a id="library-link" href="#datasets">Datasets</a
-          ><button id="about"><span>About the study</span><span>Study</span></button>
+          <div class="page-links">
+            <a id="home-link" href="#home" aria-current="page">Home</a>
+            <a class="explore" href="#g1">Guidelines</a>
+            <a id="library-link" href="#datasets">Datasets</a>
+          </div>
+          <button id="about"><span>About the study</span><span>Study</span></button>
           <a
             href="https://doi.org/10.1145/3856830.3877159"
             target="_blank"
@@ -61,19 +64,35 @@
         </p>
         <div id="library-list"></div>
       </section>
-      <div class="hero">
-        <div class="wrap">
-          <div>
-            <h1>Using LLM-based <em>personas</em></h1>
-            <p>
-              Guidelines for Using LLM-Based Personas in Automated Evaluation:
-              <span>Lessons from 27 Human-Centered Datasets</span>
-            </p>
+      <section id="home" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="wrap">
+            <div>
+              <h1 id="home-title" tabindex="-1">Using LLM-based <em>personas</em></h1>
+              <p>
+                Guidelines for Using LLM-Based Personas in Automated Evaluation:
+                <span>Lessons from 27 Human-Centered Datasets</span>
+              </p>
+            </div>
+            <img src="assets/portraits.svg" alt="" width="510" height="244" />
           </div>
-          <img src="assets/portraits.svg" alt="" width="510" height="244" />
         </div>
-      </div>
-      <div class="wrap layout" id="guide">
+        <div class="wrap landing-table">
+          <table id="guideline-index" tabindex="-1">
+            <caption class="sr">
+              Guidelines by research question and supporting experiments
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Guidelines</th>
+                <th scope="col">Experiments</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </section>
+      <div class="wrap layout" id="guide" hidden>
+        <h1 class="sr">Guidelines for using LLM-based personas</h1>
         <nav aria-label="Guidelines by research question">
           <div id="contents"><h2 class="sr">Browse guidelines</h2></div>
           <label class="picker"
