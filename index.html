@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Persona Guide · Using LLM-based personas in automated evaluation</title>
+    <meta
+      name="description"
+      content="Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments."
+    />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="guide.css" />
+    <script defer src="data.js"></script>
+    <script defer src="datasets.js"></script>
+    <script defer src="guide.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#lesson">Skip to the current guideline</a>
+    <header>
+      <div class="wrap top">
+        <a href="./index.html" class="brand"
+          ><img alt="" src="assets/mark.svg" width="38" height="38" />Persona Guide</a
+        >
+        <nav aria-label="Main">
+          <a class="explore" href="#g1" aria-current="page">Guidelines</a
+          ><a id="library-link" href="#datasets">Datasets</a
+          ><button id="about"><span>About the study</span><span>Study</span></button>
+          <a
+            href="paper.pdf"
+            target="_blank"
+            rel="noopener"
+            class="paper"
+            aria-label="Read paper (PDF, opens in a new tab)"
+            ><span>Read paper</span><span>Paper</span> <span data-icon="external"></span
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="wrap library" id="library" aria-labelledby="library-title" hidden>
+        <h1 tabindex="-1" id="library-title">Datasets</h1>
+        <p id="library-summary"></p>
+        <div class="library-tools">
+          <input
+            type="search"
+            aria-label="Search datasets, tasks or authors"
+            id="library-search"
+            placeholder="Search datasets, tasks, authors"
+          />
+          <select id="library-mode" aria-label="Filter datasets by modality">
+            <option value="">All modalities</option>
+            <option>Image</option>
+            <option>Text</option>
+          </select>
+          <select id="library-exp" aria-label="Filter datasets by experiment">
+            <option value="">All experiments</option>
+          </select>
+        </div>
+        <p class="library-help">
+          Select an experiment’s item count to explore its results. Some items appear in multiple experiments.
+        </p>
+        <div id="library-list"></div>
+      </section>
+      <div class="hero">
+        <div class="wrap">
+          <div>
+            <h1>Using LLM-based <em>personas</em></h1>
+            <p>
+              Explore 11 guidelines for automated evaluation, drawn from six experiments across 27
+              human-centered datasets.
+            </p>
+          </div>
+          <img src="assets/portraits.svg" alt="" width="510" height="244" />
+        </div>
+      </div>
+      <div class="wrap layout" id="guide">
+        <nav aria-label="Guidelines by research question">
+          <div id="contents"><h2 class="sr">Browse guidelines</h2></div>
+          <label class="picker"
+            ><span>Choose a guideline</span
+            ><select id="choose"></select
+          ></label>
+        </nav>
+        <article id="lesson" tabindex="-1" aria-labelledby="heading">
+          <div class="line">
+            <div class="progress"><span id="number"></span><span id="ticks" aria-hidden="true"></span></div>
+            <div class="arrows">
+              <button aria-label="Previous guideline" id="prev" data-icon="left"></button
+              ><button aria-label="Next guideline" id="next" data-icon="right"></button>
+            </div>
+          </div>
+          <h2 id="heading"></h2>
+          <p id="lead"></p>
+          <div class="views" role="navigation" aria-label="Guideline views">
+            <a id="overview-link">Overview</a>
+            <a id="dataset-link">Dataset results <span id="dataset-count"></span></a>
+          </div>
+          <section id="datasets" aria-labelledby="ds-title" hidden></section>
+          <section id="overview" class="card" aria-labelledby="measure">
+            <div class="cardtop">
+              <h3 id="measure"></h3>
+              <span id="units"></span>
+            </div>
+            <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units"></div>
+            <section id="example" aria-labelledby="question">
+              <h4 id="question"></h4>
+              <div id="detail"></div>
+              <a id="source-link"></a>
+            </section>
+          </section>
+          <div class="finding">
+            <span data-icon="study"></span>
+            <div>
+              <h3>What the study found <span id="experiment"></span></h3>
+              <p id="result"></p>
+            </div>
+          </div>
+          <div class="bottom"><button id="continue"></button></div>
+        </article>
+      </div>
+    </main>
+    <dialog id="study" aria-labelledby="study-title">
+      <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
+      <h2 id="study-title">About the study</h2>
+      <p>When can a language model help predict how people evaluate an interface, image, or piece of text?</p>
+      <p>
+        Mingyuan Zhong, James Fogarty, and Jacob O. Wobbrock tested eight language models across 27 datasets.
+        Their six experiments compared model predictions with over 650,000 human ratings and responses.
+      </p>
+      <p>
+        This guide brings Table 1 to life. The example cards use the study’s results. Each card compares
+        methods on one task. The distribution curves show individual items. The dataset pages show results
+        across items for each task. A neutral prompt gives the model the task without a persona, user need, or
+        rating history.
+      </p>
+      <h3>
+        Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered
+        Datasets
+      </h3>
+      <a class="paper" href="paper.pdf#page=2" target="_blank" rel="noopener"
+        >View Table 1 <span data-icon="external"></span
+      ></a>
+    </dialog>
+    <div id="live" class="sr" role="status" aria-atomic="true"></div>
+  </body>
+</html>

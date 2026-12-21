@@ -1,0 +1,817 @@
+// Sources follow the paper’s dataset characteristics table (D1–D27).
+const textInput = 'Text',
+  visual = 'Image';
+const catalog = {
+  ads_inaccessibility: {
+    name: 'Ads-Inaccessibility',
+    task: 'Identify accessibility violations in an advertisement.',
+    cite: 'Yeung et al. (2024)',
+    url: 'https://doi.org/10.1145/3646547.3688427',
+  },
+  'aesthetics-distributions': {
+    name: 'Aesthetics',
+    task: 'Rate the visual appeal of a webpage.',
+    cite: 'Eisbach et al. (2023)',
+    url: 'https://doi.org/10.1145/3569889',
+  },
+  'alttext-itstrained': {
+    name: 'Alttext-ITStrained',
+    task: 'Identify photo quality problems that make an image difficult to describe.',
+    cite: 'Garg et al. (2026)',
+    url: 'https://doi.org/10.1145/3772318.3791309',
+  },
+  autalic: {
+    name: 'AUTALIC',
+    task: 'Judge whether a comment about autism contains ableist language.',
+    cite: 'Rizvi et al. (2025)',
+    url: 'https://doi.org/10.18653/v1/2025.acl-long.1022',
+  },
+  cangpts_evaluate: {
+    name: 'CanGPTs-Evaluate',
+    task: 'Evaluate the layout of a graphic design.',
+    cite: 'Haraguchi et al. (2024)',
+    url: 'https://doi.org/10.1145/3681758.3698010',
+  },
+  caption_occlusion: {
+    name: 'Caption-Occlusion',
+    task: 'Rate the importance of content hidden by TV captions using a written description of the scene.',
+    cite: 'Amin et al. (2021)',
+    url: 'https://doi.org/10.1145/3430263.3452429',
+  },
+  centering: {
+    name: 'Centering',
+    task: 'Rate agreement with statements about the usability of a digital tool.',
+    cite: 'Sathe & Porter (2026)',
+    url: 'https://doi.org/10.3886/E247251V1',
+  },
+  contextref: {
+    name: 'ContextRef',
+    task: 'Evaluate an image description in the context of the surrounding text.',
+    cite: 'Kreiss et al. (2024)',
+    url: 'https://proceedings.iclr.cc/paper_files/paper/2024/file/61f9cc83f684a4979929804ba8abf027-Paper-Conference.pdf',
+  },
+  'cvd-figures': {
+    name: 'CVD Figures',
+    task: 'Evaluate the accessibility of a figure for a person with a color vision deficiency.',
+    cite: 'Angerbauer et al. (2022)',
+    url: 'https://doi.org/10.1145/3491102.3502133',
+  },
+  dark_patterns: {
+    name: 'Dark Patterns',
+    task: 'Identify manipulative design patterns in online shopping.',
+    cite: 'Yada et al. (2022)',
+    url: 'https://doi.org/10.1109/bigdata55660.2022.10020800',
+  },
+  dhh_word_complexity: {
+    name: 'DHH Word Complexity',
+    task: 'Rate the difficulty of an English word for a deaf or hard-of-hearing reader.',
+    cite: 'Alonzo et al. (2022)',
+    url: 'https://doi.org/10.18653/v1/2022.tsar-1.11',
+  },
+  dont_click_ruc: {
+    name: 'Dont-Click-RUC',
+    task: 'Identify the correct click target for an instruction on a screen.',
+    cite: 'Zhang et al. (2026)',
+    url: 'https://doi.org/10.18653/v1/2026.acl-long.310',
+  },
+  easier: {
+    name: 'EASIER',
+    task: 'Identify complex words in Spanish sentences.',
+    cite: 'Alarcon et al. (2023)',
+    url: 'https://doi.org/10.1371/journal.pone.0283622',
+  },
+  heuci: {
+    name: 'HEUCI',
+    task: 'Evaluate usability heuristics.',
+    cite: 'Nwasra et al. (2026)',
+    url: 'https://doi.org/10.5281/ZENODO.18749928',
+  },
+  homepage: {
+    name: 'Homepage',
+    task: 'Evaluate a website from its homepage screenshot.',
+    cite: 'Miniukovich & Figl (2024)',
+    url: 'https://doi.org/10.1016/j.dib.2023.109976',
+  },
+  kreiss: {
+    name: 'Kreiss',
+    task: 'Evaluate the quality of an image description in context.',
+    cite: 'Kreiss et al. (2022)',
+    url: 'https://doi.org/10.18653/v1/2022.emnlp-main.309',
+  },
+  mind2web: {
+    name: 'Mind2Web',
+    task: 'Identify the target web element for a step in a browsing task.',
+    cite: 'Deng et al. (2023)',
+    url: 'https://osu-nlp-group.github.io/Mind2Web/',
+  },
+  muianno: {
+    name: 'MUIAnno',
+    task: 'Answer a question about a mobile interface shown in a screenshot.',
+    cite: 'Parvez et al. (2026)',
+    url: 'https://arxiv.org/abs/2605.17656',
+  },
+  persona2web_objective: {
+    name: 'Persona2Web-objective',
+    task: 'Choose the correct response to a web task with an objective answer.',
+    cite: 'Kim et al. (2026)',
+    url: 'https://arxiv.org/abs/2602.17003',
+  },
+  slideaudit: {
+    name: 'SlideAudit',
+    task: 'Identify design deficiencies in presentation slides.',
+    cite: 'Zhang et al. (2025)',
+    url: 'https://doi.org/10.1145/3746059.3747736',
+  },
+  tabular_accessibility: {
+    name: 'Tabular Accessibility',
+    task: 'Identify table structure problems that affect screen reader navigation.',
+    cite: 'Andruccioli et al. (2025)',
+    url: 'https://doi.org/10.3390/data10090149',
+  },
+  'vizwiz-captions': {
+    name: 'VizWiz-Captions',
+    task: 'Judge the quality of a caption for a photograph.',
+    cite: 'Gurari et al. (2020)',
+    url: 'https://doi.org/10.1007/978-3-030-58520-4_25',
+  },
+  'vizwiz-lf': {
+    name: 'VizWiz-LF',
+    task: 'Decide whether a photograph contains enough information to answer a question.',
+    cite: 'Huh et al. (2024)',
+    url: 'https://minahuh.com/LFVQA/',
+  },
+  webarena: {
+    name: 'WebArena',
+    task: 'Identify the correct response to a web task.',
+    cite: 'Zhou et al. (2024)',
+    url: 'https://proceedings.iclr.cc/paper_files/paper/2024/file/4410c0711e9154a7a2d26f9b3816d1ef-Paper-Conference.pdf',
+  },
+  'what-makes-a-memorability': {
+    name: 'What Makes a Visualization Memorable',
+    task: 'Classify a visualization as having high or low memorability.',
+    cite: 'Borkin et al. (2013)',
+    url: 'https://doi.org/10.1109/tvcg.2013.234',
+  },
+  'popquorn-offensiveness': {
+    name: 'POPQUORN Offensiveness',
+    task: 'Rate how offensive a piece of text is.',
+    cite: 'Pei & Jurgens (2023)',
+    url: 'https://doi.org/10.18653/v1/2023.law-1.25',
+  },
+  'popquorn-politeness': {
+    name: 'POPQUORN Politeness',
+    task: 'Rate the politeness of a request.',
+    cite: 'Pei & Jurgens (2023)',
+    url: 'https://doi.org/10.18653/v1/2023.law-1.25',
+  },
+};
+for (const [id, info] of Object.entries(study.datasets)) Object.assign(catalog[id], info);
+const outcomeNames = {
+  aesthetics_first_look: 'Visual appeal at first glance',
+  aesthetics_second_look: 'Visual appeal on a closer look',
+  rating_AE: 'Aesthetic appeal',
+  rating_TRU: 'Trustworthiness',
+  rating_TYP: 'Typicality for the category',
+  rating_AVG: 'Overall impression',
+  rating_US: 'Usability',
+  rating_EXMPL: 'How well the site represents its category',
+  relevance: 'Relevance',
+  irrelevance: 'Irrelevance',
+  feasibility: 'Feasibility',
+  fp_risk: 'Risk of a false positive',
+  imgfit: 'Fit to the image',
+  overall: 'Overall quality',
+  addedinfo: 'Information added by the description',
+  reconstructivity: 'Ability to imagine the image from the description',
+  importance: 'Importance of the covered content',
+  sus_response: 'Usability survey response',
+  word_complexity: 'Word complexity',
+  accessibility: 'Figure accessibility',
+  ableist_language: 'Ableist language',
+  absolute_overlap: 'Overlap between elements',
+  absolute_alignment: 'Alignment of elements',
+};
+function outcomeTitle(key) {
+  const [name, context] = key.replace(/^q_/, '').split('.');
+  return (
+    outcomeNames[name] +
+    (context ? (context === 'preimg' ? ' · Before seeing the image' : ' · After seeing the image') : '')
+  );
+}
+function modality(id) {
+  const mode = catalog[id].mode;
+  return `<span class="modality">${icon(mode === textInput ? 'book' : 'image', 16)}${mode}</span>`;
+}
+function dataGroups() {
+  const groups = [];
+  function add(title, source, include = () => true) {
+    groups.push({ title, ids: Object.keys(catalog).filter((id) => source[id] && include(id)) });
+  }
+  const isText = (id) => catalog[id].mode === textInput;
+  if (g <= 3) {
+    add('E1 · User-dependent judgments', study.judgments);
+    if (g !== 2) add('E2 · User-independent judgments', study.independent);
+  } else if (g <= 6) {
+    add('E3 · Personal history', study.history);
+  } else if (g === 7) add('E4 · Generated explanations', study.rationale);
+  else if (g <= 9) add('E5 · Population distributions', study.forecasts);
+  else
+    add(
+      g === 11 ? 'E6 · Rankings of text items' : 'E6 · Human disagreement',
+      study.ranks,
+      (id) => g === 10 || isText(id),
+    );
+  return groups;
+}
+
+const rho = (v) => v.toFixed(2).replace('-', '−');
+const rpsText = (v) => v.toFixed(3);
+function relative(value, base) {
+  return base === 0 ? null : (100 * (value - base)) / base;
+}
+function changeText(n) {
+  if (n === null) return 'Baseline 0%';
+  const abs = Math.abs(n);
+  const amount = abs > 0 && abs < 0.05 ? Number(abs.toPrecision(1)).toString() : abs.toFixed(1);
+  return (n < 0 ? '−' : n > 0 ? '+' : '') + amount + '%';
+}
+const raw = (label, format = pct) => ({ label, format });
+const delta = (label) => ({ label, format: changeText, bar: true });
+const historyChange = (id, method) => study.history[id][method].map(([base, value]) => relative(value, base));
+const correlation = (label) => ({ label, format: rho, bar: true, correlation: true });
+const fullErrors = () => errors.map((name) => delta(name + ' Δ'));
+const prompts = {
+  neutral: 'Neutral',
+  be_the_user: 'Persona',
+  needs_only: 'Relevant need',
+  irrelevant_need: 'Unrelated need',
+};
+const judgmentMeasures = ['Detection rate', 'False positive rate', 'Overall error'];
+const rateChange = 'Δ is the relative change in error';
+const rpsColumns = (withProfiles) =>
+  withProfiles ? ['Direct', 'Calibrated', 'Direct with profiles'] : ['Direct', 'Single ratings', 'Ranges'];
+
+// Compute each difference before formatting. Keep the numbers with the row for numeric sorting.
+function contrasts(values) {
+  return values.slice(1).map((v) => relative(v, values[0]));
+}
+function rankData(entries, first) {
+  return {
+    first,
+    columns: [correlation('Mean rating'), correlation('Disagreement')],
+    explanation:
+      'Rank correlation with humans. A value of 1 means identical rankings. Zero means no rank correlation.',
+    meaning: 'rank',
+    rows: entries.map(([key, v]) => [key, ...v]),
+  };
+}
+function forecastData(entries, first) {
+  const detailed = first === 'Task';
+  const indices = g === 9 ? [0, 4, 3] : detailed ? [0, 1, 2] : [0, 1];
+  const labels = rpsColumns(g === 8).slice(0, indices.length);
+  const changes =
+    g === 9 ? ['Single Δ', 'Ranges Δ'] : detailed ? ['Calibrated Δ', 'Profiles Δ'] : ['Calibrated Δ'];
+  return {
+    first,
+    columns: [...labels.map((name) => raw(name, rpsText)), ...changes.map((label) => delta(label))],
+    explanation:
+      'Δ is the relative change in distribution error (ranked probability score) from direct prompting.',
+    rows: entries.map(([key, all]) => {
+      const v = indices.map((i) => all[i]);
+      return [key, ...v, ...contrasts(v)];
+    }),
+  };
+}
+function datasetData(ids) {
+  const first = 'Dataset';
+  if (g <= 3) {
+    const dep = !!study.judgments[ids[0]],
+      metric = dep ? g - 1 : 2;
+    const methods =
+      g === 3 ? ['neutral', 'needs_only', 'irrelevant_need'] : ['neutral', 'be_the_user', 'needs_only'];
+    const labels = g === 3 ? ['Relevant Δ', 'Unrelated Δ'] : ['Persona Δ', 'Relevant need Δ'];
+    return {
+      first,
+      columns: [...methods.map((m) => raw(prompts[m])), ...labels.map((name) => delta(name))],
+      meaning: metric === 0 ? 'detection' : metric === 1 ? 'false' : 'error',
+      explanation: judgmentMeasures[metric] + ' · Δ is the relative change from neutral prompting.',
+      rows: ids.map((id) => {
+        const values = methods.map((m) => (dep ? study.judgments[id][m][metric] : study.independent[id][m]));
+        return [id, ...values, ...contrasts(values)];
+      }),
+    };
+  }
+  if (g <= 6) {
+    const few = g === 5;
+    const method = few ? 'few12' : 'adjust12';
+    const label = few ? 'Few-shot' : 'Calibrated';
+    return {
+      first,
+      columns: [
+        raw(label + ' rating error'),
+        raw(label + ' ranking error'),
+        ...(few
+          ? [delta('Rating Δ vs. neutral'), delta('Ranking Δ vs. neutral'), delta('Rating Δ vs. non-LLM')]
+          : fullErrors()),
+      ],
+      explanation: few
+        ? 'Few-shot prompting with 12 past ratings. Δ is the relative change in error from each baseline.'
+        : 'Calibrated history with 12 past ratings. Δ is the relative change in error from neutral prompting.',
+      rows: ids.map((id) => {
+        const row = [id, ...study.history[id][method].map((pair) => pair[1]), ...historyChange(id, method)];
+        if (few) row.push(relative(...study.baselines[id][12]));
+        return row;
+      }),
+    };
+  }
+  if (g === 7) {
+    return {
+      first,
+      columns: [raw('Rating error'), raw('Ranking error'), ...fullErrors()],
+      explanation:
+        'Generated explanations added to five ratings. Δ is the relative change in error from ratings alone.',
+      rows: ids.map((id) => {
+        const d = study.rationale[id];
+        return [id, ...d.pbj_own, ...d.pbj_own.map((value, i) => relative(value, d.no_rationale[i]))];
+      }),
+    };
+  }
+  if (g <= 9)
+    return forecastData(
+      ids.map((id) => [id, study.forecasts[id].overall]),
+      first,
+    );
+  return rankData(
+    ids.map((id) => [id, study.ranks[id].map((v) => v[10])]),
+    first,
+  );
+}
+
+function promptScores(id) {
+  const dep = study.judgments[id];
+  const index = dep ? g - 1 : 0;
+  const measures = dep ? judgmentMeasures : ['Overall error'];
+  const reference = dep ? dep.neutral[index] : study.independent[id].neutral;
+  return resultTable({
+    title: 'Prompt results',
+    first: 'Prompt',
+    explanation: measures[index] + ' · Δ is the relative change from neutral prompting.',
+    meaning: dep && g === 1 ? 'detection' : dep && g === 2 ? 'false' : 'error',
+    columns: [
+      ...measures.map((name) => raw(name)),
+      delta(['Detection Δ', 'False positive Δ', 'Error Δ'][dep ? g - 1 : 2]),
+    ],
+    rows: Object.entries(prompts).map(([m, name]) => {
+      const values = dep ? dep[m] : [study.independent[id][m]];
+      return [name, ...values, relative(values[index], reference)];
+    }),
+  });
+}
+function explanationScores(id) {
+  const d = study.rationale[id];
+  return resultTable({
+    title: 'E4 · Adding generated explanations',
+    first: 'Measure',
+    columns: [raw('Ratings only'), raw('With explanations'), delta('Error Δ')],
+    explanation: 'Compared with five ratings alone. ' + rateChange + '.',
+    rows: errors.map((name, i) => [
+      name,
+      d.no_rationale[i],
+      d.pbj_own[i],
+      relative(d.pbj_own[i], d.no_rationale[i]),
+    ]),
+  });
+}
+function personalScores(id) {
+  const methods = g === 5 ? ['few', 'adjust'] : ['adjust', 'few'];
+  let html = resultTable({
+    title: 'E3 · Personal history',
+    first: 'Method',
+    columns: [
+      raw('Neutral rating error'),
+      raw('Rating error'),
+      raw('Neutral ranking error'),
+      raw('Ranking error'),
+      ...fullErrors(),
+    ],
+    explanation: 'Compared with neutral prompting. ' + rateChange + '.',
+    rows: methods.flatMap((m) =>
+      lengths.map((k) => [
+        (m === 'few' ? 'Few-shot' : 'Calibrated') + ' · ' + k + (k === 1 ? ' rating' : ' ratings'),
+        ...study.history[id][m + k].flat(),
+        ...historyChange(id, m + k),
+      ]),
+    ),
+  });
+  if (g === 5)
+    html += resultTable({
+      title: 'E3 · Rating error with the same history',
+      first: 'Past ratings',
+      columns: [raw('Non-LLM baseline'), raw('Few-shot'), delta('Error Δ')],
+      explanation: 'Few-shot prompting compared with the similarity-weighted baseline. ' + rateChange + '.',
+      rows: lengths.map((k) => {
+        const [few, base] = study.baselines[id][k];
+        return [k + (k === 1 ? ' rating' : ' ratings'), base, few, relative(few, base)];
+      }),
+    });
+  if (g === 6 && study.rationale[id]) html += explanationScores(id);
+  return html;
+}
+function forecastScores(id) {
+  const data = forecastData(
+    Object.entries(study.forecasts[id].tasks).map(([k, v]) => [outcomeTitle(k), v]),
+    'Task',
+  );
+  return resultTable({ title: 'E5 · Distribution error by task', ...data });
+}
+function rankScores(id) {
+  const groups = study.groupRanks[id];
+  const data = rankData(
+    Object.entries(study.rankTasks[id]).map(([k, v]) => [outcomeTitle(k), v]),
+    'Task',
+  );
+  let html = resultTable({ title: 'E6 · Rank correlation with human ratings', ...data });
+  if (groups)
+    html += resultTable({
+      title: 'E6 · Group comparisons',
+      first: 'Measure',
+      columns: [correlation('Rank correlation')],
+      meaning: 'rank',
+      explanation: 'Agreement between model and human rankings.',
+      rows: [
+        ['Ratings within groups', groups[0]],
+        ['Differences between groups', groups[1]],
+      ],
+    });
+  return html;
+}
+
+const scales = {
+  error: ['Less error', 'More error'],
+  false: ['Fewer false positives', 'More false positives'],
+  detection: ['Fewer detected', 'More detected'],
+  rank: ['Negative', 'Positive'],
+};
+// All bars in one table share a symmetric scale, independent of filters or sorting.
+function axisMax(data) {
+  const peak = Math.max(
+    ...data.rows.flatMap(([, ...values]) => values.map((v, i) => (data.columns[i].bar ? Math.abs(v) : 0))),
+  );
+  if (data.meaning === 'rank') return Math.max(1, Math.ceil(peak * 10) / 10);
+  if (!peak) return 1;
+  const step = Math.pow(10, Math.floor(Math.log10(peak))) / 2;
+  return Number((Math.ceil(peak / step) * step).toPrecision(3));
+}
+function directionKey(data) {
+  const limit = data.limit + (data.meaning === 'rank' ? '' : '%');
+  const [left, right] = scales[data.meaning || 'error'];
+  return `<div class="key ${data.meaning === 'detection' || data.meaning === 'rank' ? 'positive-good' : ''}">
+    <span>${left}</span><span class="key-scale"><b>−${limit}</b><span class="key-axis" aria-hidden="true"></span><b>+${limit}</b></span><span>${right}</span></div>`;
+}
+function numberCell(data, col, value) {
+  const formatted = col.format(value);
+  let visual = '';
+  if (col.bar && value !== null) {
+    const highGood = ['detection', 'rank'].includes(data.meaning);
+    const tone = value === 0 ? 'same' : value > 0 === highGood ? 'teal' : 'bronze';
+    visual = `<span aria-hidden="true" class="zero-axis ${tone} ${value < 0 ? 'negative' : ''}" data-value="${value}" style="--extent:${(Math.abs(value) / data.limit) * 50}%"><i></i></span>`;
+  }
+  return `<span class="numeric ${col.bar ? 'with-bar' : ''}" data-label="${col.label}">
+    <span class="mobile-label" aria-hidden="true">${col.label}</span>
+    <b class="${value === null ? 'no-base' : ''}">${formatted}</b>${visual}</span>`;
+}
+function columnTitles(data) {
+  return [data.first, ...data.columns.map((c) => c.label)];
+}
+function head(data, nested) {
+  return columnTitles(data)
+    .map((text, index) => {
+      const label =
+        data.rows.length > 1
+          ? `<button class="sort-key" data-index="${index}" type="button"><span>${text}</span><span class="sort-arrow" aria-hidden="true"></span></button>`
+          : text;
+      return nested
+        ? `<th scope="col">${data.rows.length > 1 ? '<span class="header-name">' + text + '</span>' : ''}${label}</th>`
+        : label;
+    })
+    .join('');
+}
+function mobileSort(data) {
+  if (data.rows.length === 1) return '';
+  return `<div class="mobile-sort"><label>Sort by<select>${columnTitles(data)
+    .map((c, i) => `<option value="${i}">${c}</option>`)
+    .join('')}</select></label>
+    <button class="order-button" type="button" aria-label="Reverse sort direction"><span class="sort-arrow" aria-hidden="true"></span></button></div>`;
+}
+// Keep sort keys tied to their labels when the optional columns change.
+let showRaw = false;
+function visibleData(data) {
+  if (showRaw || data.meaning === 'rank') return data;
+  return {
+    ...data,
+    columns: data.columns.filter((c) => c.bar),
+    rows: data.rows.map(([id, ...values]) => [id, ...values.filter((v, i) => data.columns[i].bar)]),
+  };
+}
+function resultTable(source) {
+  const data = visibleData(source);
+  const { columns, rows } = data;
+  data.limit = axisMax(data);
+  const body = rows
+    .map(
+      ([name, ...nums]) =>
+        `<tr><th scope="row">${name}</th>${nums.map((v, i) => `<td data-value="${v ?? ''}">${numberCell(data, columns[i], v)}</td>`).join('')}</tr>`,
+    )
+    .join('');
+  return `<section class="task-chart sortable">
+    <h6>${data.title}</h6><p>${data.explanation}</p>${directionKey(data)}
+    ${mobileSort(data)}
+    <table class="outcomes" aria-label="${data.title}" style="--raw:${columns.filter((c) => !c.bar).length};--bars:${columns.filter((c) => c.bar).length}">
+    <thead><tr>${head(data, true)}</tr></thead><tbody>${body}</tbody></table>
+  </section>`;
+}
+function renderGroup({ title, ids }, selected) {
+  const data = visibleData(datasetData(ids));
+  const { columns, rows } = data;
+  data.limit = axisMax(data);
+  const count = columns.filter((c) => c.bar).length;
+  const fixed = columns.length - count;
+  const tracks = columns.map((c) => (c.bar ? 'minmax(0,1.42fr)' : 'minmax(0,1fr)')).join(' ');
+  const rendered = rows
+    .map(([id, ...nums]) => {
+      const label = nums.map((v, i) => columns[i].label + ' ' + columns[i].format(v)).join(', ');
+      return `<details data-id="${id}" ${selected.has(id) ? 'open' : ''}>
+      <summary aria-label="${catalog[id].name}, ${catalog[id].mode}. ${label}">
+      <span class="ds-title">${icon('next', 18)}<span>${catalog[id].name}${modality(id)}</span></span>
+      ${nums.map((v, i) => `<span class="ds-value" data-value="${v ?? ''}">${numberCell(data, columns[i], v)}</span>`).join('')}
+      </summary>${taskResults(id)}</details>`;
+    })
+    .join('');
+  return `<section class="ds-group sortable" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
+    <div class="chart-intro"><h4>${title}</h4><p>${data.explanation}</p>${directionKey(data)}</div>
+    ${mobileSort(data)}<div class="ds-keys">${head(data, false)}</div>
+    <div class="ds-rows">${rendered}</div></section>`;
+}
+// Sort by the comparison that motivates each guideline. A lower error is better.
+function defaultSort(section, nested) {
+  const e2 = section.closest('.ds-group').querySelector('h4').textContent.startsWith('E2');
+  const [label, direction] = {
+    1: ['Persona Δ', e2 ? 1 : -1],
+    2: ['Persona Δ', -1],
+    3: ['Unrelated Δ', -1],
+    4: ['Rating error Δ', 1],
+    5: [nested ? 'Rating error Δ' : 'Rating Δ vs. non-LLM', 1],
+    6: ['Ranking error Δ', -1],
+    7: ['Rating error Δ', -1],
+    8: ['Calibrated Δ', 1],
+    9: ['Single Δ', -1],
+    10: ['Disagreement', 1],
+    11: ['Mean rating', 1],
+  }[g];
+  return { label, direction };
+}
+function activateSort(section, choices) {
+  const nested = section.classList.contains('task-chart');
+  const body = section.querySelector(nested ? 'tbody' : '.ds-rows');
+  const rows = Array.from(body.children);
+  if (rows.length < 2) return;
+  const keys = Array.from(section.querySelector(nested ? 'thead' : '.ds-keys').querySelectorAll('button'));
+  const select = section.querySelector('.mobile-sort select');
+  const reverse = section.querySelector('.order-button');
+  const compareText = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  const values = rows.map((row) => {
+    const name = nested ? row.querySelector('th').textContent : catalog[row.dataset.id].name;
+    const cells = nested ? row.querySelectorAll('td') : row.querySelectorAll('summary .ds-value');
+    return [name, ...Array.from(cells, (c) => (c.dataset.value === '' ? null : Number(c.dataset.value)))];
+  });
+  const title = section.querySelector(nested ? 'h6' : 'h4').textContent;
+  const id = (section.closest('details')?.dataset.id || '') + title;
+  let active = -1,
+    sign = 1;
+  function sort(index, order, announce = true) {
+    active = index;
+    sign = order;
+    choices.set(id, { label: keys[index].textContent, direction: sign });
+    const direction = sign === 1 ? 'ascending' : 'descending';
+    const indices = rows.map((_, i) => i);
+    indices.sort((a, b) => {
+      const x = values[a][index],
+        y = values[b][index];
+      if (x === null || y === null) return (x === null) - (y === null);
+      return sign * (index === 0 ? compareText.compare(x, y) : x - y) || a - b;
+    });
+    // Move existing rows so open details and task sort choices survive a dataset sort.
+    for (const i of indices) {
+      const row = rows[i];
+      const cells = (nested ? row : row.querySelector('summary')).children;
+      Array.from(cells).forEach((cell, j) => cell.classList.toggle('sorted-cell', j === index));
+      body.appendChild(row);
+    }
+    keys.forEach((key, i) => {
+      const state = i === index ? direction : 'none';
+      key.dataset.order = state;
+      key.setAttribute(
+        'aria-label',
+        key.textContent +
+          (i === index ? ', sorted ' + direction : '') +
+          '. Sort ' +
+          (i === index && sign === 1 ? 'descending' : 'ascending'),
+      );
+      if (nested) {
+        if (i === index) key.parentElement.setAttribute('aria-sort', state);
+        else key.parentElement.removeAttribute('aria-sort');
+      }
+    });
+    select.value = index;
+    reverse.dataset.order = direction;
+    reverse.setAttribute(
+      'aria-label',
+      keys[index].textContent + ' sorted ' + direction + '. Reverse sort order',
+    );
+    if (announce)
+      $('live').textContent = title + ' sorted by ' + keys[index].textContent + ', ' + direction + '.';
+  }
+  keys.forEach((button, i) => (button.onclick = () => sort(i, i === active ? -sign : 1)));
+  select.onchange = () => sort(Number(select.value), 1);
+  reverse.onclick = () => sort(active < 0 ? Number(select.value) : active, -sign);
+  const initial = defaultSort(section, nested);
+  const preferred = choices.get(id) || initial;
+  let index = keys.findIndex((k) => k.textContent === preferred.label);
+  if (index >= 0) sort(index, preferred.direction, false);
+  else {
+    index = keys.findIndex((k) => k.textContent === initial.label);
+    if (index < 0)
+      index = keys.findIndex((k) => k.textContent.includes('Δ') || k.textContent.includes('correlation'));
+    sort(index, initial.direction, false);
+  }
+}
+
+function taskResults(id) {
+  let task = catalog[id].task;
+  if (g >= 4 && g <= 7) {
+    if (id === 'homepage') task = 'Rate the trustworthiness of a website from its homepage screenshot.';
+    if (id === 'aesthetics-distributions') task = 'Rate the visual appeal of a webpage at first glance.';
+  }
+  const body =
+    g <= 3
+      ? promptScores(id)
+      : g <= 6
+        ? personalScores(id)
+        : g === 7
+          ? explanationScores(id)
+          : g <= 9
+            ? forecastScores(id)
+            : rankScores(id);
+  return `<div class="task-results"><h5>${modality(id)}<span>${task}</span></h5>${body}</div>`;
+}
+
+function datasetList(groups, selected) {
+  const page = $('datasets');
+  const all = groups.flatMap((section) => section.ids);
+  const modes = [textInput, visual].filter((mode) => all.some((id) => catalog[id].mode === mode));
+  page.innerHTML = `<div class="ds-actions"><h3 id="ds-title">Results by dataset</h3>
+   ${g <= 9 ? '<label class="raw-toggle"><input type="checkbox" id="ds-raw" ' + (showRaw ? 'checked' : '') + '>Show raw values</label>' : ''}
+   ${modes.length > 1 ? `<select aria-label="Filter by modality" id="ds-filter"><option value="">All modalities</option>${modes.map((m) => `<option>${m}</option>`).join('')}</select>` : ''}
+   <button id="ds-expand"></button></div><div id="ds-groups"></div>`;
+  const choices = new Map();
+  let details = [];
+  function render() {
+    const open = new Set(details.filter((el) => el.open).map((el) => el.dataset.id));
+    if (!details.length && selected) open.add(selected);
+    $('ds-groups').innerHTML = groups.map((group) => renderGroup(group, open)).join('');
+    page.querySelectorAll('.sortable').forEach((section) => activateSort(section, choices));
+    details = Array.from(page.querySelectorAll('details'));
+    details.forEach((el) => (el.ontoggle = update));
+    filter();
+  }
+  const active = () => details.filter((el) => !el.hidden);
+  const toggle = $('ds-expand');
+  const update = () => {
+    toggle.textContent = active().every((el) => el.open) ? 'Collapse all' : 'Expand all';
+  };
+
+  toggle.onclick = () => {
+    const visible = active(),
+      next = !visible.every((el) => el.open);
+    visible.forEach((el) => (el.open = next));
+    update();
+  };
+  function filter() {
+    const mode = $('ds-filter')?.value;
+    details.forEach((el) => (el.hidden = Boolean(mode && catalog[el.dataset.id].mode !== mode)));
+    page
+      .querySelectorAll('.ds-group')
+      .forEach((section) => (section.hidden = !section.querySelector('details:not([hidden])')));
+    $('live').textContent = active().length + ' datasets shown';
+    update();
+  }
+
+  if ($('ds-filter')) $('ds-filter').onchange = filter;
+  if ($('ds-raw'))
+    $('ds-raw').onchange = (e) => {
+      showRaw = e.target.checked;
+      render();
+    };
+  render();
+}
+
+function initLibrary() {
+  const experiments = {
+    E1: [1, 'User-dependent judgments'],
+    E2: [1, 'User-independent judgments'],
+    E3: [4, 'Personal history'],
+    E4: [7, 'Generated explanations'],
+    E5: [8, 'Population distributions'],
+    E6: [10, 'Human disagreement'],
+  };
+  const ids = Object.keys(catalog);
+  const peak = Math.max(...ids.map((id) => catalog[id].items));
+  const search = $('library-search'),
+    mode = $('library-mode'),
+    exp = $('library-exp');
+  for (const [code, [, name]] of Object.entries(experiments)) exp.add(new Option(code + ' · ' + name, code));
+  const list = $('library-list');
+  let field = 'name',
+    order = 1;
+  function refresh() {
+    const query = search.value.trim().toLowerCase();
+    const filtered = ids.filter((id) => {
+      const d = catalog[id];
+      return (
+        (!mode.value || d.mode === mode.value) &&
+        (!exp.value || d.counts[exp.value]) &&
+        [d.name, d.task, d.cite].join(' ').toLowerCase().includes(query)
+      );
+    });
+    const amount = (d) => (exp.value ? d.counts[exp.value] : d.items);
+    const people = (d) => d.people[exp.value || 'all'];
+    const metric = field === 'people' ? people : amount;
+    filtered.sort((a, b) => {
+      const x = catalog[a],
+        y = catalog[b];
+      const byName = x.name.localeCompare(y.name, 'en');
+      if (field === 'name') return order * byName;
+      const left = metric(x),
+        right = metric(y);
+      if (left === null || right === null) return (left === null) - (right === null) || byName;
+      return order * (left - right) || byName;
+    });
+    const total = filtered.reduce((sum, id) => sum + amount(catalog[id]), 0);
+    const count = filtered.length;
+    $('library-summary').textContent =
+      count +
+      ' dataset' +
+      (count === 1 ? '' : 's') +
+      ' · ' +
+      total.toLocaleString('en-US') +
+      ' unique study item' +
+      (total === 1 ? '' : 's') +
+      (exp.value ? ' in ' + exp.value : '');
+    $('live').textContent =
+      $('library-summary').textContent +
+      ', sorted by ' +
+      field +
+      (order === 1 ? ' ascending' : ' descending');
+    const head = (key, label) =>
+      `<button data-sort="${key}" class="sort-key" aria-label="Sort by ${label}${field === key ? ', sorted ' + (order === 1 ? 'ascending' : 'descending') : ''}">${label}<span aria-hidden="true" class="sort-arrow"></span></button>`;
+    const shade = (key) => (field === key ? ' sorted-cell' : '');
+    list.innerHTML =
+      `<div class="library-row library-head">${head('name', 'Dataset')}<span>Task</span>${head('items', exp.value ? exp.value + ' items' : 'Unique items')}${head('people', 'People')}<span>Items by experiment</span></div>` +
+      filtered
+        .map((id) => {
+          const { name, cite, url, task, counts } = catalog[id];
+          const links = Object.keys(experiments)
+            .filter((e) => counts[e] && (!exp.value || e === exp.value))
+            .map((e) => {
+              const [guideline, title] = experiments[e];
+              return `<a href="#g${guideline}/datasets/${id}" title="${title}" aria-label="${name}, ${e} · ${title}, ${counts[e]} items. View results"><b>${e}</b> ${counts[e]}</a>`;
+            })
+            .join('');
+          const n = amount(catalog[id]);
+          const count = people(catalog[id]);
+          const participantText =
+            count === null
+              ? '<span class="sr">Participant count unavailable</span><b aria-hidden="true" title="Participant count unavailable">—</b>'
+              : count.toLocaleString('en-US');
+          return `<section class="library-row"><div class="lib-name${shade('name')}"><h2>${name}</h2><a href="${url}" class="citation" target="_blank" rel="noopener" aria-label="${name} source, ${cite} (opens in a new tab)">${cite} ${icon('external', 16)}</a></div>
+     <div class="lib-task">${modality(id)}<p>${task}</p></div>
+     <div class="lib-total${shade('items')}">${n} <span>${exp.value || 'unique'} items</span><i style="--size:${(n / peak) * 100}%" aria-hidden="true"></i></div>
+     <div class="lib-people${shade('people')}">${participantText} <span aria-hidden="true">people</span>${count === null ? '' : '<b class="sr"> people</b>'}</div>
+     <div class="lib-links">${links}</div></section>`;
+        })
+        .join('') +
+      (count ? '' : '<p class="empty">No datasets match. Try a different search or filter.</p>');
+    for (const button of list.querySelectorAll('button')) {
+      const key = button.dataset.sort;
+      button.dataset.order = key === field ? (order === 1 ? 'ascending' : 'descending') : 'none';
+      button.onclick = () => {
+        order = key === field ? -order : key === 'name' ? 1 : -1;
+        field = key;
+        refresh();
+        list.querySelector('[data-sort="' + field + '"]').focus({ preventScroll: true });
+      };
+    }
+  }
+  search.oninput = mode.onchange = exp.onchange = refresh;
+  refresh();
+}

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 510 244" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".95" fill="#758784" opacity=".39"/></pattern>
+ <pattern id="ink" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V4" stroke="#fefaf1" stroke-width="1" opacity=".28"/></pattern>
+ <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ <path id="a" d="M45 224C59 193 111 195 119 165Q125 140 106 122C77 101 93 47 131 43C157 36 185 50 190 77L191 91C190 97 202 108 202 112C202 115 195 116 194 117C194 120 197 122 192 125C194 127 194 129 191 131C187 136 196 148 180 147L162 145Q160 168 171 176L226 224Z"/>
+ <path id="b" d="M127 224C141 197 169 191 188 176C203 161 201 138 185 121C149 78 175 19 228 18C264 16 284 31 293 57L296 76Q291 83 309 99C311 104 302 105 299 106L300 112Q300 115 296 116Q300 120 295 124C294 129 300 139 288 141L263 140C260 182 304 177 336 224Z"/>
+ <path id="c" d="M222 224C233 205 283 196 289 178C293 163 284 154 277 148Q263 135 261 117C239 112 240 89 250 83C243 64 257 48 271 50Q276 27 300 32C310 18 332 21 339 34C358 27 371 45 366 57C383 59 387 80 375 89L378 101Q372 108 392 126Q394 131 382 133C379 137 387 141 378 144C384 149 377 151 377 154C376 159 382 169 367 169L344 167C338 199 394 186 417 224Z"/>
+ <path id="wave" d="M6 197C70 197 84 130 139 130S213 185 257 185C330 185 340 66 421 66C451 66 477 87 506 117"/>
+ <path id="dash" d="M11 165C72 165 80 85 149 85C229 85 215 167 314 167C379 167 392 117 443 117C466 117 483 126 502 141"/>
+ <clipPath id="heads"><use href="#a"/><circle cx="99" cy="69" r="29"/><use href="#b"/><use href="#c"/></clipPath>
+</defs>
+<path d="M24 50H481V220H24Z" fill="url(#grid)"/>
+<g fill="none" stroke="#899f9b" stroke-width="1.25"><path d="M10 224H498"/><path d="M67 224V178M139 224V130M421 224V66M469 224V83" stroke-dasharray="3 4"/></g>
+<circle cx="99" cy="69" r="29" fill="#93bcb6"/>
+<use href="#a" fill="#95bdb7"/><use href="#a" fill="url(#ink)"/>
+<use href="#b" fill="#d39a61" style="mix-blend-mode:multiply"/>
+<use href="#c" fill="#287577" style="mix-blend-mode:multiply"/>
+<g clip-path="url(#heads)">
+ <path d="M216 229L350 181L431 221L418 230Z" fill="url(#ink)"/>
+ <path filter="url(#paper)" opacity=".29" d="M0 0H510V244H0Z" style="mix-blend-mode:soft-light"/>
+</g>
+<g fill="none" stroke="#256e70" stroke-width="2.25"><use href="#wave"/><use href="#dash" stroke="#a76b3d" stroke-dasharray="5 6" stroke-width="1.8"/>
+ <g clip-path="url(#heads)" stroke="#fff9df"><use href="#wave"/><use href="#dash" stroke-width="1.8" stroke-dasharray="5 6"/></g>
+</g>
+<g fill="#fffdf6" stroke-width="2"><circle cx="139" cy="130" r="5" stroke="#246361"/><circle cx="257" cy="185" r="5" stroke="#246361"/><circle cx="421" cy="66" r="5" stroke="#246361"/><circle cx="314" cy="167" r="4.5" stroke="#b37b49"/><circle cx="443" cy="117" r="4.5" stroke="#b37b49"/></g>
+</svg>

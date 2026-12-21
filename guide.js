@@ -1,0 +1,546 @@
+const $ = (id) => document.getElementById(id);
+const paths = {
+  left: 'M19 12H5m7-7-7 7 7 7',
+  right: 'M5 12h14m-7-7 7 7-7 7',
+  next: 'm9 6 6 6-6 6',
+  external: 'M6 18 18 6M6 6h12v12',
+  close: 'm6 6 12 12M6 18 18 6',
+  chat: 'M20 11c0 5-4 8-9 8l-7 2 1-5a8 8 0 1 1 15-5ZM8 11l2 2 5-5',
+  history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2',
+  population: 'M2 20h20M2 17c7 0 5-13 10-13s3 13 10 13M12 9v1m0 3v1m0 3v1',
+  study: 'M3 3v18h18M7 16v-5m5 5V6m5 10V9',
+  book: 'M12 6C9 4 5 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  cart: 'M2 3h3l3 13h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  table: 'M3 4h18v16H3ZM3 9h18M3 14h18M9 9v11',
+  person: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0',
+  need: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-5 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 12h.01',
+  image: 'M3 4h18v16H3Zm0 13 5-5 3 3 4-6 6 8M9 8H8',
+  screen: 'M2 4h20v13H2ZM8 21h8m-4-4v4',
+};
+const icon = (id, size = 20) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+const groups = [
+  ['Judgments', 'chat', 1, 3],
+  ['Personal history', 'history', 4, 7],
+  ['Population distributions', 'population', 8, 11],
+];
+const scenarios = {
+  easier: ['Spanish readability', 'book', 'Can the model identify difficult words in Spanish sentences?'],
+  dark_patterns: [
+    'Online shopping',
+    'cart',
+    'Does a shopping interface use a dark pattern to influence the buyer?',
+  ],
+  tabular_accessibility: [
+    'Accessible tables',
+    'table',
+    'Can a blind reader navigate this table correctly with a screen reader?',
+  ],
+  autalic: ['Online comments', 'chat', 'Does a comment use ableist language about autism?'],
+  dhh_word_complexity: [
+    'Word complexity',
+    'book',
+    'How difficult would a deaf or hard-of-hearing reader find an English word?',
+  ],
+  caption_occlusion: [
+    'Live TV captions',
+    'screen',
+    'How important is the part of the picture hidden by a live caption?',
+  ],
+  'popquorn-politeness': ['Politeness', 'chat', 'How polite would a particular reader find a request?'],
+  'popquorn-offensiveness': [
+    'Offensive language',
+    'chat',
+    'How offensive would a particular reader find a comment?',
+  ],
+  'aesthetics-distributions': [
+    'Website appeal',
+    'screen',
+    'How visually appealing is a webpage at first glance?',
+  ],
+  'cvd-figures': [
+    'Color accessibility',
+    'image',
+    'How accessible is a figure to a viewer with a color vision deficiency?',
+  ],
+  centering: [
+    'Usability survey',
+    'table',
+    'How strongly do respondents agree with a usability survey statement?',
+  ],
+  contextref: [
+    'Image descriptions',
+    'image',
+    'How much information does an image description add to its surrounding text?',
+  ],
+};
+const lessons = [
+  null,
+  [
+    'Problem detection',
+    'Use personas to spot problems.',
+    'A neutral prompt gives the model the task alone. When the answer depends on the user, adding a persona or a relevant need can help the model catch more problems.',
+    'E1, E2',
+    'On user-dependent tasks, both persona prompting and describing a relevant need reduced the error rate from 31% to 28% relative to neutral prompting. There was no significant difference between the two methods. For tasks with user-independent answers, neither method significantly improved accuracy over neutral prompting.',
+    ['easier', 'dark_patterns', 'tabular_accessibility'],
+  ],
+  [
+    'False positives',
+    'Expect more false positives.',
+    'A persona or user need can make the model more willing to flag a problem. Review each flag before deciding that something needs fixing.',
+    'E1',
+    'Across models and modalities, both persona and need-based prompting increased false positive rates by 15–19% while decreasing false negative rates by 20–28%. Feedback generated using personas or needs can be a starting point for manual investigation.',
+    ['autalic', 'tabular_accessibility', 'easier'],
+  ],
+  [
+    'Irrelevant needs',
+    'Leave out unrelated needs.',
+    'Give the model context that matters for this judgment. An unrelated need can invite assumptions or stereotypes about the user.',
+    'E1, E2',
+    'In E1, an irrelevant need increased the false positive rate on image tasks by 22.3% relative to neutral prompting without significantly reducing the false negative rate in either modality. The increase in error from irrelevant needs varied between datasets.',
+    ['dark_patterns', 'easier', 'autalic'],
+  ],
+  [
+    'Rating levels',
+    'Use past ratings to adjust predictions.',
+    'Some people consistently rate higher or lower than others. Use a person’s past ratings to correct how far the model tends to miss their scores.',
+    'E3',
+    'Population correction alone reduces rating error before any personal history is used, and personal history correction can offer additional benefits. Statistical calibration improved prediction accuracy across models and modalities over neutral prompting, with only small variations in pairwise ranking accuracy.',
+    ['dhh_word_complexity', 'aesthetics-distributions', 'cvd-figures'],
+  ],
+  [
+    'Few-shot prompting',
+    'Weigh rating accuracy against ranking error.',
+    'On text tasks, showing the model past items alongside a person’s ratings can improve its scores. It can also make the model less accurate at predicting which item the person prefers.',
+    'E3',
+    'On text tasks, few-shot prompting had significantly lower rating error than the non-LLM similarity-weighted baseline only at 12 history items. Compared with neutral prompting, it reduced rating error but increased ranking error at all three history lengths.',
+    ['popquorn-offensiveness', 'dhh_word_complexity', 'popquorn-politeness'],
+  ],
+  [
+    'Ranking preferences',
+    'Check preferences separately from scores.',
+    'A model can learn how high someone usually rates without learning which items they prefer. Check how often it puts two items in the wrong order.',
+    'E3, E4',
+    'In E3 and E4, none of the techniques we tested showed improvements in pairwise item ranking over neutral prompting. In E3, this comparison assigns predicted ties 0.5 error.',
+    ['aesthetics-distributions', 'popquorn-offensiveness', 'caption_occlusion'],
+  ],
+  [
+    'Inferred rationales',
+    'Avoid inventing reasons for past ratings.',
+    'A rating tells you what score someone gave. Asking an LLM to explain why can substitute its assumptions for the person’s perspective.',
+    'E4',
+    'Adding generated explanations as additional context did not yield more accurate predictions. Compared with five-shot history alone, there was no significant improvement in rating or ranking error on either text or image tasks.',
+    ['dhh_word_complexity', 'cvd-figures', 'caption_occlusion'],
+  ],
+  [
+    'Calibration',
+    'Calibrate with real human ratings.',
+    'To predict how a population will rate an item, use observed ratings on other items to adjust the center and spread of the model’s distribution.',
+    'E5',
+    'In E5, correcting direct distributions with five human ratings on each of five other items reduced distribution error by 23.8% on text and 41.4% on image tasks. The benefit was consistent between text datasets but varied between image datasets.',
+    ['aesthetics-distributions', 'centering', 'caption_occlusion'],
+  ],
+  [
+    'Simulated panels',
+    'Panel members can share the same errors.',
+    'Even with different personas, responses from the same model can be closely related. Use simulated panels to explore possibilities and keep human participants in the evaluation.',
+    'E5',
+    'The tested panel members shared prediction errors. Ten members provided the precision of only 1.36 effective predictions on text and 1.21 on images. No model showed a significant improvement from either single-rating or range panels over direct prompting.',
+    ['caption_occlusion', 'aesthetics-distributions', 'contextref'],
+  ],
+  [
+    'Disagreement',
+    'Check disagreement with human ratings.',
+    'A model might predict the average score well while missing which items divide opinion. Compare the spread of ratings across items to see where people actually disagree.',
+    'E6',
+    'For each item, we compared the predicted and human mean ratings and standard deviations. On image tasks, model predictions moderately agreed with human mean ratings. Predicted disagreement correlated poorly with variation within and between human groups.',
+    ['aesthetics-distributions', 'caption_occlusion', 'centering'],
+  ],
+  [
+    'Text rankings',
+    'Keep human rankings for text items.',
+    'A plausible score can hide a different ordering of the same texts. Check the model’s ranking against how people rated the items.',
+    'E6',
+    'In E6, model predictions had weak correlations with human mean ratings on text tasks, both at the population level (0.048) and within groups (0.087). Models can generate plausible rating values but rank text items differently from people.',
+    ['autalic', 'centering', 'dhh_word_complexity'],
+  ],
+];
+
+const lastExample = new Map();
+let g = 1;
+let inDatasets = false;
+const pct = (n) => n.toFixed(1) + '%';
+const lengths = [1, 5, 12];
+const errors = ['Rating error', 'Ranking error'];
+const colors = ['#626e6d', '#2d797b', '#aa6e3b'];
+const labelFor = { Direct: 'Direct', Calibrated: 'Calibrated', Single: 'Single ratings', Panel: 'Ranges' };
+
+function distributionError(d, method) {
+  let gap = 0,
+    total = 0;
+  d.human.slice(0, -1).forEach((p, i) => {
+    gap += p - d[method][i];
+    total += gap ** 2;
+  });
+  return total / (d.s.length - 1);
+}
+
+// Keep the summary and the open example on the same measures and in the same order.
+function comparison() {
+  if (g <= 3) {
+    const methods =
+      g === 3 ? ['neutral', 'needs_only', 'irrelevant_need'] : ['neutral', 'be_the_user', 'needs_only'];
+    return {
+      title: ['Problem detection rate', 'False positive rate', 'Overall error rate'][g - 1],
+      unit: g === 1 ? 'Higher is better' : 'Lower is better',
+      columns:
+        g === 3 ? ['Neutral', 'Relevant need', 'Unrelated need'] : ['Neutral', 'Persona', 'Relevant need'],
+      values: (id) => methods.map((m) => study.judgments[id][m][g - 1]),
+      format: pct,
+      max: 100,
+    };
+  }
+  if (g <= 6) {
+    const method = g === 5 ? 'few' : 'adjust';
+    return {
+      title: (g === 5 ? 'Few-shot prompting' : 'Calibrated history') + ' vs. neutral',
+      unit: 'Relative change in error',
+      columns: ['1 rating', '5 ratings', '12 ratings'],
+      groups: errors,
+      values: (id) => errors.flatMap((_, i) => lengths.map((k) => historyChange(id, method + k)[i])),
+      format: changeText,
+      diverging: true,
+    };
+  }
+  if (g === 7) {
+    return {
+      title: 'Error with and without generated explanations',
+      unit: 'Lower is better',
+      columns: ['Ratings only', 'With reasons'],
+      groups: errors,
+      values: (id) =>
+        errors.flatMap((_, i) => [study.rationale[id].no_rationale[i], study.rationale[id].pbj_own[i]]),
+      format: pct,
+      max: 100,
+    };
+  }
+  if (g <= 9) {
+    const methods = g === 8 ? ['Direct', 'Calibrated'] : ['Direct', 'Single', 'Panel'];
+    return {
+      title: 'Distribution error',
+      unit: 'Lower is better',
+      columns: methods.map((m) => labelFor[m]),
+      methods,
+      values: (id) => methods.map((m) => distributionError(study.dist[id], m)),
+      format: (n) => n.toFixed(3),
+    };
+  }
+  return {
+    title: 'Rank correlation with human ratings',
+    unit: '1 means identical rankings',
+    columns: ['Mean rating', 'Disagreement'],
+    values: (id) => study.ranks[id].map((v) => v[10]),
+    format: (n) => n.toFixed(2).replace('-', '−'),
+    diverging: true,
+    max: 1,
+  };
+}
+
+function meter(value, index, max, diverging, sameColor) {
+  const fill = sameColor ? 1 : diverging ? (value > 0 === g > 9 ? 1 : 2) : index;
+  const width = (Math.abs(value) / max) * (diverging ? 50 : 100);
+  const left = diverging ? (value < 0 ? 50 - width : 50) : 0;
+  return `<span class="meter" aria-hidden="true"><i style="left:${left}%;width:${width}%;background:${colors[fill]}"></i></span>`;
+}
+function comparisonTable() {
+  const view = comparison();
+  const ids = lessons[g][5];
+  const rows = ids.map(view.values);
+  const max = view.max || Math.max(...rows.flat().map(Math.abs)) || 1;
+  $('measure').textContent = view.title;
+  $('units').textContent = view.unit;
+  const n = view.columns.length;
+  const groups = view.groups || [''];
+  const compact = view.groups
+    ? `<div class="block short-head"><b>${g === 7 ? '' : 'Past ratings'}</b>${view.columns.map((col, i) => `<span>${g === 7 ? col : lengths[i]}</span>`).join('')}</div>`
+    : '';
+  const header = groups
+    .map(
+      (name) =>
+        `<div class="block">${name ? `<b>${name}</b>` : ''}${view.columns.map((col) => `<span>${col}</span>`).join('')}</div>`,
+    )
+    .join('');
+  const cell = (value, index) => {
+    return `<span class="value"><span>${view.format(value)}</span>${meter(value, index % n, max, view.diverging, view.methods)}</span>`;
+  };
+  const labels = ids.map((id, i) => {
+    const [title, mark] = scenarios[id];
+    const label = groups
+      .map(
+        (name, j) =>
+          name + ' ' + view.columns.map((col, k) => col + ' ' + view.format(rows[i][j * n + k])).join(', '),
+      )
+      .join('. ');
+    const data = groups
+      .map(
+        (name, j) =>
+          `<span class="block">${name ? `<b>${name}</b>` : ''}${rows[i]
+            .slice(j * n, (j + 1) * n)
+            .map(cell)
+            .join('')}</span>`,
+      )
+      .join('');
+    return `<button type="button" class="summary-row" aria-label="${title}. ${catalog[id].mode}. ${label}" aria-controls="example">
+      <span class="task">${icon(mark, 20)}<span>${title}${modality(id)}</span>${icon('next', 16)}</span>${data}
+    </button>`;
+  });
+  const panel = $('comparisons');
+  panel.className = (view.groups ? 'grouped ' : '') + (view.diverging ? 'diverging' : '');
+  panel.style.setProperty('--cols', n);
+  panel.style.setProperty('--blocks', groups.length);
+  panel.innerHTML =
+    `<div class="summary-row labels" aria-hidden="true"><span>Choose an example</span>${header}${compact}</div>` +
+    labels.join('');
+  const buttons = Array.from(panel.querySelectorAll('button'));
+  function select(index, announce) {
+    buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === index)));
+    lastExample.set(g, index);
+    const id = ids[index];
+    const [title, , question] = scenarios[id];
+    $('question').textContent =
+      g === 10 && id === 'aesthetics-distributions'
+        ? 'How visually appealing is a webpage on a first and a second look?'
+        : question;
+    const results = rows[index];
+    $('detail').innerHTML =
+      g <= 3 ? promptExamples(id, view, results) : g <= 7 ? historyExample(results) : chartExamples(id, view);
+    $('source-link').href = '#g' + g + '/datasets/' + id;
+    $('source-link').innerHTML = 'View ' + catalog[id].name + ' results ' + icon('right', 18);
+    if (announce)
+      $('live').textContent = title + '. ' + $('question').innerText + ' ' + $('detail').innerText;
+  }
+  buttons.forEach((b, i) => {
+    b.onclick = () => {
+      select(i, true);
+      // Reveal the beginning of the example while keeping its comparison rows on screen.
+      const offset = $('example').getBoundingClientRect().top + 155 - window.innerHeight;
+      if (offset > 0)
+        window.scrollBy(0, Math.min(offset, Math.max(0, panel.getBoundingClientRect().top - 10)));
+    };
+    b.onkeydown = (e) => {
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const last = buttons.length - 1;
+      const next =
+        e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? last
+            : (i + buttons.length + (e.key === 'ArrowDown' ? 1 : -1)) % buttons.length;
+      buttons[next].focus();
+      select(next, true);
+    };
+  });
+  select(lastExample.get(g) ?? 0, false);
+}
+
+function promptExamples(id, view, values) {
+  const prompts = study.judgments[id].prompt;
+  const quotes = g === 3 ? [1, 2] : [0, 1];
+  return `<div class="prompts">${quotes
+    .map((q, i) => {
+      const quote = (q ? 'This user needs ' : 'You are ') + prompts[q] + '.';
+      const delta = relative(values[i + 1], values[0]);
+      return `<div class="sample"><h5>${icon(q ? 'need' : 'person', 19)}${view.columns[i + 1]}</h5>
+      <blockquote>“${quote}”</blockquote><div class="difference"><b>${changeText(delta)}</b> vs. neutral</div></div>`;
+    })
+    .join('')}</div>`;
+}
+function historyExample(values) {
+  const text = {
+    4: 'Use past ratings to estimate how much to shift the model’s predictions for this person.',
+    5: 'Include past items and their ratings in the prompt before asking for a new score.',
+    6: 'Adjust predicted scores using past ratings. Compare the change in rating error with the change in ranking error.',
+    7: 'Start with five past ratings. Then add an LLM’s explanation of why the person might have given each score.',
+  };
+  const deltas =
+    g === 7 ? [relative(values[1], values[0]), relative(values[3], values[2])] : [values[2], values[5]];
+  const label = g === 7 ? 'Change from ratings alone' : 'Change from neutral with 12 past ratings';
+  return `<p>${text[g]}</p><div class="takeaway"><h5>${label}</h5>${deltas.map((v, i) => `<div class="effect"><span>${errors[i]}</span><b class="${v > 0 ? 'increase' : v < 0 ? 'decrease' : ''}">${changeText(v)}</b></div>`).join('')}</div>`;
+}
+
+function chartExamples(id, view) {
+  const dist = g <= 9;
+  const d = dist ? study.dist[id] : study.ranks[id];
+  const legend = `<div class="legend"><span><i></i>Human</span><span><i></i>Model</span></div>`;
+  const text = dist
+    ? (g === 8
+        ? 'Compare direct prompting with calibration using 25 human ratings on other items.'
+        : 'Compare direct prompting with ten simulated panel members who each give a single rating or a range.') +
+      ' The dashed line shows ' +
+      d.n.toLocaleString('en-US') +
+      ' human ratings.'
+    : 'Items are grouped by their human rankings. If the model ranks items the same way, its line will follow the human line.';
+  const unit = dist ? 'Share of ratings (%)' : 'Average percentile rank';
+  const upper = dist
+    ? 10 * Math.ceil(Math.max(...['human', ...view.methods].flatMap((m) => d[m])) * 10)
+    : 100;
+  const panels = view.columns.map((name, i) => {
+    const values = dist
+      ? [d.human, d[view.methods[i]]].map((s) => s.map((p) => p * 100))
+      : [d[i].slice(0, 5), d[i].slice(5, 10)];
+    const xLabel = dist ? 'Rating' : 'Human ' + name.toLowerCase();
+    const plot = graph(
+      values,
+      dist ? d.s : ['Low', '', '', '', 'High'],
+      upper,
+      xLabel,
+      unit + ' for ' + name,
+      view.columns.length === 3,
+    );
+    return `<figure><figcaption>${name}</figcaption>${plot}</figure>`;
+  });
+  return `<p>${text}</p><div class="plot-title"><h5>${unit}</h5>${legend}</div><div class="multiples${panels.length === 3 ? ' triple' : ''}" style="--plots:${panels.length}">${panels.join('')}</div>`;
+}
+
+function graph(series, labels, upper, axis, description, compact) {
+  const x = (i) => 36 + (i * 264) / (labels.length - 1);
+  const y = (v) => 132 - (116 * v) / upper;
+  const grid = [0, upper / 2, upper]
+    .map(
+      (n) =>
+        `<path d="M36 ${y(n)}H300" stroke="#b7c1bf"/><text x="29" y="${y(n) + 5}" text-anchor="end">${n}</text>`,
+    )
+    .join('');
+  const ticks = labels.map((n, i) => `<text x="${x(i)}" y="151">${n}</text>`).join('');
+  const lines = series
+    .map((values, j) => {
+      const color = j ? '#247779' : '#596362';
+      return `<g stroke="${color}" stroke-width="2.5" fill="#f5f9f8">
+    <polyline fill="none" ${j ? '' : 'stroke-dasharray="5 4"'} points="${values.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>
+    ${values.map((v, i) => (j ? `<circle cx="${x(i)}" cy="${y(v)}" r="3.5"/>` : `<rect x="${x(i) - 3}" y="${y(v) - 3}" width="6" height="6"/>`)).join('')}</g>`;
+    })
+    .join('');
+  const alt = series
+    .map((s, i) => (i ? 'Model' : 'Human') + ' values ' + s.map((v) => v.toFixed(1)).join(', '))
+    .join('. ');
+  return `<svg role="img" aria-label="${description}. ${axis} from ${labels[0]} to ${labels.at(-1)}. ${alt}" class="graph" viewBox="-5 0 329 184" font-size="${compact ? 19 : 16}" text-anchor="middle" fill="#415050">${grid}${ticks}<text x="168" y="176">${axis}</text>${lines}</svg>`;
+}
+function show(selected) {
+  const [short, title, lead, experiment, finding] = lessons[g];
+  document.title = short + (inDatasets ? ' · Dataset results' : '') + ' · Persona Guide';
+  const base = '#g' + g;
+  const groups = dataGroups();
+  $('overview-link').href = base;
+  $('dataset-link').href = base + '/datasets';
+  $('dataset-count').textContent = groups.flatMap((section) => section.ids).length;
+  $('overview-link').setAttribute('aria-current', inDatasets ? 'false' : 'page');
+  $('dataset-link').setAttribute('aria-current', inDatasets ? 'page' : 'false');
+  $('overview').hidden = inDatasets;
+  $('datasets').hidden = !inDatasets;
+  document.body.classList.toggle('browsing', inDatasets);
+  document.querySelector('.explore').href = base;
+  document
+    .querySelectorAll('#contents a')
+    .forEach((a, i) => (a.href = '#g' + (i + 1) + (inDatasets ? '/datasets' : '')));
+  $('number').textContent = 'Guideline ' + String(g).padStart(2, '0') + ' of 11';
+  $('ticks').innerHTML = lessons
+    .slice(1)
+    .map((_, i) => `<i class="${i < g ? 'on' : ''}"></i>`)
+    .join('');
+  $('contents')
+    .querySelectorAll('a')
+    .forEach((a, i) =>
+      i === g - 1 ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'),
+    );
+  $('choose').value = g;
+  $('heading').textContent = title;
+  $('lead').textContent = lead;
+  $('experiment').textContent = experiment;
+  $('result').textContent = finding;
+  $('continue').innerHTML =
+    (g < 11 ? 'Next · ' + lessons[g + 1][0] : 'Back to the first guideline') + icon('right');
+  if (inDatasets) datasetList(groups, selected);
+  else comparisonTable();
+}
+for (const [name, mark, start, end] of groups) {
+  let links = '',
+    choices = '';
+  for (let i = start; i <= end; i++) {
+    links += `<a href="#g${i}"><span>G${i}</span>${lessons[i][0]}${icon('next', 16)}</a>`;
+    choices += `<option value="${i}">G${i} · ${lessons[i][0]}</option>`;
+  }
+  $('contents').insertAdjacentHTML(
+    'beforeend',
+    `<div class="group"><h3>${icon(mark, 22)}${name}</h3>${links}</div>`,
+  );
+  $('choose').insertAdjacentHTML('beforeend', `<optgroup label="${name}">${choices}</optgroup>`);
+}
+function readHash() {
+  const library = ['#datasets', '#library-title'].includes(location.hash);
+  $('library').hidden = !library;
+  $('guide').hidden = library;
+  document.querySelector('.hero').hidden = library;
+  document.querySelector('.skip').href = library ? '#library-title' : '#lesson';
+  document.querySelector('.skip').textContent = library
+    ? 'Skip to datasets'
+    : 'Skip to the current guideline';
+  $('library-link').setAttribute('aria-current', library ? 'page' : 'false');
+  document.querySelector('.explore').setAttribute('aria-current', library ? 'false' : 'page');
+  if (library) {
+    document.title = 'Datasets · Persona Guide';
+    if (!$('library-list').children.length) initLibrary();
+    $('library-title').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?)?$/);
+  if (!route) {
+    if (!location.hash) {
+      g = 1;
+      inDatasets = false;
+      show();
+    }
+    return;
+  }
+  g = Number(route[1]);
+  inDatasets = Boolean(route[2]);
+  const origin = document.activeElement;
+  show(route[3]);
+  const expanded = inDatasets && $('datasets').querySelector('details[open]');
+  if (expanded) {
+    expanded.querySelector('summary').focus({ preventScroll: true });
+    expanded.scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (!['choose', 'prev', 'next', 'overview-link', 'dataset-link'].includes(origin.id)) {
+    $('lesson').focus({ preventScroll: true });
+  } else {
+    $('live').textContent = document.title + '. ' + $('heading').textContent;
+  }
+  if (inDatasets || origin.id === 'overview-link') window.scrollTo(0, 0);
+  else $('guide').scrollIntoView();
+}
+function go(n) {
+  const hash = '#g' + (((n + 10) % 11) + 1) + (inDatasets ? '/datasets' : '');
+  if (hash === location.hash) readHash();
+  else location.hash = hash;
+}
+$('choose').onchange = (e) => go(Number(e.target.value));
+$('prev').onclick = () => go(g - 1);
+$('next').onclick = $('continue').onclick = () => go(g + 1);
+$('about').onclick = () => $('study').showModal();
+$('study').onclick = (e) => {
+  const b = e.currentTarget.getBoundingClientRect();
+  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+    $('study').close();
+};
+window.addEventListener('hashchange', readHash);
+if (
+  ['#datasets', '#library-title'].includes(location.hash) ||
+  /^#g(?:[1-9]|1[01])(?:\/datasets(?:\/[a-z0-9_-]+)?)?$/.test(location.hash)
+)
+  readHash();
+else show();
