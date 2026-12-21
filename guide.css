@@ -408,7 +408,7 @@ h2 {
   overflow: visible;
 }
 dialog {
-  max-width: min(92vw, 575px);
+  max-width: min(92vw, 660px);
   padding: 36px;
   border-radius: 16px;
   color: inherit;
@@ -420,12 +420,17 @@ dialog::backdrop {
 dialog h2 {
   margin: 4px 0 16px;
 }
-dialog p,
-dialog h3 {
+dialog p {
   margin-bottom: 18px;
 }
 dialog h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-bottom: 4px;
   font-size: 1.07rem;
+}
+dialog .byline {
+  color: var(--text);
 }
 form button {
   float: right;

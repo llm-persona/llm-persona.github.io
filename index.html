@@ -141,21 +141,28 @@
     <dialog id="study" aria-labelledby="study-title">
       <form method="dialog"><button aria-label="Close" data-icon="close"></button></form>
       <h2 id="study-title">About the study</h2>
-      <p>When can a language model help predict how people evaluate an interface, image, or piece of text?</p>
       <p>
-        Mingyuan Zhong, James Fogarty, and Jacob O. Wobbrock tested eight language models across 27 datasets.
-        Their six experiments compared model predictions with over 650,000 human ratings and responses.
+        LLM personas are increasingly used in human-centered evaluation tasks, including user experience and
+        accessibility evaluation, yet their effectiveness across tasks remains under-explored. There is
+        especially strong concern when LLMs are used to represent people with different needs and lived
+        experiences.
       </p>
       <p>
-        This guide brings Table 1 to life. The example cards use the study’s results. Each card compares
-        methods on one task. The distribution curves show individual items. The dataset pages show results
-        across items for each task. A neutral prompt gives the model the task without a persona, user need, or
-        rating history.
+        We surveyed and analyzed 27 open datasets to investigate when to use persona-based prompting, how to
+        utilize a person’s history, and how to estimate a group’s distribution of opinions.
       </p>
+      <p>
+        We found that personas can help detect user-specific issues but may also increase false positives. An
+        individual’s rating history can improve prediction accuracy, but not item ranking alignment. Prompting
+        with multiple different personas on the same question provides little additional predictive value
+        compared to prompting only once.
+      </p>
+      <p>We synthesize all our findings into 11 design guidelines.</p>
       <h3>
         Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered
         Datasets
       </h3>
+      <p class="byline">Mingyuan Zhong, James Fogarty, and Jacob O. Wobbrock</p>
       <a class="paper" href="https://doi.org/10.1145/3856830.3877159" target="_blank" rel="noopener"
         >Read paper <span data-icon="external"></span
       ></a>
