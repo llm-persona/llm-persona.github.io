@@ -478,7 +478,7 @@ function graph(series, labels, upper, axis, description, compact) {
 }
 function show(selected) {
   const [short, title, lead, experiment, finding] = lessons[g];
-  document.title = short + (inDatasets ? ' · Dataset results' : '') + ' · Persona Guide';
+  document.title = short + (inDatasets ? ' · Dataset results' : '') + ' · LLM Persona Guide';
   const base = '#g' + g;
   const groups = dataGroups();
   $('overview-link').href = base;
@@ -567,7 +567,7 @@ function readHash() {
   }
   if (!route) {
     document.body.classList.remove('browsing');
-    document.title = home ? homeTitle : 'Datasets · Persona Guide';
+    document.title = home ? homeTitle : 'Datasets · LLM Persona Guide';
     if (library && !$('library-list').children.length) initLibrary();
     if (location.hash) {
       $(home ? 'home-title' : 'library-title').focus({ preventScroll: true });
