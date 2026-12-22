@@ -618,7 +618,7 @@ function renderGroup({ title, ids }, selected) {
       <summary aria-label="${catalog[id].name}, ${catalog[id].mode}. ${label}">
       <span class="ds-title">${icon('chevron-right', 18)}<span>${catalog[id].name}${modality(id)}</span></span>
       ${nums.map((v, i) => `<span class="ds-value" data-value="${v ?? ''}">${numberCell(data, columns[i], v, id)}</span>`).join('')}
-      </summary>${taskResults(id)}</details>`;
+      </summary></details>`;
     })
     .join('');
   return `<section class="ds-group sortable" data-experiment="${title.split(' ')[0]}" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
@@ -759,13 +759,25 @@ function datasetList(groups, selected) {
    <button id="ds-expand"></button></div><div id="ds-groups"></div>`;
   const choices = new Map();
   let details = [];
+  // Build and sort task tables only on first open. Reopening retains the chosen sort.
+  function showTasks(el) {
+    if (!el.open || el.querySelector('.task-results')) return;
+    el.insertAdjacentHTML('beforeend', taskResults(el.dataset.id));
+    el.querySelectorAll('.task-chart').forEach((section) => activateSort(section, choices));
+  }
   function render() {
     const open = new Set(details.filter((el) => el.open).map((el) => el.dataset.id));
     if (!details.length && selected) open.add(selected);
     $('ds-groups').innerHTML = groups.map((group) => renderGroup(group, open)).join('');
-    page.querySelectorAll('.sortable').forEach((section) => activateSort(section, choices));
+    page.querySelectorAll('.ds-group').forEach((section) => activateSort(section, choices));
     details = Array.from(page.querySelectorAll('details'));
-    details.forEach((el) => (el.ontoggle = update));
+    details.forEach((el) => {
+      showTasks(el);
+      el.ontoggle = () => {
+        showTasks(el);
+        update();
+      };
+    });
     filter();
   }
   const active = () => details.filter((el) => !el.hidden);
@@ -777,7 +789,10 @@ function datasetList(groups, selected) {
   toggle.onclick = () => {
     const visible = active(),
       next = !visible.every((el) => el.open);
-    visible.forEach((el) => (el.open = next));
+    visible.forEach((el) => {
+      el.open = next;
+      showTasks(el);
+    });
     update();
   };
   function filter() {

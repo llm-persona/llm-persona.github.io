@@ -666,14 +666,12 @@ function graph(series, labels, upper, axis, description, compact) {
     .join('. ');
   return `<svg role="img" aria-label="${description}. ${axis} from ${labels[0]} to ${labels.at(-1)}. ${alt}" class="graph" viewBox="-5 0 329 184" font-size="${compact ? 19 : 16}" text-anchor="middle" fill="#415050">${grid}${ticks}<text x="168" y="176">${axis}</text>${lines}</svg>`;
 }
-function show(selected) {
+function showGuideline() {
   const [short, title, lead, experiment, finding] = lessons[g];
   document.title = short + (inDatasets ? ' · Dataset results' : '') + ' · LLM Persona Guide';
   const base = '#g' + g;
-  const groups = dataGroups();
   $('overview-link').href = base;
   $('dataset-link').href = base + '/datasets';
-  $('dataset-count').textContent = groups.flatMap((section) => section.ids).length;
   $('overview-link').setAttribute('aria-current', inDatasets ? 'false' : 'page');
   $('dataset-link').setAttribute('aria-current', inDatasets ? 'page' : 'false');
   $('overview').hidden = inDatasets;
@@ -700,36 +698,46 @@ function show(selected) {
   $('result').textContent = finding;
   $('continue').innerHTML =
     (g < 11 ? 'Next · ' + lessons[g + 1][0] : 'Back to the first guideline') + icon('arrow-right');
+}
+function showResults(selected) {
+  const groups = dataGroups();
+  $('dataset-count').textContent = groups.flatMap((section) => section.ids).length;
   if (inDatasets) datasetList(groups, selected);
   else {
     $('method-summary').innerHTML = methodSummary(g);
     comparisonTable(groups);
   }
 }
-for (const [name, mark, start, end, question] of groups) {
-  const section = $('guideline-index').createTBody();
-  section.innerHTML = `<tr class="topic"><th scope="rowgroup" colspan="2"><div>
-    <strong>${icon(mark, 22)}${name}</strong><span>${question}</span>
-    </div></th></tr>`;
-  let links = '',
-    choices = '';
-  for (let i = start; i <= end; i++) {
-    const [, title, , experiments] = lessons[i];
-    section.insertAdjacentHTML(
-      'beforeend',
-      `<tr class="guideline-row">
-      <th scope="row"><a href="#g${i}"><span>G${i}</span>${title}</a></th>
-      <td><div>${experiments}${icon('arrow-right', 19)}</div></td>
-    </tr>`,
-    );
-    links += `<a href="#g${i}"><span>G${i}</span>${lessons[i][0]}${icon('chevron-right', 16)}</a>`;
-    choices += `<option value="${i}">G${i} · ${lessons[i][0]}</option>`;
+function initHome() {
+  for (const [name, mark, start, end, question] of groups) {
+    const section = $('guideline-index').createTBody();
+    let rows = `<tr class="topic"><th scope="rowgroup" colspan="2"><div>
+      <strong>${icon(mark, 22)}${name}</strong><span>${question}</span>
+      </div></th></tr>`;
+    for (let i = start; i <= end; i++) {
+      const [, title, , experiments] = lessons[i];
+      rows += `<tr class="guideline-row">
+        <th scope="row"><a href="#g${i}"><span>G${i}</span>${title}</a></th>
+        <td><div>${experiments}${icon('arrow-right', 19)}</div></td>
+      </tr>`;
+    }
+    section.innerHTML = rows;
   }
-  $('contents').insertAdjacentHTML(
-    'beforeend',
-    `<div class="group"><h3>${icon(mark, 22)}${name}</h3>${links}</div>`,
-  );
-  $('choose').insertAdjacentHTML('beforeend', `<optgroup label="${name}">${choices}</optgroup>`);
+}
+function initNavigation() {
+  for (const [name, mark, start, end] of groups) {
+    let links = '',
+      choices = '';
+    for (let i = start; i <= end; i++) {
+      links += `<a href="#g${i}"><span>G${i}</span>${lessons[i][0]}${icon('chevron-right', 16)}</a>`;
+      choices += `<option value="${i}">G${i} · ${lessons[i][0]}</option>`;
+    }
+    $('contents').insertAdjacentHTML(
+      'beforeend',
+      `<div class="group"><h3>${icon(mark, 22)}${name}</h3>${links}</div>`,
+    );
+    $('choose').insertAdjacentHTML('beforeend', `<optgroup label="${name}">${choices}</optgroup>`);
+  }
 }
 const homeTitle = document.title;
 const skip = document.querySelector('.skip');
@@ -740,12 +748,33 @@ skip.onclick = (event) => {
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'start' });
 };
+// Paint the title and navigation first. Only the current route needs study data.
+let dataReady = false;
+let selectedDataset;
+function populateResults() {
+  if (!dataReady) return;
+  if (!$('library').hidden && !$('library-list').children.length) initLibrary();
+  if ($('guide').hidden) return;
+  showResults(selectedDataset);
+  const expanded = inDatasets && $('datasets').querySelector('details[open]');
+  if (expanded) {
+    expanded.querySelector('summary').focus({ preventScroll: true });
+    expanded.scrollIntoView({ block: 'start' });
+    return true;
+  }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  dataReady = true;
+  document.documentElement.classList.remove('loading-results');
+  populateResults();
+});
 function readHash() {
   if ($('method-dialog').open) $('method-dialog').close();
   const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?)?$/);
   const library = location.hash === '#datasets';
   const home = !route && !library;
   $('home').hidden = !home;
+  document.documentElement.classList.remove('direct-link');
   $('library').hidden = !library;
   $('guide').hidden = !route;
   skip.href = home ? '#guideline-index' : library ? '#library-title' : '#lesson';
@@ -762,7 +791,8 @@ function readHash() {
   if (!route) {
     document.body.classList.remove('browsing');
     document.title = home ? homeTitle : 'Datasets · LLM Persona Guide';
-    if (library && !$('library-list').children.length) initLibrary();
+    if (home && !$('guideline-index').tBodies.length) initHome();
+    if (library) populateResults();
     if (location.hash) {
       $(home ? 'home-title' : 'library-title').focus({ preventScroll: true });
       window.scrollTo(0, 0);
@@ -771,14 +801,11 @@ function readHash() {
   }
   g = Number(route[1]);
   inDatasets = Boolean(route[2]);
+  selectedDataset = route[3];
   const origin = document.activeElement;
-  show(route[3]);
-  const expanded = inDatasets && $('datasets').querySelector('details[open]');
-  if (expanded) {
-    expanded.querySelector('summary').focus({ preventScroll: true });
-    expanded.scrollIntoView({ block: 'start' });
-    return;
-  }
+  if (!$('choose').options.length) initNavigation();
+  showGuideline();
+  if (populateResults()) return;
   if (!['choose', 'prev', 'next', 'overview-link', 'dataset-link'].includes(origin.id)) {
     $('lesson').focus({ preventScroll: true });
   } else {
@@ -804,5 +831,6 @@ for (const dialog of document.querySelectorAll('dialog'))
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
       dialog.close();
   };
+document.documentElement.classList.add('loading-results');
 window.addEventListener('hashchange', readHash);
 readHash();
