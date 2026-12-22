@@ -8,8 +8,7 @@ const lucide = {
   'external-link':
     '<path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />',
   x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
-  'message-circle-check':
-    '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /><path d="m16 9-5.5 5.5L8 12" />',
+  'search-check': '<path d="m8 11 2 2 4-4" /><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />',
   history:
     '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" />',
   'chart-bell-curve': '<path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M7 16c3.5 0 2.5-10 6-10s2.5 10 6 10" />',
@@ -46,7 +45,7 @@ document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el
 const groups = [
   [
     'Judgments',
-    'message-circle-check',
+    'search-check',
     1,
     3,
     'How do persona framing and task relevance affect LLM judgment?',
