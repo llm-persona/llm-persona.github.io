@@ -2032,11 +2032,7 @@ figcaption {
   display: contents;
 }
 :is(#value-mode, #result-mode),
-.example-nav,
-.example-picker,
-.example-picker [data-icon],
-.example-pages,
-#page-numbers {
+.example-nav {
   display: flex;
   align-items: center;
 }
@@ -2060,70 +2056,42 @@ figcaption {
   background: white;
 }
 :is(#value-mode, #result-mode) [aria-pressed='true'],
-:is(#value-mode, #result-mode) [aria-pressed='true']:hover,
-.example-pages button[aria-current='page'] {
+:is(#value-mode, #result-mode) [aria-pressed='true']:hover {
   background: var(--ink);
   color: white;
 }
 .example-nav {
   margin: 3px 12px 6px;
-  padding: 8px;
-  border-radius: 10px;
-  background: #f2f4f7;
+  padding-block: 4px;
+  border-block: 1px solid var(--line);
   justify-content: space-between;
   gap: 8px;
-}
-.example-pages,
-#page-numbers {
-  gap: 4px;
-}
-.example-nav button,
-.example-picker {
-  border-radius: 7px;
-  justify-content: center;
-  min-height: 36px;
-  font-weight: 630;
+  color: var(--text);
   font-size: 1rem;
-  color: var(--ink);
+  font-weight: 580;
 }
 .example-nav button {
-  width: 36px;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  font-weight: 640;
+  color: var(--teal);
+  border-radius: 7px;
 }
-.example-pages > button,
-.example-picker {
-  border: 1px solid #c4cfd5;
-  background: white;
-}
-.example-nav [aria-disabled='true'] {
-  color: #8e9b99;
-  background: transparent;
+.example-nav button[aria-disabled='true'] {
+  color: #788584;
   cursor: default;
 }
-.example-picker {
-  position: relative;
-  gap: 11px;
-  padding-inline: 12px;
-  white-space: nowrap;
+.example-nav button[aria-disabled='false']:hover {
+  background: var(--mint);
 }
-.example-picker svg {
-  transform: rotate(90deg);
-  height: 17px;
-  width: 17px;
-}
-.example-picker select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-}
-.example-picker:focus-within {
-  outline: 3px solid #99521b;
-  outline-offset: 1px;
-}
-.example-picker:hover,
-.example-nav button:not([aria-current]):not([aria-disabled='true']):hover {
-  background: #dce3eb;
+@container (min-width:461px) {
+  .example-nav button {
+    min-width: 110px;
+  }
 }
 @container (max-width:680px) {
   .example-nav {
@@ -2133,41 +2101,13 @@ figcaption {
     display: none;
   }
 }
-@container (max-width:610px) {
-  #page-numbers {
+@container (max-width:460px) {
+  .example-nav .nav-label {
     display: none;
   }
-  .example-pages {
-    display: contents;
-  }
-  #examples-prev {
-    order: -1;
-  }
-  .example-picker {
-    flex: 1;
-    max-width: 230px;
-  }
-  .example-nav button,
-  .example-picker {
-    min-height: 40px;
-  }
-  .example-nav button {
-    width: 40px;
-  }
-}
-@container (max-width:335px) {
   .example-nav {
+    margin-inline: 2px;
     gap: 4px;
-    margin-inline: 3px;
-    padding: 5px;
-  }
-  .example-picker {
-    padding-inline: 4px;
-    gap: 3px;
-    font-size: 0.95rem;
-  }
-  .example-nav button {
-    width: 34px;
   }
 }
 .chart-intro h4 {
@@ -2198,12 +2138,8 @@ figcaption {
   }
 }
 @media (forced-colors: active) {
-  .example-pages [aria-current='page'],
   :is(#value-mode, #result-mode) [aria-pressed='true'] {
     outline: 2px solid Highlight;
-  }
-  .example-picker:focus-within {
-    outline-color: Highlight;
   }
 }
 .experiment-code {
@@ -2271,18 +2207,35 @@ figcaption {
   color: var(--text);
   text-wrap: pretty;
 }
-.chart-intro .method-heading {
-  margin-bottom: 10px;
+#results-methods {
+  margin-top: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
 }
-.chart-intro .experiment-name {
-  margin-bottom: 0;
+#results-methods h4 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 670;
+  letter-spacing: -0.02em;
+}
+#results-methods .method-list {
+  margin-top: 6px;
+}
+#results-methods .method-list > div {
+  padding-block: 4px;
 }
 @container (max-width:520px) {
   .method-list > div {
     grid-template-columns: 1fr;
   }
-  .chart-intro .method-heading {
-    align-items: start;
+  #results-methods .method-list > div {
+    display: block;
+  }
+  #results-methods :is(dt, dd) {
+    display: inline;
+  }
+  #results-methods dt {
+    margin-right: 0.45em;
   }
 }
 #method-dialog {

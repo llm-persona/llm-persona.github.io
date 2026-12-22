@@ -44,7 +44,14 @@ const methodNotes = {
   ],
 };
 
-function methodKeys(n, detailed) {
+function methodKeys(n, context) {
+  // Both result groupings share the primary comparisons. Learn more covers the expanded rows.
+  const detailed = context === 'details';
+  if (context === 'results') {
+    if (n <= 2) return ['neutral', 'persona', 'relevant'];
+    if (n === 3) return ['neutral', 'relevant', 'unrelated'];
+    if (n === 5) return ['rating', 'few', 'baseline'];
+  }
   if (n <= 3) return detailed ? ['neutral', 'persona', 'relevant', 'unrelated'] : ['neutral'];
   if (n <= 6) {
     const keys = ['rating', n === 5 ? 'few' : 'history'];
@@ -61,10 +68,10 @@ function methodKeys(n, detailed) {
   return ['human', 'predicted'];
 }
 
-function methodList(n, detailed = false) {
+function methodList(n, context = 'examples') {
   return (
     '<dl class="method-list">' +
-    methodKeys(n, detailed)
+    methodKeys(n, context)
       .map((key) => {
         const [label, definition] = methodNotes[key];
         return `<div><dt>${label}</dt><dd>${definition}</dd></div>`;
@@ -198,7 +205,7 @@ function openMethods(n) {
   const [title, content] = methodDetails(n);
   const dialog = document.getElementById('method-dialog');
   document.getElementById('method-title').textContent = title;
-  document.getElementById('method-body').innerHTML = methodList(n, true) + content;
+  document.getElementById('method-body').innerHTML = methodList(n, 'details') + content;
   dialog.showModal();
   dialog.scrollTop = 0;
 }

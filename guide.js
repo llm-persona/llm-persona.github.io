@@ -410,49 +410,30 @@ function meter(value, max, view) {
 
 function comparisonTable(sections) {
   const featured = lessons[g][5];
-  const pages = [];
-  const all = [];
-  const picker = $('example-select');
-  picker.replaceChildren();
+  const batches = [];
+  let total = 0;
   for (const section of sections) {
-    // Keep E1 detection rates and E2 error rates on separate pages.
-    const ids = [...new Set([...featured.filter((id) => section.ids.includes(id)), ...section.ids])];
-    const group = document.createElement('optgroup');
-    group.label = section.title;
-    ids.forEach((id, i) => group.append(new Option(all.length + i + 1 + '. ' + catalog[id].name, id)));
-    picker.append(group);
-    for (let i = 0; i < ids.length; i += 3)
-      pages.push({ ids: ids.slice(i, i + 3), scope: ids, start: all.length + i });
-    all.push(...ids);
+    // Keep E1 detection rates and E2 error rates on separate scales.
+    const scope = [...new Set([...featured.filter((id) => section.ids.includes(id)), ...section.ids])];
+    for (let i = 0; i < scope.length; i += 3)
+      batches.push({ ids: scope.slice(i, i + 3), scope, start: total + i });
+    total += scope.length;
   }
-  const numbers = pages.map(({ ids, start }, i) => {
-    const button = document.createElement('button');
-    const range =
-      ids.length === 1 ? 'Example ' + (start + 1) : 'Examples ' + (start + 1) + '–' + (start + ids.length);
-    button.textContent = i + 1;
-    button.setAttribute('aria-label', 'Page ' + (i + 1) + ', ' + range);
-    button.title = range + ' · ' + ids.map((id) => catalog[id].name).join(', ');
-    button.onclick = () => display(ids[0]);
-    return button;
-  });
-  $('page-numbers').replaceChildren(...numbers);
   function display(id, announce = true) {
-    const page = pages.findIndex((p) => p.ids.includes(id));
-    const { ids, scope, start } = pages[page];
+    const current = batches.findIndex((batch) => batch.ids.includes(id));
+    const { ids, scope, start } = batches[current];
     const change = g <= 9 && changeMode;
-    numbers.forEach((b, i) =>
-      i === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
-    );
     $('value-mode').hidden = g > 9;
     $('change').setAttribute('aria-pressed', String(change));
     $('absolute').setAttribute('aria-pressed', String(!change));
+    $('example-label').textContent = ids.length === 1 ? 'Example' : 'Examples';
     $('example-count').textContent =
-      start + 1 + (ids.length > 1 ? '–' + (start + ids.length) : '') + ' of ' + all.length;
+      start + 1 + (ids.length > 1 ? '–' + (start + ids.length) : '') + ' of ' + total;
     for (const [name, step] of [
       ['examples-prev', -1],
       ['examples-next', 1],
     ]) {
-      const target = pages[page + step];
+      const target = batches[current + step];
       $(name).setAttribute('aria-disabled', String(!target));
       $(name).onclick = () => {
         if (target) display(target.ids[0]);
@@ -463,15 +444,14 @@ function comparisonTable(sections) {
     renderExamples(ids, scope, id, original, view);
     if (announce)
       $('live').textContent =
-        `Examples ${$('example-count').textContent}. ${view.title}. ${$('units').textContent}. ${$('comparisons').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
+        `${$('example-label').textContent} ${$('example-count').textContent}. ${view.title}. ${$('units').textContent}. ${$('comparisons').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
   }
-  picker.onchange = () => display(picker.value);
   for (const name of ['change', 'absolute'])
     $(name).onclick = () => {
       changeMode = name === 'change';
-      display(picker.value);
+      display(lastExample.get(g));
     };
-  display(lastExample.get(g) || all[0], false);
+  display(lastExample.get(g) || batches[0].ids[0], false);
 }
 
 function renderExamples(ids, scope, selected, original, view) {
@@ -544,7 +524,6 @@ function renderExamples(ids, scope, selected, original, view) {
     buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === index)));
     const id = ids[index];
     lastExample.set(g, id);
-    $('example-select').value = id;
     const [title, , question] = scenario(id);
     $('question').textContent = question;
     const results = original.values(id);

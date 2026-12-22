@@ -634,7 +634,7 @@ function renderGroup({ title, ids }, selected, models) {
     })
     .join('');
   return `<section class="ds-group sortable" data-experiment="${exp}" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
-    <div class="chart-intro"><div class="method-heading"><div><h4>${metric}</h4><span class="experiment-name">${title}</span></div>${learnButton()}</div><p>${data.explanation}</p>${directionKey(data)}</div>
+    <div class="chart-intro"><h4>${metric}</h4><span class="experiment-name">${title}</span><p>${data.explanation}</p>${directionKey(data)}</div>
     ${mobileSort(data)}<div class="ds-keys">${head(data, false)}</div>
     <div class="ds-rows">${rendered}</div></section>`;
 }
@@ -646,7 +646,7 @@ function defaultSort(section, nested) {
     2: ['Persona Δ', -1],
     3: ['Unrelated Δ', -1],
     4: ['Rating error Δ', 1],
-    5: [nested ? (inModels ? 'Rating Δ vs. neutral' : 'Rating error Δ') : 'Rating Δ vs. non-LLM', 1],
+    5: [nested && !inModels ? 'Rating error Δ' : 'Rating Δ vs. neutral', 1],
     6: ['Ranking error Δ', -1],
     7: ['Rating error Δ', -1],
     8: ['Calibrated Δ', 1],
@@ -805,7 +805,12 @@ function datasetList(groups, selected) {
   const page = $('datasets');
   const all = groups.flatMap((section) => section.ids);
   const modes = [textInput, visual].filter((mode) => all.some((id) => catalog[id].mode === mode));
-  page.innerHTML = `<div class="ds-actions"><h3 id="ds-title" class="sr"></h3>
+  page.innerHTML = `<h3 id="ds-title" class="sr"></h3>
+   <section id="results-methods" aria-labelledby="results-methods-title">
+     <div class="method-heading"><h4 id="results-methods-title">Methods compared</h4>${learnButton()}</div>
+     ${methodList(g, 'results')}
+   </section>
+   <div class="ds-actions">
    <div id="result-mode" role="group" aria-label="Group results">
      <button type="button" data-view="datasets">By dataset</button>
      <button type="button" data-view="models">By model</button>

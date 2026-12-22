@@ -586,16 +586,13 @@
             </div>
             <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units">
               <div class="example-nav" role="group" aria-label="Browse examples">
-                <label class="example-picker">
-                  <span aria-hidden="true">Examples <span id="example-count"></span></span>
-                  <span data-icon="chevron-right"></span>
-                  <select id="example-select" aria-label="Jump to a dataset"></select>
-                </label>
-                <div class="example-pages">
-                  <button id="examples-prev" aria-label="Previous examples" data-icon="arrow-left"></button>
-                  <div id="page-numbers"></div>
-                  <button id="examples-next" aria-label="Next examples" data-icon="arrow-right"></button>
-                </div>
+                <button id="examples-prev" aria-label="Previous examples" aria-controls="example-rows">
+                  <span data-icon="arrow-left"></span><span class="nav-label">Previous</span>
+                </button>
+                <span><span id="example-label"></span> <span id="example-count"></span></span>
+                <button id="examples-next" aria-label="Next examples" aria-controls="example-rows">
+                  <span class="nav-label">Next</span><span data-icon="arrow-right"></span>
+                </button>
               </div>
               <div class="summary-row labels" aria-hidden="true">
                 <span class="task-heading">Task</span>
