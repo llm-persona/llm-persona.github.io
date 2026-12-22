@@ -621,16 +621,6 @@ form button {
       background-color 0.16s,
       color 0.16s;
   }
-  .graph,
-  .sample {
-    animation: appear 0.24s ease-out;
-  }
-  @keyframes appear {
-    from {
-      opacity: 0.5;
-      transform: translateY(3px);
-    }
-  }
 }
 @media (forced-colors: active) {
   button[aria-pressed='true'],
@@ -792,16 +782,8 @@ button .block b {
   letter-spacing: -0.015em;
   font-weight: 610;
 }
-.task > svg:first-child {
+.task > svg {
   color: var(--slate);
-}
-.task > svg:last-child {
-  margin-left: auto;
-  opacity: 0;
-}
-button:hover .task > svg:last-child,
-[aria-pressed='true'] .task > svg:last-child {
-  opacity: 1;
 }
 .value {
   display: grid;
@@ -981,9 +963,6 @@ figcaption {
   .task {
     gap: 7px;
   }
-  .task > svg:last-child {
-    display: none;
-  }
   .cardtop {
     padding: 16px 18px 10px;
   }
@@ -1024,10 +1003,6 @@ figcaption {
   .grouped button .block + .block {
     margin-top: 4px;
   }
-  .grouped .task > svg:last-child {
-    display: block;
-    transform: rotate(90deg);
-  }
   .grouped button.summary-row:not([aria-pressed='true']):not(:hover) {
     background: #f8f9f8;
   }
@@ -1042,10 +1017,6 @@ figcaption {
   .summary-row {
     grid-template-columns: 1fr;
     gap: 12px;
-  }
-  .task > svg:last-child {
-    display: block;
-    transform: rotate(90deg);
   }
   .labels .block {
     align-items: end;
@@ -1167,9 +1138,6 @@ figcaption {
   .grouped .summary-row {
     grid-template-columns: 180px repeat(2, minmax(0, 1fr));
     gap: 14px;
-  }
-  .grouped .task > svg:last-child {
-    display: none;
   }
   .grouped .block {
     column-gap: 9px;

@@ -527,7 +527,7 @@ function renderExamples(ids, scope, selected, original, view) {
       )
       .join('');
     return `<button type="button" class="summary-row" data-id="${id}" aria-label="${title}. ${catalog[id].name}. ${catalog[id].mode}. ${label}" aria-controls="example">
-      <span class="task">${icon(mark, 20)}<span>${title}${modality(id)}</span>${icon('chevron-right', 16)}</span>${data}
+      <span class="task">${icon(mark, 20)}<span>${title}${modality(id)}</span></span>${data}
     </button>`;
   });
   const panel = $('comparisons');
@@ -538,6 +538,7 @@ function renderExamples(ids, scope, selected, original, view) {
   $('example-rows').innerHTML = labels.join('');
   const buttons = Array.from(panel.querySelectorAll('button.summary-row'));
   function select(index, announce) {
+    if (buttons[index].getAttribute('aria-pressed') === 'true') return;
     buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === index)));
     const id = ids[index];
     lastExample.set(g, id);
@@ -557,13 +558,7 @@ function renderExamples(ids, scope, selected, original, view) {
       $('live').textContent = title + '. ' + $('question').innerText + ' ' + $('detail').innerText;
   }
   buttons.forEach((b, i) => {
-    b.onclick = () => {
-      select(i, true);
-      // Reveal the beginning of the example while keeping its comparison rows on screen.
-      const offset = $('example').getBoundingClientRect().top + 155 - window.innerHeight;
-      if (offset > 0)
-        window.scrollBy(0, Math.min(offset, Math.max(0, panel.getBoundingClientRect().top - 10)));
-    };
+    b.onclick = () => select(i, true);
     b.onkeydown = (e) => {
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
       e.preventDefault();
