@@ -294,6 +294,8 @@ let changeMode = true;
 const lastExample = new Map();
 let g = 1;
 let inDatasets = false;
+let inModels = false;
+const resultPath = () => (inModels ? '/models' : '/datasets');
 const pct = (n) => (n === 0 ? '0%' : n.toFixed(n < 1 ? 2 : 1) + '%');
 const lengths = [1, 5, 12];
 const errors = ['Rating error', 'Ranking error'];
@@ -668,10 +670,12 @@ function graph(series, labels, upper, axis, description, compact) {
 }
 function showGuideline() {
   const [short, title, lead, experiment, finding] = lessons[g];
-  document.title = short + (inDatasets ? ' · Dataset results' : '') + ' · LLM Persona Guide';
+  const view = inModels ? ' · Model results' : ' · Dataset results';
+  document.title = short + (inDatasets ? view : '') + ' · LLM Persona Guide';
   const base = '#g' + g;
   $('overview-link').href = base;
-  $('dataset-link').href = base + '/datasets';
+  $('dataset-link').href = base + resultPath();
+  $('dataset-link').firstChild.textContent = inModels ? 'Model results ' : 'Dataset results ';
   $('overview-link').setAttribute('aria-current', inDatasets ? 'false' : 'page');
   $('dataset-link').setAttribute('aria-current', inDatasets ? 'page' : 'false');
   $('overview').hidden = inDatasets;
@@ -680,7 +684,7 @@ function showGuideline() {
   document.querySelector('.explore').href = base;
   document
     .querySelectorAll('#contents a')
-    .forEach((a, i) => (a.href = '#g' + (i + 1) + (inDatasets ? '/datasets' : '')));
+    .forEach((a, i) => (a.href = '#g' + (i + 1) + (inDatasets ? resultPath() : '')));
   $('number').textContent = 'Guideline ' + String(g).padStart(2, '0') + ' of 11';
   $('ticks').innerHTML = lessons
     .slice(1)
@@ -701,7 +705,9 @@ function showGuideline() {
 }
 function showResults(selected) {
   const groups = dataGroups();
-  $('dataset-count').textContent = groups.flatMap((section) => section.ids).length;
+  $('dataset-count').textContent = inModels
+    ? new Set(window.modelResults?.[groups[0].title.split(' ')[0]]?.map((row) => row.name)).size || ''
+    : groups.flatMap((section) => section.ids).length;
   if (inDatasets) datasetList(groups, selected);
   else {
     $('method-summary').innerHTML = methodSummary(g);
@@ -770,7 +776,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 function readHash() {
   if ($('method-dialog').open) $('method-dialog').close();
-  const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?)?$/);
+  const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?|(\/models))?$/);
   const library = location.hash === '#datasets';
   const home = !route && !library;
   $('home').hidden = !home;
@@ -800,7 +806,8 @@ function readHash() {
     return;
   }
   g = Number(route[1]);
-  inDatasets = Boolean(route[2]);
+  inDatasets = Boolean(route[2] || route[4]);
+  if (inDatasets) inModels = Boolean(route[4]);
   selectedDataset = route[3];
   const origin = document.activeElement;
   if (!$('choose').options.length) initNavigation();
@@ -814,7 +821,7 @@ function readHash() {
   window.scrollTo(0, 0);
 }
 function go(n) {
-  const hash = '#g' + (((n + 10) % 11) + 1) + (inDatasets ? '/datasets' : '');
+  const hash = '#g' + (((n + 10) % 11) + 1) + (inDatasets ? resultPath() : '');
   if (hash === location.hash) readHash();
   else location.hash = hash;
 }

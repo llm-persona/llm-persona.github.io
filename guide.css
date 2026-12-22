@@ -895,11 +895,13 @@ figcaption {
   gap: 18px;
   flex-wrap: wrap;
 }
-.ds-actions h3 {
+#result-mode {
   margin-right: auto;
-  letter-spacing: -0.02em;
-  font-size: 1.16rem;
-  font-weight: 670;
+}
+#ds-groups .retry {
+  display: inline-flex;
+  color: var(--teal);
+  text-decoration: underline;
 }
 .ds-actions select {
   font-size: 0.99rem;
@@ -1269,9 +1271,6 @@ figcaption {
   }
   .ds-actions {
     gap: 10px;
-  }
-  .ds-actions h3 {
-    width: 100%;
   }
   .ds-actions {
     justify-content: space-between;
@@ -1687,7 +1686,6 @@ figcaption {
   }
 }
 @media (max-width: 365px) {
-
   .library-row h2 {
     font-size: 1.05rem;
   }
@@ -1708,6 +1706,12 @@ figcaption {
   border-radius: 6px;
   font-size: 0.96rem;
   font-weight: 610;
+}
+@container (max-width:340px) {
+  .numeric.with-bar .rate-pair {
+    padding-inline: 2px;
+    font-size: 0.9rem;
+  }
 }
 .value:has(.rate-pair) {
   display: flex;
@@ -1731,21 +1735,18 @@ figcaption {
     background: CanvasText;
   }
 }
-@container (max-width:440px) {
+@container (max-width:615px) {
   .ds-actions {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 4px 8px;
-    align-items: center;
-    margin: 14px 0;
+    gap: 8px;
   }
-  .ds-actions h3 {
+  #result-mode {
     grid-column: 1/-1;
+    width: 100%;
   }
-  .ds-actions .raw-toggle {
-    grid-row: 3;
-    grid-column: 1/-1;
-    min-height: 36px;
+  #result-mode button {
+    flex: 1;
   }
   .ds-actions select {
     justify-self: start;
@@ -1754,11 +1755,10 @@ figcaption {
     grid-column: 2;
     grid-row: 2;
   }
-  .ds-actions:not(:has(select)) #ds-expand {
-    grid-row: 1;
-  }
-  .ds-actions:not(:has(select)) h3 {
-    grid-column: 1;
+  .ds-actions .raw-toggle {
+    grid-row: 3;
+    grid-column: 1/-1;
+    min-height: 36px;
   }
 }
 @container (max-width:340px) {
@@ -2031,7 +2031,7 @@ figcaption {
 #column-head {
   display: contents;
 }
-#value-mode,
+:is(#value-mode, #result-mode),
 .example-nav,
 .example-picker,
 .example-picker [data-icon],
@@ -2040,13 +2040,13 @@ figcaption {
   display: flex;
   align-items: center;
 }
-#value-mode {
+:is(#value-mode, #result-mode) {
   padding: 3px;
   background: #eff2f5;
   border-radius: 10px;
   gap: 2px;
 }
-#value-mode button {
+:is(#value-mode, #result-mode) button {
   justify-content: center;
   min-height: 34px;
   padding: 4px 14px;
@@ -2055,12 +2055,12 @@ figcaption {
   font-size: 0.96rem;
   font-weight: 610;
 }
-#value-mode button:hover {
+:is(#value-mode, #result-mode) button:hover {
   color: var(--ink);
   background: white;
 }
-#value-mode [aria-pressed='true'],
-#value-mode [aria-pressed='true']:hover,
+:is(#value-mode, #result-mode) [aria-pressed='true'],
+:is(#value-mode, #result-mode) [aria-pressed='true']:hover,
 .example-pages button[aria-current='page'] {
   background: var(--ink);
   color: white;
@@ -2199,7 +2199,7 @@ figcaption {
 }
 @media (forced-colors: active) {
   .example-pages [aria-current='page'],
-  #value-mode [aria-pressed='true'] {
+  :is(#value-mode, #result-mode) [aria-pressed='true'] {
     outline: 2px solid Highlight;
   }
   .example-picker:focus-within {

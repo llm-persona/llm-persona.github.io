@@ -198,8 +198,7 @@ function outcomeTitle(key) {
     (context ? (context === 'preimg' ? ' · Before seeing the image' : ' · After seeing the image') : '')
   );
 }
-function modality(id) {
-  const mode = catalog[id].mode;
+function modality(id, mode = catalog[id].mode) {
   return `<span class="modality">${icon(mode === textInput ? 'book-open' : 'image', 16)}${mode}</span>`;
 }
 function dataGroups() {
@@ -288,82 +287,88 @@ function forecastData(entries, first) {
     }),
   };
 }
-function datasetData(ids) {
-  const first = 'Dataset';
-  if (g <= 3) {
-    const dep = !!study.judgments[ids[0]],
-      metric = dep ? g - 1 : 2;
-    const methods =
-      g === 3 ? ['neutral', 'needs_only', 'irrelevant_need'] : ['neutral', 'be_the_user', 'needs_only'];
+// Both groupings use raw paired scores. Compute relative changes after aggregation.
+function datasetValues(exp, id) {
+  switch (exp) {
+    case 'E1':
+    case 'E2': {
+      const rates = exp === 'E1' ? study.judgments[id] : study.independent[id];
+      return Object.keys(prompts).map((m) => rates[m]);
+    }
+    case 'E3':
+      return [study.history[id].adjust12, study.history[id].few12];
+    case 'E4':
+      return [study.rationale[id].no_rationale, study.rationale[id].pbj_own];
+    case 'E5':
+      return study.forecasts[id].overall;
+    case 'E6':
+      return study.ranks[id].map((v) => v[10]);
+  }
+}
+function comparisonData(exp, entries, first = 'Dataset', breakdown = false) {
+  if (exp === 'E1' || exp === 'E2') {
+    const dep = exp === 'E1';
+    const metric = dep ? g - 1 : 2;
+    const methods = g === 3 ? [0, 2, 3] : [0, 1, 2];
     const labels = g === 3 ? ['Relevant Δ', 'Unrelated Δ'] : ['Persona Δ', 'Relevant need Δ'];
     return {
       first,
       columns: [
-        ...methods.map((m) => raw(prompts[m])),
+        ...methods.map((i) => raw(Object.values(prompts)[i])),
         ...labels.map((name, i) => delta(name, pairAt(0, i + 1))),
       ],
       meaning: metric === 0 ? 'detection' : metric === 1 ? 'false' : 'error',
       metric: judgmentMeasures[metric],
       explanation: 'Δ is the relative change from neutral prompting.',
-      rows: ids.map((id) => {
-        const values = methods.map((m) => (dep ? study.judgments[id][m][metric] : study.independent[id][m]));
+      rows: entries.map(([id, rates]) => {
+        const values = methods.map((i) => (dep ? rates[i][metric] : rates[i]));
         return [id, ...values, ...contrasts(values)];
       }),
     };
   }
-  if (g <= 6) {
+  if (exp === 'E3' || exp === 'E4') {
     const few = g === 5;
-    const method = few ? 'few12' : 'adjust12';
-    const label = few ? 'Few-shot' : 'Calibrated';
-    const pairs = errors.map((_, i) => (_, id) => study.history[id][method][i]);
+    const label = exp === 'E4' ? '' : few ? 'Few-shot ' : 'Calibrated ';
+    const pairs = new Map(
+      entries.map(([id, values, baseline]) => {
+        const scores =
+          exp === 'E4' ? errors.map((_, i) => [values[0][i], values[1][i]]) : values[few ? 1 : 0];
+        return [id, few && baseline ? [...scores, baseline] : scores];
+      }),
+    );
+    const paired = (i) => (_, id) => pairs.get(id)[i];
+    const includeBaseline = few && !!entries[0][2];
+    const reference = exp === 'E4' ? 'Baseline' : 'Neutral';
     return {
       first,
       columns: [
-        raw(label + ' rating error'),
-        raw(label + ' ranking error'),
+        ...(breakdown ? [raw(reference + ' rating error')] : []),
+        raw(label ? label + 'rating error' : 'Rating error'),
+        ...(breakdown ? [raw(reference + ' ranking error')] : []),
+        raw(label ? label + 'ranking error' : 'Ranking error'),
         ...(few
           ? [
-              delta('Rating Δ vs. neutral', pairs[0]),
-              delta('Ranking Δ vs. neutral', pairs[1]),
-              delta('Rating Δ vs. non-LLM', (_, id) => [...study.baselines[id][12]].reverse()),
+              delta('Rating Δ vs. neutral', paired(0)),
+              delta('Ranking Δ vs. neutral', paired(1)),
+              ...(includeBaseline ? [delta('Rating Δ vs. non-LLM', paired(2))] : []),
             ]
-          : fullErrors(pairs)),
-      ],
-      explanation: few
-        ? 'Few-shot prompting with 12 past ratings. Δ is the relative change in error from each baseline.'
-        : 'Calibrated history with 12 past ratings. Δ is the relative change in error from neutral prompting.',
-      rows: ids.map((id) => {
-        const row = [id, ...study.history[id][method].map((pair) => pair[1]), ...historyChange(id, method)];
-        if (few) row.push(relative(...study.baselines[id][12]));
-        return row;
-      }),
-    };
-  }
-  if (g === 7) {
-    return {
-      first,
-      columns: [
-        raw('Rating error'),
-        raw('Ranking error'),
-        ...fullErrors(errors.map((_, i) => (row, id) => [study.rationale[id].no_rationale[i], row[i]])),
+          : fullErrors([paired(0), paired(1)])),
       ],
       explanation:
-        'Generated explanations added to five ratings. Δ is the relative change in error from ratings alone.',
-      rows: ids.map((id) => {
-        const d = study.rationale[id];
-        return [id, ...d.pbj_own, ...d.pbj_own.map((value, i) => relative(value, d.no_rationale[i]))];
-      }),
+        exp === 'E4'
+          ? 'Generated explanations added to five ratings. Δ is the relative change in error from ratings alone.'
+          : (few ? 'Few-shot prompting' : 'Calibrated history') +
+            ' with 12 past ratings. Δ is the relative change in error from ' +
+            (includeBaseline ? 'each baseline.' : 'neutral prompting.'),
+      rows: Array.from(pairs, ([id, values]) => [
+        id,
+        ...(breakdown ? values[0] : [values[0][1]]),
+        ...(breakdown ? values[1] : [values[1][1]]),
+        ...values.map(([base, value]) => relative(value, base)),
+      ]),
     };
   }
-  if (g <= 9)
-    return forecastData(
-      ids.map((id) => [id, study.forecasts[id].overall]),
-      first,
-    );
-  return rankData(
-    ids.map((id) => [id, study.ranks[id].map((v) => v[10])]),
-    first,
-  );
+  return exp === 'E5' ? forecastData(entries, first) : rankData(entries, first);
 }
 
 function promptScores(id) {
@@ -597,8 +602,14 @@ function resultTable(source) {
     <thead><tr>${head(data, true)}</tr></thead><tbody>${body}</tbody></table>
   </section>`;
 }
-function renderGroup({ title, ids }, selected) {
-  const data = visibleData(datasetData(ids));
+function renderGroup({ title, ids }, selected, models) {
+  const exp = title.split(' ')[0];
+  const entries = models
+    ? Object.entries(models)
+        .filter(([id]) => id.startsWith(exp + '-'))
+        .map(([id, row]) => [id, row.overall, row.baseline])
+    : ids.map((id) => [id, datasetValues(exp, id), g === 5 ? [...study.baselines[id][12]].reverse() : null]);
+  const data = visibleData(comparisonData(exp, entries, models ? 'Model' : 'Dataset'));
   const { columns, rows } = data;
   const metric =
     data.metric ||
@@ -614,14 +625,15 @@ function renderGroup({ title, ids }, selected) {
   const rendered = rows
     .map(([id, ...nums]) => {
       const label = nums.map((v, i) => columns[i].label + ' ' + cellText(data, columns[i], v, id)).join(', ');
-      return `<details data-id="${id}" ${selected.has(id) ? 'open' : ''}>
-      <summary aria-label="${catalog[id].name}, ${catalog[id].mode}. ${label}">
-      <span class="ds-title">${icon('chevron-right', 18)}<span>${catalog[id].name}${modality(id)}</span></span>
+      const { name, mode } = (models || catalog)[id];
+      return `<details data-id="${id}" data-mode="${mode}" data-name="${name}" ${selected.has(id) ? 'open' : ''}>
+      <summary aria-label="${name}, ${mode}. ${label}">
+      <span class="ds-title">${icon('chevron-right', 18)}<span>${name}${modality(id, mode)}</span></span>
       ${nums.map((v, i) => `<span class="ds-value" data-value="${v ?? ''}">${numberCell(data, columns[i], v, id)}</span>`).join('')}
       </summary></details>`;
     })
     .join('');
-  return `<section class="ds-group sortable" data-experiment="${title.split(' ')[0]}" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
+  return `<section class="ds-group sortable" data-experiment="${exp}" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
     <div class="chart-intro"><div class="method-heading"><div><h4>${metric}</h4><span class="experiment-name">${title}</span></div>${learnButton()}</div><p>${data.explanation}</p>${directionKey(data)}</div>
     ${mobileSort(data)}<div class="ds-keys">${head(data, false)}</div>
     <div class="ds-rows">${rendered}</div></section>`;
@@ -634,7 +646,7 @@ function defaultSort(section, nested) {
     2: ['Persona Δ', -1],
     3: ['Unrelated Δ', -1],
     4: ['Rating error Δ', 1],
-    5: [nested ? 'Rating error Δ' : 'Rating Δ vs. non-LLM', 1],
+    5: [nested ? (inModels ? 'Rating Δ vs. neutral' : 'Rating error Δ') : 'Rating Δ vs. non-LLM', 1],
     6: ['Ranking error Δ', -1],
     7: ['Rating error Δ', -1],
     8: ['Calibrated Δ', 1],
@@ -659,7 +671,7 @@ function activateSort(section, choices) {
   const reverse = section.querySelector('.order-button');
   const compareText = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
   const values = rows.map((row) => {
-    const name = nested ? row.querySelector('th').textContent : catalog[row.dataset.id].name;
+    const name = nested ? row.querySelector('th').textContent : row.dataset.name;
     const cells = nested ? row.querySelectorAll('td') : row.querySelectorAll('summary .ds-value');
     return [name, ...Array.from(cells, (c) => (c.dataset.value === '' ? null : Number(c.dataset.value)))];
   });
@@ -749,28 +761,89 @@ function taskResults(id) {
   return `<div class="task-results"><h5>${task}</h5>${body}</div>`;
 }
 
+function modelBreakdown(entry, exp, metric) {
+  const datasets = Object.entries(entry.datasets).map(([id, scores]) => [catalog[id].name, scores]);
+  let body = resultTable({
+    title: metric + ' by dataset',
+    experiment: exp,
+    ...comparisonData(exp, datasets, 'Dataset', true),
+  });
+  // This paired comparison was released per model and modality, across participants.
+  if (g === 5) {
+    const [base, few] = entry.baseline;
+    body += resultTable({
+      title: 'Rating error with the same history',
+      experiment: exp,
+      first: 'Past ratings',
+      columns: [raw('Non-LLM baseline'), raw('Few-shot'), delta('Error Δ', pairAt(0, 1))],
+      explanation: 'Few-shot prompting compared with the similarity-weighted baseline across participants.',
+      rows: [['12 ratings', base, few, relative(few, base)]],
+    });
+  }
+  return `<div class="task-results"><h5 class="sr">${entry.name} · ${entry.mode}</h5>${body}</div>`;
+}
+
+let modelRequest;
+function loadModels() {
+  if (window.modelResults) return Promise.resolve();
+  if (!modelRequest) {
+    modelRequest = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'model-data.js';
+      script.onload = () => (window.modelResults ? resolve() : reject());
+      script.onerror = reject;
+      document.head.append(script);
+    }).catch((error) => {
+      modelRequest = null;
+      throw error;
+    });
+  }
+  return modelRequest;
+}
+
 function datasetList(groups, selected) {
   const page = $('datasets');
   const all = groups.flatMap((section) => section.ids);
   const modes = [textInput, visual].filter((mode) => all.some((id) => catalog[id].mode === mode));
-  page.innerHTML = `<div class="ds-actions"><h3 id="ds-title">Results by dataset</h3>
+  page.innerHTML = `<div class="ds-actions"><h3 id="ds-title" class="sr"></h3>
+   <div id="result-mode" role="group" aria-label="Group results">
+     <button type="button" data-view="datasets">By dataset</button>
+     <button type="button" data-view="models">By model</button>
+   </div>
    ${g <= 9 ? '<label class="raw-toggle"><input type="checkbox" id="ds-raw" ' + (showRaw ? 'checked' : '') + '>Show raw values</label>' : ''}
    ${modes.length > 1 ? `<select aria-label="Filter by modality" id="ds-filter"><option value="">All modalities</option>${modes.map((m) => `<option>${m}</option>`).join('')}</select>` : ''}
    <button id="ds-expand"></button></div><div id="ds-groups"></div>`;
-  const choices = new Map();
+  const target = $('ds-groups');
+  const toggle = $('ds-expand');
+  const buttons = page.querySelectorAll('#result-mode button');
+  const choices = { datasets: new Map(), models: new Map() };
+  const open = new Set(selected ? [selected] : []);
   let details = [];
-  // Build and sort task tables only on first open. Reopening retains the chosen sort.
+  let models;
+  let view;
   function showTasks(el) {
     if (!el.open || el.querySelector('.task-results')) return;
-    el.insertAdjacentHTML('beforeend', taskResults(el.dataset.id));
-    el.querySelectorAll('.task-chart').forEach((section) => activateSort(section, choices));
+    const id = el.dataset.id;
+    const group = el.closest('.ds-group');
+    const html = models
+      ? modelBreakdown(models[id], group.dataset.experiment, group.querySelector('h4').textContent)
+      : taskResults(id);
+    el.insertAdjacentHTML('beforeend', html);
+    el.querySelectorAll('.task-chart').forEach((section) => activateSort(section, choices[view]));
+  }
+  function remember() {
+    for (const el of details) {
+      if (el.open) open.add(el.dataset.id);
+      else open.delete(el.dataset.id);
+      el.ontoggle = null;
+    }
+    details = [];
   }
   function render() {
-    const open = new Set(details.filter((el) => el.open).map((el) => el.dataset.id));
-    if (!details.length && selected) open.add(selected);
-    $('ds-groups').innerHTML = groups.map((group) => renderGroup(group, open)).join('');
-    page.querySelectorAll('.ds-group').forEach((section) => activateSort(section, choices));
-    details = Array.from(page.querySelectorAll('details'));
+    remember();
+    target.innerHTML = groups.map((group) => renderGroup(group, open, models)).join('');
+    target.querySelectorAll('.ds-group').forEach((section) => activateSort(section, choices[view]));
+    details = Array.from(target.querySelectorAll('details'));
     details.forEach((el) => {
       showTasks(el);
       el.ontoggle = () => {
@@ -778,14 +851,13 @@ function datasetList(groups, selected) {
         update();
       };
     });
+    toggle.disabled = false;
     filter();
   }
   const active = () => details.filter((el) => !el.hidden);
-  const toggle = $('ds-expand');
-  const update = () => {
+  function update() {
     toggle.textContent = active().every((el) => el.open) ? 'Collapse all' : 'Expand all';
-  };
-
+  }
   toggle.onclick = () => {
     const visible = active(),
       next = !visible.every((el) => el.open);
@@ -797,21 +869,68 @@ function datasetList(groups, selected) {
   };
   function filter() {
     const mode = $('ds-filter')?.value;
-    details.forEach((el) => (el.hidden = Boolean(mode && catalog[el.dataset.id].mode !== mode)));
-    page
+    details.forEach((el) => (el.hidden = Boolean(mode && el.dataset.mode !== mode)));
+    target
       .querySelectorAll('.ds-group')
       .forEach((section) => (section.hidden = !section.querySelector('details:not([hidden])')));
-    $('live').textContent = active().length + ' datasets shown';
+    const count = new Set(active().map((el) => el.dataset.name)).size;
+    $('dataset-count').textContent = count;
+    $('live').textContent = count + (models ? ' models shown' : ' datasets shown');
     update();
   }
-
-  if ($('ds-filter')) $('ds-filter').onchange = filter;
+  async function switchView(next) {
+    view = next;
+    buttons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.view === view));
+    $('ds-title').textContent = view === 'models' ? 'Results by model' : 'Results by dataset';
+    models = null;
+    $('dataset-count').textContent = '';
+    if (view === 'models') {
+      if (!window.modelResults) {
+        remember();
+        toggle.disabled = true;
+        toggle.textContent = 'Expand all';
+        target.innerHTML = '<p role="status">Loading model results…</p>';
+        try {
+          await loadModels();
+        } catch {
+          if (target.isConnected && view === 'models') {
+            target.innerHTML =
+              '<p role="alert">Couldn’t load model results. <button class="retry">Try again</button></p>';
+            target.querySelector('button').onclick = () => switchView('models');
+          }
+          return;
+        }
+        if (!target.isConnected || view !== 'models' || !inModels || page.hidden || $('guide').hidden) return;
+      }
+      models = {};
+      for (const group of groups) {
+        const exp = group.title.split(' ')[0];
+        window.modelResults[exp].forEach((row, i) => {
+          if (modes.includes(row.mode)) models[exp + '-' + i] = row;
+        });
+      }
+    }
+    render();
+  }
+  buttons.forEach((button) => {
+    button.onclick = () => {
+      if (button.dataset.view === view) return;
+      inModels = button.dataset.view === 'models';
+      history.pushState(null, '', '#g' + g + resultPath());
+      showGuideline();
+      switchView(button.dataset.view);
+    };
+  });
+  if ($('ds-filter'))
+    $('ds-filter').onchange = () => {
+      if (details.length) filter();
+    };
   if ($('ds-raw'))
     $('ds-raw').onchange = (e) => {
       showRaw = e.target.checked;
-      render();
+      if (details.length) render();
     };
-  render();
+  switchView(inModels ? 'models' : 'datasets');
 }
 
 function initLibrary() {
