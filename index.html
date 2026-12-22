@@ -10,8 +10,8 @@
     />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/portraits.svg" as="image" fetchpriority="high" />
-    <script defer src="guide.js" fetchpriority="high"></script>
-    <link rel="preload" href="guide.css" as="style" />
+    <script defer src="guide.js?v=mobile-pages" fetchpriority="high"></script>
+    <link rel="preload" href="guide.css?v=mobile-pages" as="style" />
     <script>
       if (/^#(?:datasets$|g(?:[1-9]|1[01])(?:\/|$))/.test(location.hash))
         document.documentElement.classList.add('direct-link');
@@ -534,7 +534,7 @@
             <img fetchpriority="high" src="assets/portraits.svg" alt="" width="510" height="244" />
           </div>
         </div>
-        <link rel="stylesheet" href="guide.css" />
+        <link rel="stylesheet" href="guide.css?v=mobile-pages" />
         <div class="wrap landing-table">
           <table id="guideline-index" tabindex="-1">
             <caption class="sr">
@@ -587,6 +587,15 @@
                 </div>
               </div>
               <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units">
+                <div id="example-nav" hidden role="group" aria-label="Browse examples">
+                  <button id="examples-prev" aria-label="Previous examples" aria-controls="example-rows">
+                    <span data-icon="arrow-left"></span><span class="nav-label">Previous</span>
+                  </button>
+                  <span id="example-count"></span>
+                  <button id="examples-next" aria-label="Next examples" aria-controls="example-rows">
+                    <span class="nav-label">Next</span><span data-icon="arrow-right"></span>
+                  </button>
+                </div>
                 <div class="summary-row labels" aria-hidden="true">
                   <span class="task-heading">Task</span>
                   <div id="column-head" aria-hidden="true"></div>

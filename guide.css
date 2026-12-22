@@ -401,7 +401,7 @@ button.summary-row {
   min-height: 58px;
   position: relative;
 }
-#example-window {
+#example-nav[hidden] ~ #example-window {
   overflow-y: auto;
   scroll-snap-type: y proximity;
   scrollbar-gutter: stable;
@@ -2092,12 +2092,59 @@ figcaption {
   background: var(--ink);
   color: white;
 }
+#example-nav {
+  display: flex;
+  align-items: center;
+  margin: 3px 10px 6px;
+  padding-block: 4px;
+  border-block: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 580;
+}
+#example-nav button {
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  font-weight: 640;
+  color: var(--teal);
+  border-radius: 7px;
+}
+#example-nav button[aria-disabled='true'] {
+  color: #788584;
+  cursor: default;
+}
+#example-nav button[aria-disabled='false']:hover {
+  background: var(--mint);
+}
+@container (min-width:461px) {
+  #example-nav button {
+    min-width: 110px;
+  }
+}
+@container (max-width:460px) {
+  #example-nav .nav-label {
+    display: none;
+  }
+  #example-nav {
+    margin-inline: 2px;
+    gap: 4px;
+  }
+}
 #experiment-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border-bottom: 1px solid var(--line);
 }
 #experiment-tabs button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
   justify-content: center;
   gap: 9px;
   min-height: 52px;
@@ -2124,7 +2171,7 @@ figcaption {
 #experiment-tabs button:focus-visible {
   outline-offset: -4px;
 }
-#experiment-tabs span {
+#experiment-tabs .experiment-id {
   font-size: 0.94rem;
   font-weight: 690;
 }

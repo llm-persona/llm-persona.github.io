@@ -416,6 +416,40 @@ function navigationIndex(key, index, length, backward, forward) {
   return -1;
 }
 
+const pageSize = 3;
+const pagedExamples = matchMedia('(max-width: 900px), (max-width: 960px) and (max-height: 500px)');
+pagedExamples.addEventListener('change', () => {
+  if (dataReady && !$('guide').hidden && !inDatasets) comparisonTable(dataGroups());
+});
+
+function examplePage(ids, current, refresh) {
+  $('example-nav').hidden = !pagedExamples.matches;
+  if (!pagedExamples.matches) {
+    $('examples-prev').onclick = $('examples-next').onclick = null;
+    return ids;
+  }
+  const start = Math.floor(ids.indexOf(current.selected) / pageSize) * pageSize;
+  const visible = ids.slice(start, start + pageSize);
+  current.top = start;
+  const range =
+    visible.length === 1 ? 'Example ' + (start + 1) : `Examples ${start + 1}–${start + visible.length}`;
+  $('example-count').textContent = range + ' of ' + ids.length;
+  for (const [button, offset] of [
+    [$('examples-prev'), -pageSize],
+    [$('examples-next'), pageSize],
+  ]) {
+    const target = ids[start + offset];
+    button.setAttribute('aria-disabled', String(!target));
+    button.onclick = target
+      ? () => {
+          current.selected = target;
+          refresh();
+        }
+      : null;
+  }
+  return visible;
+}
+
 function comparisonTable(sections) {
   const featured = lessons[g][5];
   const experiments = sections.map(({ title, ids }) => ({
@@ -443,10 +477,12 @@ function comparisonTable(sections) {
     $('absolute').setAttribute('aria-pressed', String(!change));
     const original = comparison(current.selected);
     const view = change ? changeView(original) : original;
-    renderExamples(ids, current, original, view);
+    const visible = examplePage(ids, current, () => display(index));
+    renderExamples(visible, ids, current, original, view);
+    const count = pagedExamples.matches ? $('example-count').textContent : ids.length + ' examples';
     if (announce)
       $('live').textContent =
-        `${view.title}. ${view.unit}. ${ids.length} examples. ${$('example-rows').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
+        `${view.title}. ${view.unit}. ${count}. ${$('example-rows').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
   }
   tabs.replaceChildren();
   tabs.hidden = experiments.length === 1;
@@ -461,7 +497,7 @@ function comparisonTable(sections) {
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-controls', panel.id);
       const [code, name] = title.split(' · ');
-      tab.innerHTML = `<span>${code}</span>${name}`;
+      tab.innerHTML = `<span class="experiment-id">${code}</span><span>${name}</span>`;
       tab.onclick = () => {
         if (state.current !== i) display(i);
       };
@@ -483,18 +519,24 @@ function comparisonTable(sections) {
   display(state.current, false);
 }
 
-// Equal-height grid rows adapt to wrapped labels, text zoom and the mobile layout.
+// Only the scrolling layout needs a measured three-row window.
 const rowObserver = new ResizeObserver(() => fitExamples());
 function fitExamples() {
   const rows = $('example-rows');
   const viewport = $('example-window');
+  if (pagedExamples.matches) {
+    viewport.onscroll = null;
+    viewport.style.removeProperty('height');
+    $('comparisons').style.removeProperty('--scrollbar');
+    return;
+  }
   if (!rows.offsetHeight || !rows.children.length) return;
   const gap = parseFloat(getComputedStyle(rows).rowGap);
   const step = (rows.getBoundingClientRect().height + gap) / rows.children.length;
   const current = exampleState.get(g);
   if (!current) return;
   const view = current.views[current.current];
-  viewport.style.height = 3 * step - gap + 'px';
+  viewport.style.height = pageSize * step - gap + 'px';
   $('comparisons').style.setProperty('--scrollbar', viewport.offsetWidth - viewport.clientWidth + 'px');
   viewport.scrollTop = view.top * step;
   viewport.onscroll = () => {
@@ -503,12 +545,14 @@ function fitExamples() {
 }
 rowObserver.observe($('example-rows'));
 
-function renderExamples(ids, current, original, view) {
+function renderExamples(ids, scope, current, original, view) {
   const rows = ids.map(view.values);
+  // Keep the bar scale fixed when moving between pages of an experiment.
+  const scaleRows = scope === ids ? rows : scope.map(view.values);
   const max =
     view.max ||
     Math.max(
-      ...rows
+      ...scaleRows
         .flat()
         .filter((v) => !useEndpoints(v))
         .map(Math.abs),
