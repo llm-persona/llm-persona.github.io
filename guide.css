@@ -2632,3 +2632,148 @@ figcaption {
   font-weight: 550;
   margin-left: 0.35em;
 }
+
+/* Method summaries and the paper's worked examples. */
+.methods,
+.neutral-method {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.method-heading,
+.neutral-method,
+#method-dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+.neutral-method,
+.method-heading {
+  flex-wrap: wrap;
+}
+.neutral-method p {
+  flex: 1 1 330px;
+  font-size: 1rem;
+  color: var(--text);
+}
+.learn-methods {
+  font-size: 1rem;
+  font-weight: 630;
+  color: var(--teal);
+  gap: 8px;
+  min-height: 38px;
+  border: 1px solid #becfce;
+  padding: 5px 12px;
+  background: white;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.learn-methods:hover {
+  background: var(--mint);
+}
+.method-list {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  line-height: 1.42;
+}
+.method-list > div {
+  display: grid;
+  grid-template-columns: minmax(136px, 24%) 1fr;
+  gap: 2px 18px;
+  padding: 7px 0;
+}
+.method-list dt {
+  font-weight: 650;
+}
+.method-list dd {
+  margin: 0;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.chart-intro .method-heading {
+  margin-bottom: 10px;
+}
+.chart-intro .experiment-name {
+  margin-bottom: 0;
+}
+@container (max-width:520px) {
+  .method-list > div {
+    grid-template-columns: 1fr;
+  }
+  .chart-intro .method-heading {
+    align-items: start;
+  }
+}
+#method-dialog {
+  width: min(92vw, 710px);
+  max-width: none;
+  max-height: min(86dvh, 900px);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+#method-dialog form {
+  position: sticky;
+  top: 0;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 21px 28px;
+}
+#method-dialog form button {
+  flex: none;
+}
+#method-dialog h2 {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+}
+#method-body {
+  padding: 18px 28px 28px;
+  overflow-wrap: anywhere;
+}
+#method-body .method-list {
+  margin: 0;
+}
+#method-body h3 {
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+#method-body p {
+  margin: 0 0 12px;
+}
+#method-body blockquote {
+  border-left: 3px solid var(--teal);
+  margin: 14px 0 18px;
+  padding-left: 16px;
+  font-size: 1.2rem;
+}
+.worked-example {
+  background: #eff5f3;
+  padding: 16px 18px;
+  border-radius: 10px;
+  margin: 16px 0;
+}
+.worked-example > strong {
+  display: block;
+  margin-bottom: 6px;
+}
+#method-body .worked-example p:last-child {
+  margin: 0;
+}
+.equation {
+  font-size: 1.18rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 620px) {
+  #method-dialog form {
+    padding: 16px 18px;
+  }
+  #method-body {
+    padding: 10px 18px 18px;
+  }
+  #method-dialog .method-list > div {
+    grid-template-columns: 1fr;
+  }
+  .worked-example {
+    padding: 14px;
+  }
+}

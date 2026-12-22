@@ -379,15 +379,18 @@ function comparison(id) {
 function changeView(view) {
   const count = view.columns.length;
   const base = g === 7 ? 'ratings alone' : g >= 8 ? 'direct prompting' : 'neutral prompting';
+  const comparisons =
+    view.pairs ||
+    ((id) => {
+      const values = view.values(id);
+      return values.flatMap((v, i) => (i % count === 0 ? [] : [[values[i - (i % count)], v]]));
+    });
   return {
     ...view,
     unit: 'Relative change from ' + base,
     columns: view.pairs ? view.columns : view.columns.slice(1),
-    values: (id) => {
-      if (view.pairs) return view.pairs(id).map(([base, value]) => relative(value, base));
-      const values = view.values(id);
-      return (view.groups || ['']).flatMap((_, i) => contrasts(values.slice(i * count, (i + 1) * count)));
-    },
+    comparisons,
+    values: (id) => comparisons(id).map(([base, value]) => relative(value, base)),
     format: changeText,
     diverging: true,
     max: undefined,
@@ -471,7 +474,15 @@ function comparisonTable(sections) {
 
 function renderExamples(ids, scope, selected, original, view) {
   const rows = ids.map(view.values);
-  const max = view.max || Math.max(...scope.flatMap(view.values).map(Math.abs)) || 1;
+  const max =
+    view.max ||
+    Math.max(
+      ...scope
+        .flatMap(view.values)
+        .filter((v) => !useEndpoints(v))
+        .map(Math.abs),
+    ) ||
+    1;
   $('measure').textContent = view.title;
   const context =
     g === 1 || g === 3
@@ -491,17 +502,19 @@ function renderExamples(ids, scope, selected, original, view) {
     .join('');
   const labels = ids.map((id, i) => {
     const [title, mark] = scenario(id);
-    // A relative rate cannot be calculated from zero. Show the observed endpoints.
+    const pairs = view.comparisons?.(id);
     const formatted = (value, index) =>
-      value === null ? fromZero(original.values(id)[index + 1]) : view.format(value);
+      pairs && useEndpoints(value) ? endpointText(pairs[index], original.format) : view.format(value);
     const cell = (value, index) =>
-      value === null
+      pairs && useEndpoints(value)
         ? `<span class="value"><span class="rate-pair">${formatted(value, index)}</span></span>`
         : `<span class="value"><span>${view.format(value)}</span>${meter(value, max, view)}</span>`;
     const label = groups
       .map(
         (name, j) =>
-          name + ' ' + view.columns.map((col, k) => col + ' ' + formatted(rows[i][j * n + k], k)).join(', '),
+          name +
+          ' ' +
+          view.columns.map((col, k) => col + ' ' + formatted(rows[i][j * n + k], j * n + k)).join(', '),
       )
       .join('. ');
     const data = groups
@@ -509,7 +522,7 @@ function renderExamples(ids, scope, selected, original, view) {
         (name, j) =>
           `<span class="block">${name ? `<b>${name}</b>` : ''}${rows[i]
             .slice(j * n, (j + 1) * n)
-            .map(cell)
+            .map((v, k) => cell(v, j * n + k))
             .join('')}</span>`,
       )
       .join('');
@@ -578,7 +591,7 @@ function promptExamples(id, view, values, change) {
         : (q ? 'This user needs ' : 'You are ') + prompts[q] + '.';
       const delta = relative(values[i + 1], values[0]);
       const effect =
-        change || delta === null
+        change || useEndpoints(delta)
           ? `Neutral ${pct(values[0])} → <b>${pct(values[i + 1])}</b>`
           : `<b>${changeText(delta)}</b> vs. neutral`;
       return `<div class="sample"><h5>${icon(q ? 'target' : 'user-round', 19)}${view.columns[i + 1]}</h5>
@@ -587,12 +600,6 @@ function promptExamples(id, view, values, change) {
     .join('')}</div>`;
 }
 function historyExample(id, original, change) {
-  const text = {
-    4: 'Use past ratings to estimate how much to shift the model’s predictions for this person.',
-    5: 'Include past items and their ratings in the prompt before asking for a new score.',
-    6: 'Adjust predicted scores using past ratings. Compare the change in rating error with the change in ranking error.',
-    7: 'Start with five past ratings. Then add an LLM’s explanation of why the person might have given each score.',
-  };
   const values = original.values(id);
   const pairs =
     g === 7 ? [values.slice(0, 2), values.slice(2)] : original.pairs(id).filter((_, i) => i % 3 === 2);
@@ -604,7 +611,7 @@ function historyExample(id, original, change) {
       : change
         ? 'Change from neutral with 12 past ratings'
         : 'Neutral → 12 past ratings';
-  return `<p>${text[g]}</p><div class="takeaway"><h5>${label}</h5>${pairs
+  return `<div class="takeaway"><h5>${label}</h5>${pairs
     .map(([base, value], i) => {
       const v = relative(value, base);
       return `<div class="effect"><span>${errors[i]}</span><b class="${!change ? '' : v > 0 ? 'increase' : v < 0 ? 'decrease' : ''}">${change ? changeText(v) : pct(base) + ' → ' + pct(value)}</b></div>`;
@@ -617,12 +624,7 @@ function chartExamples(id, view) {
   const d = dist ? study.dist[id] : study.ranks[id];
   const legend = `<div class="legend"><span><i></i>Human</span><span><i></i>Model</span></div>`;
   const text = dist
-    ? (g === 8
-        ? 'Compare direct prompting with calibration using 25 human ratings on other items.'
-        : 'Compare direct prompting with ten simulated panel members who each give a single rating or a range.') +
-      ' The dashed line shows ' +
-      d.n.toLocaleString('en-US') +
-      ' human ratings.'
+    ? 'The dashed line shows ' + d.n.toLocaleString('en-US') + ' human ratings.'
     : 'Items are grouped by their human rankings. If the model ranks items the same way, its line will follow the human line.';
   const unit = dist ? 'Share of ratings (%)' : 'Average percentile rank';
   const upper = dist
@@ -704,7 +706,10 @@ function show(selected) {
   $('continue').innerHTML =
     (g < 11 ? 'Next · ' + lessons[g + 1][0] : 'Back to the first guideline') + icon('arrow-right');
   if (inDatasets) datasetList(groups, selected);
-  else comparisonTable(groups);
+  else {
+    $('method-summary').innerHTML = methodSummary(g);
+    comparisonTable(groups);
+  }
 }
 for (const [name, mark, start, end, question] of groups) {
   const section = $('guideline-index').createTBody();
@@ -741,6 +746,7 @@ skip.onclick = (event) => {
   target.scrollIntoView({ block: 'start' });
 };
 function readHash() {
+  if ($('method-dialog').open) $('method-dialog').close();
   const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?)?$/);
   const library = location.hash === '#datasets';
   const home = !route && !library;
@@ -794,10 +800,14 @@ $('choose').onchange = (e) => go(Number(e.target.value));
 $('prev').onclick = () => go(g - 1);
 $('next').onclick = $('continue').onclick = () => go(g + 1);
 $('about').onclick = () => $('study').showModal();
-$('study').onclick = (e) => {
-  const b = e.currentTarget.getBoundingClientRect();
-  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
-    $('study').close();
-};
+$('lesson').addEventListener('click', (e) => {
+  if (e.target.closest('.learn-methods')) openMethods(g);
+});
+for (const dialog of document.querySelectorAll('dialog'))
+  dialog.onclick = (e) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+      dialog.close();
+  };
 window.addEventListener('hashchange', readHash);
 readHash();

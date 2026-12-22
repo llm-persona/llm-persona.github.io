@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="guide.css" />
     <script defer src="data.js"></script>
     <script defer src="datasets.js"></script>
+    <script defer src="methods.js"></script>
     <script defer src="guide.js"></script>
   </head>
   <body>
@@ -148,6 +149,7 @@
             <section id="example" aria-labelledby="question">
               <h4 id="question"></h4>
               <div id="detail"></div>
+              <div id="method-summary"></div>
               <a id="source-link"></a>
             </section>
           </section>
@@ -162,6 +164,13 @@
         </article>
       </div>
     </main>
+    <dialog id="method-dialog" aria-labelledby="method-title">
+      <form method="dialog">
+        <h2 id="method-title"></h2>
+        <button aria-label="Close method details" data-icon="x" autofocus></button>
+      </form>
+      <div id="method-body"></div>
+    </dialog>
     <dialog id="study" aria-labelledby="study-title">
       <form method="dialog"><button aria-label="Close" data-icon="x"></button></form>
       <h2 id="study-title">About the study</h2>

@@ -229,9 +229,10 @@ const rpsText = (v) => v.toFixed(3);
 function relative(value, base) {
   return base === 0 ? null : (100 * (value - base)) / base;
 }
-function fromZero(value) {
-  return '0% → ' + pct(value);
-}
+// Compare at the displayed precision. Some source rates are rounded to six
+// decimal places, so an exact doubling can otherwise look just above 100%.
+const useEndpoints = (change) => change === null || Number(change.toFixed(1)) > 100;
+const endpointText = ([base, value], format) => format(base) + ' → ' + format(value);
 function changeText(n) {
   if (n === null) return '—';
   const abs = Math.abs(n);
@@ -239,10 +240,11 @@ function changeText(n) {
   return (n < 0 ? '−' : n > 0 ? '+' : '') + amount + '%';
 }
 const raw = (label, format = pct) => ({ label, format });
-const delta = (label) => ({ label, format: changeText, bar: true });
+const delta = (label, pair, unit = pct) => ({ label, format: changeText, bar: true, pair, unit });
+const pairAt = (i, j) => (row) => [row[i], row[j]];
 const historyChange = (id, method) => study.history[id][method].map(([base, value]) => relative(value, base));
 const correlation = (label) => ({ label, format: rho, bar: true, correlation: true });
-const fullErrors = () => errors.map((name) => delta(name + ' Δ'));
+const fullErrors = (pairs) => errors.map((name, i) => delta(name + ' Δ', pairs[i]));
 const prompts = {
   neutral: 'Neutral',
   be_the_user: 'Persona',
@@ -275,7 +277,10 @@ function forecastData(entries, first) {
     g === 9 ? ['Single Δ', 'Ranges Δ'] : detailed ? ['Calibrated Δ', 'Profiles Δ'] : ['Calibrated Δ'];
   return {
     first,
-    columns: [...labels.map((name) => raw(name, rpsText)), ...changes.map((label) => delta(label))],
+    columns: [
+      ...labels.map((name) => raw(name, rpsText)),
+      ...changes.map((label, i) => delta(label, pairAt(0, i + 1), rpsText)),
+    ],
     explanation:
       'Δ is the relative change in distribution error (ranked probability score) from direct prompting.',
     rows: entries.map(([key, all]) => {
@@ -296,11 +301,7 @@ function datasetData(ids) {
       first,
       columns: [
         ...methods.map((m) => raw(prompts[m])),
-        ...labels.map((name, i) => ({
-          ...delta(name),
-          format: (value, id) =>
-            value === null ? fromZero(study.judgments[id][methods[i + 1]][metric]) : changeText(value),
-        })),
+        ...labels.map((name, i) => delta(name, pairAt(0, i + 1))),
       ],
       meaning: metric === 0 ? 'detection' : metric === 1 ? 'false' : 'error',
       metric: judgmentMeasures[metric],
@@ -315,14 +316,19 @@ function datasetData(ids) {
     const few = g === 5;
     const method = few ? 'few12' : 'adjust12';
     const label = few ? 'Few-shot' : 'Calibrated';
+    const pairs = errors.map((_, i) => (_, id) => study.history[id][method][i]);
     return {
       first,
       columns: [
         raw(label + ' rating error'),
         raw(label + ' ranking error'),
         ...(few
-          ? [delta('Rating Δ vs. neutral'), delta('Ranking Δ vs. neutral'), delta('Rating Δ vs. non-LLM')]
-          : fullErrors()),
+          ? [
+              delta('Rating Δ vs. neutral', pairs[0]),
+              delta('Ranking Δ vs. neutral', pairs[1]),
+              delta('Rating Δ vs. non-LLM', (_, id) => [...study.baselines[id][12]].reverse()),
+            ]
+          : fullErrors(pairs)),
       ],
       explanation: few
         ? 'Few-shot prompting with 12 past ratings. Δ is the relative change in error from each baseline.'
@@ -337,7 +343,11 @@ function datasetData(ids) {
   if (g === 7) {
     return {
       first,
-      columns: [raw('Rating error'), raw('Ranking error'), ...fullErrors()],
+      columns: [
+        raw('Rating error'),
+        raw('Ranking error'),
+        ...fullErrors(errors.map((_, i) => (row, id) => [study.rationale[id].no_rationale[i], row[i]])),
+      ],
       explanation:
         'Generated explanations added to five ratings. Δ is the relative change in error from ratings alone.',
       rows: ids.map((id) => {
@@ -387,7 +397,10 @@ function promptScores(id) {
     meaning: dep && g === 1 ? 'detection' : dep && g === 2 ? 'false' : 'error',
     columns: [
       ...measures.map((name) => raw(name)),
-      delta(['Detection Δ', 'False positive Δ', 'Error Δ'][dep ? g - 1 : 2]),
+      delta(['Detection Δ', 'False positive Δ', 'Error Δ'][dep ? g - 1 : 2], (row) => [
+        reference,
+        row[index],
+      ]),
     ],
     rows: Object.entries(prompts).map(([m, name]) => {
       const values = dep ? dep[m] : [study.independent[id][m]];
@@ -401,7 +414,7 @@ function explanationScores(id) {
     title: 'Rating and ranking error with generated explanations',
     experiment: 'E4',
     first: 'Measure',
-    columns: [raw('Ratings only'), raw('With explanations'), delta('Error Δ')],
+    columns: [raw('Ratings only'), raw('With explanations'), delta('Error Δ', pairAt(0, 1))],
     explanation: 'Compared with five ratings alone. ' + rateChange + '.',
     rows: errors.map((name, i) => [
       name,
@@ -422,7 +435,7 @@ function personalScores(id) {
       raw('Rating error'),
       raw('Neutral ranking error'),
       raw('Ranking error'),
-      ...fullErrors(),
+      ...fullErrors([pairAt(0, 1), pairAt(2, 3)]),
     ],
     explanation: 'Compared with neutral prompting. ' + rateChange + '.',
     rows: methods.flatMap((m) =>
@@ -438,7 +451,7 @@ function personalScores(id) {
       title: 'Rating error with the same history',
       experiment: 'E3',
       first: 'Past ratings',
-      columns: [raw('Non-LLM baseline'), raw('Few-shot'), delta('Error Δ')],
+      columns: [raw('Non-LLM baseline'), raw('Few-shot'), delta('Error Δ', pairAt(0, 1))],
       explanation: 'Few-shot prompting compared with the similarity-weighted baseline. ' + rateChange + '.',
       rows: lengths.map((k) => {
         const [few, base] = study.baselines[id][k];
@@ -484,10 +497,14 @@ const scales = {
   detection: ['Fewer detected', 'More detected'],
   rank: ['Negative', 'Positive'],
 };
-// All bars in one table share a symmetric scale, independent of filters or sorting.
+// Do not let a comparison displayed as endpoints stretch the shared bar scale.
+const asPair = (col, v) => col.pair && useEndpoints(v);
+const barValue = (col, v) => col.bar && !asPair(col, v);
 function axisMax(data) {
   const peak = Math.max(
-    ...data.rows.flatMap(([, ...values]) => values.map((v, i) => (data.columns[i].bar ? Math.abs(v) : 0))),
+    ...data.rows.flatMap(([, ...values]) =>
+      values.map((v, i) => (barValue(data.columns[i], v) ? Math.abs(v) : 0)),
+    ),
   );
   if (data.meaning === 'rank') return Math.max(1, Math.ceil(peak * 10) / 10);
   if (!peak) return 1;
@@ -495,25 +512,32 @@ function axisMax(data) {
   return Number((Math.ceil(peak / step) * step).toPrecision(3));
 }
 function directionKey(data) {
-  if (data.meaning === 'rate') return '';
+  if (
+    data.meaning === 'rate' ||
+    !data.rows.some(([, ...values]) => values.some((v, i) => barValue(data.columns[i], v)))
+  )
+    return '';
   const limit = data.limit + (data.meaning === 'rank' ? '' : '%');
   const [left, right] = scales[data.meaning || 'error'];
   return `<div class="key ${data.meaning === 'detection' || data.meaning === 'rank' ? 'positive-good' : ''}">
     <span>${left}</span><span class="key-scale"><b>−${limit}</b><span class="key-axis" aria-hidden="true"></span><b>+${limit}</b></span><span>${right}</span></div>`;
 }
+function cellText(data, col, value, id) {
+  return asPair(col, value) ? endpointText(col.pair(data.full.get(id), id), col.unit) : col.format(value);
+}
 function numberCell(data, col, value, id) {
-  const formatted = col.format(value, id);
+  const formatted = cellText(data, col, value, id);
   let visual = '';
   if (col.bar && data.meaning === 'rate') {
     visual = `<span class="rate-axis" aria-hidden="true"><i style="width:${(100 * value) / data.limit}%"></i></span>`;
-  } else if (col.bar && value !== null) {
+  } else if (barValue(col, value)) {
     const highGood = ['detection', 'rank'].includes(data.meaning);
     const tone = value === 0 ? 'same' : value > 0 === highGood ? 'teal' : 'bronze';
     visual = `<span aria-hidden="true" class="zero-axis ${tone} ${value < 0 ? 'negative' : ''}" data-value="${value}" style="--extent:${(Math.abs(value) / data.limit) * 50}%"><i></i></span>`;
   }
   return `<span class="numeric ${col.bar ? 'with-bar' : ''}" data-label="${col.label}">
     <span class="mobile-label" aria-hidden="true">${col.label}</span>
-    <b class="${value === null ? 'rate-pair' : ''}">${formatted}</b>${visual}</span>`;
+    <b class="${asPair(col, value) ? 'rate-pair' : ''}">${formatted}</b>${visual}</span>`;
 }
 function columnTitles(data) {
   return [data.first, ...data.columns.map((c) => c.label)];
@@ -541,6 +565,8 @@ function mobileSort(data) {
 // Keep sort keys tied to their labels when the optional columns change.
 let showRaw = false;
 function visibleData(data) {
+  // Keep the source quantities available even when the raw columns are hidden.
+  data.full = new Map(data.rows.map(([id, ...values]) => [id, values]));
   if (showRaw || data.meaning === 'rank') return data;
   return {
     ...data,
@@ -551,11 +577,18 @@ function visibleData(data) {
 function resultTable(source) {
   const data = visibleData(source);
   const { columns, rows } = data;
+  if (
+    g === 9 &&
+    rows.every(([, ...values]) => values.every((v, i) => !columns[i].bar || asPair(columns[i], v)))
+  ) {
+    data.explanation =
+      'Each arrow shows the distribution error for direct prompting followed by the panel’s error.';
+  }
   data.limit = axisMax(data);
   const body = rows
     .map(
       ([name, ...nums]) =>
-        `<tr><th scope="row">${name}</th>${nums.map((v, i) => `<td data-value="${v ?? ''}">${numberCell(data, columns[i], v)}</td>`).join('')}</tr>`,
+        `<tr><th scope="row">${name}</th>${nums.map((v, i) => `<td data-value="${v ?? ''}">${numberCell(data, columns[i], v, name)}</td>`).join('')}</tr>`,
     )
     .join('');
   return `<section class="task-chart sortable">
@@ -581,7 +614,7 @@ function renderGroup({ title, ids }, selected) {
   const tracks = columns.map((c) => (c.bar ? 'minmax(0,1.42fr)' : 'minmax(0,1fr)')).join(' ');
   const rendered = rows
     .map(([id, ...nums]) => {
-      const label = nums.map((v, i) => columns[i].label + ' ' + columns[i].format(v, id)).join(', ');
+      const label = nums.map((v, i) => columns[i].label + ' ' + cellText(data, columns[i], v, id)).join(', ');
       return `<details data-id="${id}" ${selected.has(id) ? 'open' : ''}>
       <summary aria-label="${catalog[id].name}, ${catalog[id].mode}. ${label}">
       <span class="ds-title">${icon('chevron-right', 18)}<span>${catalog[id].name}${modality(id)}</span></span>
@@ -590,7 +623,7 @@ function renderGroup({ title, ids }, selected) {
     })
     .join('');
   return `<section class="ds-group sortable" data-experiment="${title.split(' ')[0]}" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
-    <div class="chart-intro"><h4>${metric}</h4><span class="experiment-name">${title}</span><p>${data.explanation}</p>${directionKey(data)}</div>
+    <div class="chart-intro"><div class="method-heading"><div><h4>${metric}</h4><span class="experiment-name">${title}</span></div>${learnButton()}</div><p>${data.explanation}</p>${directionKey(data)}</div>
     ${mobileSort(data)}<div class="ds-keys">${head(data, false)}</div>
     <div class="ds-rows">${rendered}</div></section>`;
 }
@@ -681,9 +714,10 @@ function activateSort(section, choices) {
   keys.forEach((button, i) => (button.onclick = () => sort(i, i === active ? -sign : 1)));
   select.onchange = () => sort(Number(select.value), 1);
   reverse.onclick = () => sort(active < 0 ? Number(select.value) : active, -sign);
-  const initial = nested && section.querySelector('.rate-axis')
-    ? { label: 'False positive rate', direction: -1 }
-    : defaultSort(section, nested);
+  const initial =
+    nested && section.querySelector('.rate-axis')
+      ? { label: 'False positive rate', direction: -1 }
+      : defaultSort(section, nested);
   const preferred = choices.get(id) || initial;
   let index = keys.findIndex((k) => k.textContent === preferred.label);
   if (index >= 0) sort(index, preferred.direction, false);
