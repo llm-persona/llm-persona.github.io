@@ -229,9 +229,8 @@ const rpsText = (v) => v.toFixed(3);
 function relative(value, base) {
   return base === 0 ? null : (100 * (value - base)) / base;
 }
-// Compare at the displayed precision. Some source rates are rounded to six
-// decimal places, so an exact doubling can otherwise look just above 100%.
-const useEndpoints = (change) => change === null || Number(change.toFixed(1)) > 100;
+// Show the two original values for zero baselines and increases above 300%.
+const useEndpoints = (change) => change === null || change > 300;
 const endpointText = ([base, value], format) => format(base) + ' → ' + format(value);
 function changeText(n) {
   if (n === null) return '—';
