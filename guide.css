@@ -1152,8 +1152,7 @@ figcaption {
 #source-link,
 .modality,
 .ds-actions,
-.ds-title,
-.task-results h5 {
+.ds-title {
   display: flex;
   align-items: center;
 }
@@ -1377,6 +1376,7 @@ figcaption {
 .ds-group details[open] summary {
   background: var(--mint);
   color: #104f50;
+  box-shadow: inset 3px 0 var(--teal);
 }
 .ds-group details[open] .ds-title > svg {
   transform: rotate(90deg);
@@ -1482,39 +1482,36 @@ figcaption {
   background: #b77a43;
 }
 .task-results {
-  padding: 21px var(--pad) 24px;
-  background: #f8faf9;
-  border-top: 1px solid var(--line);
+  padding: 16px var(--pad) 20px;
+  background: #f3f5f6;
+  box-shadow: inset 3px 0 #afcdca;
 }
 .task-results h5 {
-  margin: 0 0 20px;
-  font-size: 1.07rem;
-  gap: 12px;
+  margin: 0 0 14px;
+  font-size: 1rem;
   line-height: 1.45;
-  align-items: baseline;
-  font-weight: 590;
+  font-weight: 540;
+  color: var(--text);
   text-wrap: pretty;
 }
-.task-results h5 .modality {
-  background: #e8edf2;
-  color: #39495b;
-  padding: 5px 10px;
-  border-radius: 7px;
-  flex: none;
-  margin: 0;
-}
-.task-results h5 .modality svg {
-  color: inherit;
+.task-chart {
+  padding: 16px var(--pad) 6px;
+  background: white;
+  border: 1px solid #dce1e4;
+  border-radius: 10px;
 }
 .task-chart + .task-chart {
-  margin-top: 26px;
+  margin-top: 16px;
 }
 .task-chart h6 {
   font-size: 1.04rem;
-  color: var(--teal);
+  color: var(--ink);
 }
 .task-chart .key {
   margin-top: 9px;
+}
+.task-chart .zero-axis {
+  height: 7px;
 }
 .outcomes {
   width: 100%;
@@ -1526,7 +1523,7 @@ figcaption {
 }
 .outcomes td,
 .outcomes th {
-  border-bottom: 1px solid #d5dfdc;
+  border-bottom: 1px solid #e4e8ea;
   padding: 11px 7px;
   text-align: center;
 }
@@ -1540,11 +1537,14 @@ figcaption {
   width: 29%;
 }
 .outcomes thead th {
-  padding-block: 6px;
-  background: #eff4f2;
+  padding-block: 2px;
+  background: #f5f6f8;
   color: #435856;
   font-size: 0.95rem;
   font-weight: 640;
+}
+.outcomes thead th[aria-sort] {
+  box-shadow: inset 0 -2px var(--teal);
 }
 .outcomes thead th:first-child {
   padding-left: 6px;
@@ -1560,7 +1560,10 @@ figcaption {
   overflow-wrap: anywhere;
 }
 .outcomes tbody tr:hover {
-  background: #eaf3f1;
+  background: #f7f9fa;
+}
+.outcomes tbody tr:last-child > * {
+  border-bottom: none;
 }
 @container (max-width:760px) {
   .ds-group {
@@ -1570,11 +1573,6 @@ figcaption {
   .sort-key {
     gap: 2px;
     font-size: 0.92rem;
-  }
-  .task-results h5 {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 9px;
   }
   .outcomes td,
   .outcomes th {
@@ -1588,6 +1586,15 @@ figcaption {
   }
 }
 @container (max-width:690px) {
+  .task-results {
+    padding: 13px 8px 12px 10px;
+  }
+  .task-results h5 {
+    margin: 0 4px 12px;
+  }
+  .task-chart {
+    padding-block: 12px 0;
+  }
   .ds-keys {
     display: none;
   }
@@ -1704,6 +1711,9 @@ figcaption {
   }
   .outcomes tbody tr + tr {
     border-top: 0;
+  }
+  .outcomes tbody tr:last-child {
+    border-bottom: none;
   }
   .outcomes tbody th:first-child {
     width: auto;
@@ -2159,15 +2169,12 @@ figcaption {
   }
 }
 
-/* Highlight the active sort throughout the column, including the expanded task tables. */
-.sorted-cell,
-.outcomes thead th[aria-sort],
+/* Keep column shading in the overview. Open rows use a single selection color. */
+.ds-group details:not([open]) summary > .sorted-cell,
+.library-row > .sorted-cell,
 .ds-keys [data-order]:not([data-order='none']),
 .library-head [data-order]:not([data-order='none']) {
   background-color: var(--sorted);
-}
-.outcomes thead th[aria-sort] {
-  background-color: #deede9;
 }
 @container (min-width:691px) {
   .ds-group summary > .sorted-cell,
@@ -2187,8 +2194,7 @@ figcaption {
   }
 }
 @container (max-width:690px) {
-  .ds-group summary > .sorted-cell,
-  .outcomes tbody tr > .sorted-cell {
+  .ds-group summary > .sorted-cell {
     margin-block: -5px;
     padding-block: 5px;
     border-radius: 6px;

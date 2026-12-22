@@ -682,8 +682,10 @@ function activateSort(section, choices) {
     // Move existing rows so open details and task sort choices survive a dataset sort.
     for (const i of indices) {
       const row = rows[i];
-      const cells = (nested ? row : row.querySelector('summary')).children;
-      Array.from(cells).forEach((cell, j) => cell.classList.toggle('sorted-cell', j === index));
+      if (!nested) {
+        const cells = row.querySelector('summary').children;
+        Array.from(cells).forEach((cell, j) => cell.classList.toggle('sorted-cell', j === index));
+      }
       body.appendChild(row);
     }
     keys.forEach((key, i) => {
@@ -744,7 +746,7 @@ function taskResults(id) {
           : g <= 9
             ? forecastScores(id)
             : rankScores(id);
-  return `<div class="task-results"><h5>${modality(id)}<span>${task}</span></h5>${body}</div>`;
+  return `<div class="task-results"><h5>${task}</h5>${body}</div>`;
 }
 
 function datasetList(groups, selected) {
