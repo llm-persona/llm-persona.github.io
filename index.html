@@ -122,21 +122,25 @@
                 <span id="units"></span>
               </div>
               <div id="value-mode" role="group" aria-label="Comparison values">
-                <button id="absolute" aria-pressed="true">Absolute</button>
-                <button id="change" aria-pressed="false">Change</button>
+                <button id="change" aria-pressed="true">Change</button>
+                <button id="absolute" aria-pressed="false">Absolute</button>
               </div>
             </div>
             <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units">
-              <div class="summary-row labels">
-                <div class="example-nav" role="group" aria-label="Browse examples">
+              <div class="example-nav" role="group" aria-label="Browse examples">
+                <label class="example-picker">
+                  <span aria-hidden="true">Examples <span id="example-count"></span></span>
+                  <span data-icon="chevron-right"></span>
+                  <select id="example-select" aria-label="Jump to a dataset"></select>
+                </label>
+                <div class="example-pages">
                   <button id="examples-prev" aria-label="Previous examples" data-icon="arrow-left"></button>
-                  <label class="example-picker">
-                    <span id="example-count" aria-hidden="true"></span>
-                    <span data-icon="chevron-right"></span>
-                    <select id="example-select" aria-label="Jump to a dataset"></select>
-                  </label>
+                  <div id="page-numbers"></div>
                   <button id="examples-next" aria-label="Next examples" data-icon="arrow-right"></button>
                 </div>
+              </div>
+              <div class="summary-row labels" aria-hidden="true">
+                <span class="task-heading">Task</span>
                 <div id="column-head" aria-hidden="true"></div>
               </div>
               <div id="example-rows"></div>

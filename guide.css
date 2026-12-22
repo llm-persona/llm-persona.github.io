@@ -26,6 +26,8 @@
 }
 :root {
   --ink: #1e3030;
+  --slate: #536175;
+  --model: #3e5580;
   --text: #415050;
   --teal: #176566;
   --mint: #e1f1ee;
@@ -397,7 +399,7 @@ h2 {
   background: #606969;
 }
 .legend span + span i {
-  background: #287b7d;
+  background: var(--model);
   border-radius: 50%;
 }
 .graph {
@@ -747,8 +749,8 @@ button.summary-row:hover {
   background: #f2f6f5;
 }
 button.summary-row[aria-pressed='true'] {
-  background: var(--mint);
-  color: #144f50;
+  background: #edf1f6;
+  color: var(--ink);
 }
 button.summary-row[aria-pressed='true']::before {
   content: '';
@@ -756,7 +758,7 @@ button.summary-row[aria-pressed='true']::before {
   inset: 10px auto 10px 0;
   width: 3px;
   border-radius: 4px;
-  background: var(--teal);
+  background: var(--slate);
 }
 .summary-row:focus-visible {
   outline-offset: 0;
@@ -791,7 +793,7 @@ button .block b {
   font-weight: 610;
 }
 .task > svg:first-child {
-  color: var(--teal);
+  color: var(--slate);
 }
 .task > svg:last-child {
   margin-left: auto;
@@ -841,7 +843,7 @@ button:hover .task > svg:last-child,
 }
 #example {
   padding: 21px 24px 23px;
-  background: #f6f9f8;
+  background: #f7f8fa;
   border-top: 1px solid var(--line);
   border-radius: 0 0 15px 15px;
 }
@@ -861,13 +863,13 @@ button:hover .task > svg:last-child,
   margin-top: 18px;
 }
 .sample {
-  color: var(--teal);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
-.sample + .sample {
-  color: var(--bronze);
+.sample h5 svg {
+  color: var(--slate);
 }
 .sample h5,
 .plot-title {
@@ -890,10 +892,7 @@ blockquote {
 }
 .difference b {
   font-size: 1.08rem;
-  color: var(--teal);
-}
-.sample + .sample .difference b {
-  color: var(--bronze);
+  color: var(--ink);
 }
 .takeaway {
   margin-top: 18px;
@@ -943,7 +942,7 @@ figure {
 figcaption {
   font-size: 1rem;
   font-weight: 650;
-  color: var(--teal);
+  color: var(--ink);
   margin-bottom: 6px;
 }
 .short-head {
@@ -1506,9 +1505,11 @@ figcaption {
   right: 50%;
   border-radius: 3px 0 0 3px;
 }
+.meter.teal i,
 .zero-axis.teal i {
   background: #327f7e;
 }
+.meter.bronze i,
 .zero-axis.bronze i {
   background: #b77a43;
 }
@@ -1527,8 +1528,8 @@ figcaption {
   text-wrap: pretty;
 }
 .task-results h5 .modality {
-  background: #f5e9db;
-  color: #82471b;
+  background: #e8edf2;
+  color: #39495b;
   padding: 5px 10px;
   border-radius: 7px;
   flex: none;
@@ -2089,11 +2090,39 @@ figcaption {
     grid-column: span 3;
   }
 }
-.numeric.with-bar .no-base {
-  white-space: normal;
-  color: var(--gray);
+.numeric.with-bar .rate-pair,
+.value .rate-pair {
+  justify-self: center;
+  white-space: nowrap;
+  color: var(--ink);
+  border: 1px solid #c5ced8;
+  background: white;
+  padding: 4px 7px;
+  border-radius: 6px;
   font-size: 0.96rem;
-  font-weight: 540;
+  font-weight: 610;
+}
+.value:has(.rate-pair) {
+  display: flex;
+  justify-content: center;
+}
+.rate-axis {
+  width: 100%;
+  height: 9px;
+  background: #e2e7ec;
+  border-radius: 3px;
+}
+.meter.absolute i,
+.rate-axis i {
+  display: block;
+  background: var(--slate);
+  border-radius: inherit;
+  height: 100%;
+}
+@media (forced-colors: active) {
+  .rate-axis i {
+    background: CanvasText;
+  }
 }
 @container (max-width:440px) {
   .ds-actions {
@@ -2425,13 +2454,15 @@ figcaption {
 #value-mode,
 .example-nav,
 .example-picker,
-.example-picker [data-icon] {
+.example-picker [data-icon],
+.example-pages,
+#page-numbers {
   display: flex;
   align-items: center;
 }
 #value-mode {
   padding: 3px;
-  background: #eff4f2;
+  background: #eff2f5;
   border-radius: 10px;
   gap: 2px;
 }
@@ -2445,43 +2476,59 @@ figcaption {
   font-weight: 610;
 }
 #value-mode button:hover {
-  color: var(--teal);
+  color: var(--ink);
   background: white;
 }
 #value-mode [aria-pressed='true'],
-#value-mode [aria-pressed='true']:hover {
-  background: var(--teal);
+#value-mode [aria-pressed='true']:hover,
+.example-pages button[aria-current='page'] {
+  background: var(--ink);
   color: white;
 }
 .example-nav {
-  align-self: center;
+  margin: 3px 12px 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f2f4f7;
+  justify-content: space-between;
+  gap: 8px;
+}
+.example-pages,
+#page-numbers {
   gap: 4px;
-  color: var(--teal);
 }
 .example-nav button,
 .example-picker {
-  border-radius: 8px;
+  border-radius: 7px;
   justify-content: center;
-  min-height: 34px;
+  min-height: 36px;
+  font-weight: 630;
+  font-size: 1rem;
+  color: var(--ink);
 }
 .example-nav button {
-  width: 34px;
-  border: 1px solid #cedbd7;
+  width: 36px;
+}
+.example-pages > button,
+.example-picker {
+  border: 1px solid #c4cfd5;
+  background: white;
 }
 .example-nav [aria-disabled='true'] {
   color: #8e9b99;
+  background: transparent;
   cursor: default;
 }
 .example-picker {
   position: relative;
-  gap: 4px;
-  padding-inline: 5px;
+  gap: 11px;
+  padding-inline: 12px;
   white-space: nowrap;
 }
 .example-picker svg {
   transform: rotate(90deg);
-  height: 16px;
-  width: 16px;
+  height: 17px;
+  width: 17px;
 }
 .example-picker select {
   position: absolute;
@@ -2495,8 +2542,53 @@ figcaption {
   outline-offset: 1px;
 }
 .example-picker:hover,
-.example-nav button[aria-disabled='false']:hover {
-  background: var(--mint);
+.example-nav button:not([aria-current]):not([aria-disabled='true']):hover {
+  background: #dce3eb;
+}
+@container (max-width:680px) {
+  .example-nav {
+    margin-inline: 10px;
+  }
+  .grouped .task-heading {
+    display: none;
+  }
+}
+@container (max-width:610px) {
+  #page-numbers {
+    display: none;
+  }
+  .example-pages {
+    display: contents;
+  }
+  #examples-prev {
+    order: -1;
+  }
+  .example-picker {
+    flex: 1;
+    max-width: 230px;
+  }
+  .example-nav button,
+  .example-picker {
+    min-height: 40px;
+  }
+  .example-nav button {
+    width: 40px;
+  }
+}
+@container (max-width:335px) {
+  .example-nav {
+    gap: 4px;
+    margin-inline: 3px;
+    padding: 5px;
+  }
+  .example-picker {
+    padding-inline: 4px;
+    gap: 3px;
+    font-size: 0.95rem;
+  }
+  .example-nav button {
+    width: 34px;
+  }
 }
 .chart-intro h4 {
   font-size: 1.26rem;
@@ -2521,18 +2613,12 @@ figcaption {
   #value-mode button {
     flex: 1;
   }
-  .example-nav {
-    justify-content: space-between;
-  }
-  .example-nav button {
-    width: 40px;
-    min-height: 38px;
-  }
-  #example-count:before {
-    content: 'Examples ';
+  .task-heading {
+    display: none;
   }
 }
 @media (forced-colors: active) {
+  .example-pages [aria-current='page'],
   #value-mode [aria-pressed='true'] {
     outline: 2px solid Highlight;
   }

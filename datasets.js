@@ -229,8 +229,11 @@ const rpsText = (v) => v.toFixed(3);
 function relative(value, base) {
   return base === 0 ? null : (100 * (value - base)) / base;
 }
+function fromZero(value) {
+  return '0% → ' + pct(value);
+}
 function changeText(n) {
-  if (n === null) return 'Baseline 0%';
+  if (n === null) return '—';
   const abs = Math.abs(n);
   const amount = abs > 0 && abs < 0.05 ? Number(abs.toPrecision(1)).toString() : abs.toFixed(1);
   return (n < 0 ? '−' : n > 0 ? '+' : '') + amount + '%';
@@ -291,7 +294,14 @@ function datasetData(ids) {
     const labels = g === 3 ? ['Relevant Δ', 'Unrelated Δ'] : ['Persona Δ', 'Relevant need Δ'];
     return {
       first,
-      columns: [...methods.map((m) => raw(prompts[m])), ...labels.map((name) => delta(name))],
+      columns: [
+        ...methods.map((m) => raw(prompts[m])),
+        ...labels.map((name, i) => ({
+          ...delta(name),
+          format: (value, id) =>
+            value === null ? fromZero(study.judgments[id][methods[i + 1]][metric]) : changeText(value),
+        })),
+      ],
       meaning: metric === 0 ? 'detection' : metric === 1 ? 'false' : 'error',
       metric: judgmentMeasures[metric],
       explanation: 'Δ is the relative change from neutral prompting.',
@@ -352,6 +362,24 @@ function promptScores(id) {
   const index = dep ? g - 1 : 0;
   const measures = dep ? judgmentMeasures : [judgmentMeasures[2]];
   const reference = dep ? dep.neutral[index] : study.independent[id].neutral;
+  if (reference === 0) {
+    // All four relative changes would be undefined. Compare the rates directly.
+    return resultTable({
+      title: measures[index] + ' by prompt',
+      first: 'Prompt',
+      explanation: 'Neutral prompting produced no false positives.',
+      meaning: 'rate',
+      columns: [
+        ...(showRaw ? measures.flatMap((name, i) => (i === index ? [] : [raw(name)])) : []),
+        { ...raw(measures[index]), bar: true },
+      ],
+      rows: Object.entries(prompts).map(([m, name]) => [
+        name,
+        ...(showRaw ? dep[m].filter((_, i) => i !== index) : []),
+        dep[m][index],
+      ]),
+    });
+  }
   return resultTable({
     title: measures[index] + ' by prompt',
     first: 'Prompt',
@@ -467,22 +495,25 @@ function axisMax(data) {
   return Number((Math.ceil(peak / step) * step).toPrecision(3));
 }
 function directionKey(data) {
+  if (data.meaning === 'rate') return '';
   const limit = data.limit + (data.meaning === 'rank' ? '' : '%');
   const [left, right] = scales[data.meaning || 'error'];
   return `<div class="key ${data.meaning === 'detection' || data.meaning === 'rank' ? 'positive-good' : ''}">
     <span>${left}</span><span class="key-scale"><b>−${limit}</b><span class="key-axis" aria-hidden="true"></span><b>+${limit}</b></span><span>${right}</span></div>`;
 }
-function numberCell(data, col, value) {
-  const formatted = col.format(value);
+function numberCell(data, col, value, id) {
+  const formatted = col.format(value, id);
   let visual = '';
-  if (col.bar && value !== null) {
+  if (col.bar && data.meaning === 'rate') {
+    visual = `<span class="rate-axis" aria-hidden="true"><i style="width:${(100 * value) / data.limit}%"></i></span>`;
+  } else if (col.bar && value !== null) {
     const highGood = ['detection', 'rank'].includes(data.meaning);
     const tone = value === 0 ? 'same' : value > 0 === highGood ? 'teal' : 'bronze';
     visual = `<span aria-hidden="true" class="zero-axis ${tone} ${value < 0 ? 'negative' : ''}" data-value="${value}" style="--extent:${(Math.abs(value) / data.limit) * 50}%"><i></i></span>`;
   }
   return `<span class="numeric ${col.bar ? 'with-bar' : ''}" data-label="${col.label}">
     <span class="mobile-label" aria-hidden="true">${col.label}</span>
-    <b class="${value === null ? 'no-base' : ''}">${formatted}</b>${visual}</span>`;
+    <b class="${value === null ? 'rate-pair' : ''}">${formatted}</b>${visual}</span>`;
 }
 function columnTitles(data) {
   return [data.first, ...data.columns.map((c) => c.label)];
@@ -550,11 +581,11 @@ function renderGroup({ title, ids }, selected) {
   const tracks = columns.map((c) => (c.bar ? 'minmax(0,1.42fr)' : 'minmax(0,1fr)')).join(' ');
   const rendered = rows
     .map(([id, ...nums]) => {
-      const label = nums.map((v, i) => columns[i].label + ' ' + columns[i].format(v)).join(', ');
+      const label = nums.map((v, i) => columns[i].label + ' ' + columns[i].format(v, id)).join(', ');
       return `<details data-id="${id}" ${selected.has(id) ? 'open' : ''}>
       <summary aria-label="${catalog[id].name}, ${catalog[id].mode}. ${label}">
       <span class="ds-title">${icon('chevron-right', 18)}<span>${catalog[id].name}${modality(id)}</span></span>
-      ${nums.map((v, i) => `<span class="ds-value" data-value="${v ?? ''}">${numberCell(data, columns[i], v)}</span>`).join('')}
+      ${nums.map((v, i) => `<span class="ds-value" data-value="${v ?? ''}">${numberCell(data, columns[i], v, id)}</span>`).join('')}
       </summary>${taskResults(id)}</details>`;
     })
     .join('');
@@ -650,7 +681,9 @@ function activateSort(section, choices) {
   keys.forEach((button, i) => (button.onclick = () => sort(i, i === active ? -sign : 1)));
   select.onchange = () => sort(Number(select.value), 1);
   reverse.onclick = () => sort(active < 0 ? Number(select.value) : active, -sign);
-  const initial = defaultSort(section, nested);
+  const initial = nested && section.querySelector('.rate-axis')
+    ? { label: 'False positive rate', direction: -1 }
+    : defaultSort(section, nested);
   const preferred = choices.get(id) || initial;
   let index = keys.findIndex((k) => k.textContent === preferred.label);
   if (index >= 0) sort(index, preferred.direction, false);
@@ -658,7 +691,7 @@ function activateSort(section, choices) {
     index = keys.findIndex((k) => k.textContent === initial.label);
     if (index < 0)
       index = keys.findIndex((k) => k.textContent.includes('Δ') || k.textContent.includes('correlation'));
-    sort(index, initial.direction, false);
+    sort(index < 0 ? 0 : index, initial.direction, false);
   }
 }
 

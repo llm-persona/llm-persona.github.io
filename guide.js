@@ -290,14 +290,13 @@ function scenario(id) {
   return scenarios[id];
 }
 
-let changeMode;
+let changeMode = true;
 const lastExample = new Map();
 let g = 1;
 let inDatasets = false;
-const pct = (n) => n.toFixed(1) + '%';
+const pct = (n) => (n === 0 ? '0%' : n.toFixed(n < 1 ? 2 : 1) + '%');
 const lengths = [1, 5, 12];
 const errors = ['Rating error', 'Ranking error'];
-const colors = ['#626e6d', '#2d797b', '#aa6e3b'];
 const labelFor = { Direct: 'Direct', Calibrated: 'Calibrated', Single: 'Single ratings', Panel: 'Ranges' };
 
 function distributionError(d, method) {
@@ -395,13 +394,13 @@ function changeView(view) {
   };
 }
 
-function meter(value, index, max, view) {
+function meter(value, max, view) {
   const { diverging, positiveGood } = view;
   const better = positiveGood ? value > 0 : value < 0;
-  const fill = diverging ? (better ? 1 : 2) : view.methods || view.pairs ? 1 : index;
+  const fill = diverging ? (better ? 'teal' : 'bronze') : 'absolute';
   const width = (Math.abs(value) / max) * (diverging ? 50 : 100);
   const left = diverging ? (value < 0 ? 50 - width : 50) : 0;
-  return `<span class="meter" aria-hidden="true"><i style="left:${left}%;width:${width}%;background:${colors[fill]}"></i></span>`;
+  return `<span class="meter ${fill}" aria-hidden="true"><i style="left:${left}%;width:${width}%"></i></span>`;
 }
 
 function comparisonTable(sections) {
@@ -421,10 +420,24 @@ function comparisonTable(sections) {
       pages.push({ ids: ids.slice(i, i + 3), scope: ids, start: all.length + i });
     all.push(...ids);
   }
+  const numbers = pages.map(({ ids, start }, i) => {
+    const button = document.createElement('button');
+    const range =
+      ids.length === 1 ? 'Example ' + (start + 1) : 'Examples ' + (start + 1) + '–' + (start + ids.length);
+    button.textContent = i + 1;
+    button.setAttribute('aria-label', 'Page ' + (i + 1) + ', ' + range);
+    button.title = range + ' · ' + ids.map((id) => catalog[id].name).join(', ');
+    button.onclick = () => display(ids[0]);
+    return button;
+  });
+  $('page-numbers').replaceChildren(...numbers);
   function display(id, announce = true) {
     const page = pages.findIndex((p) => p.ids.includes(id));
     const { ids, scope, start } = pages[page];
-    const change = g <= 9 && (changeMode ?? (g >= 4 && g <= 6));
+    const change = g <= 9 && changeMode;
+    numbers.forEach((b, i) =>
+      i === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
+    );
     $('value-mode').hidden = g > 9;
     $('change').setAttribute('aria-pressed', String(change));
     $('absolute').setAttribute('aria-pressed', String(!change));
@@ -448,7 +461,7 @@ function comparisonTable(sections) {
         `Examples ${$('example-count').textContent}. ${view.title}. ${$('units').textContent}. ${$('comparisons').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
   }
   picker.onchange = () => display(picker.value);
-  for (const name of ['absolute', 'change'])
+  for (const name of ['change', 'absolute'])
     $(name).onclick = () => {
       changeMode = name === 'change';
       display(picker.value);
@@ -476,15 +489,19 @@ function renderExamples(ids, scope, selected, original, view) {
         `<div class="block">${name ? `<b>${name}</b>` : ''}${view.columns.map((col) => `<span>${col}</span>`).join('')}</div>`,
     )
     .join('');
-  const cell = (value, index) => {
-    return `<span class="value"><span>${view.format(value)}</span>${value === null ? '' : meter(value, index % n, max, view)}</span>`;
-  };
   const labels = ids.map((id, i) => {
     const [title, mark] = scenario(id);
+    // A relative rate cannot be calculated from zero. Show the observed endpoints.
+    const formatted = (value, index) =>
+      value === null ? fromZero(original.values(id)[index + 1]) : view.format(value);
+    const cell = (value, index) =>
+      value === null
+        ? `<span class="value"><span class="rate-pair">${formatted(value, index)}</span></span>`
+        : `<span class="value"><span>${view.format(value)}</span>${meter(value, max, view)}</span>`;
     const label = groups
       .map(
         (name, j) =>
-          name + ' ' + view.columns.map((col, k) => col + ' ' + view.format(rows[i][j * n + k])).join(', '),
+          name + ' ' + view.columns.map((col, k) => col + ' ' + formatted(rows[i][j * n + k], k)).join(', '),
       )
       .join('. ');
     const data = groups
@@ -590,7 +607,7 @@ function historyExample(id, original, change) {
   return `<p>${text[g]}</p><div class="takeaway"><h5>${label}</h5>${pairs
     .map(([base, value], i) => {
       const v = relative(value, base);
-      return `<div class="effect"><span>${errors[i]}</span><b class="${v > 0 ? 'increase' : v < 0 ? 'decrease' : ''}">${change ? changeText(v) : pct(base) + ' → ' + pct(value)}</b></div>`;
+      return `<div class="effect"><span>${errors[i]}</span><b class="${!change ? '' : v > 0 ? 'increase' : v < 0 ? 'decrease' : ''}">${change ? changeText(v) : pct(base) + ' → ' + pct(value)}</b></div>`;
     })
     .join('')}</div>`;
 }
@@ -641,7 +658,7 @@ function graph(series, labels, upper, axis, description, compact) {
   const ticks = labels.map((n, i) => `<text x="${x(i)}" y="151">${n}</text>`).join('');
   const lines = series
     .map((values, j) => {
-      const color = j ? '#247779' : '#596362';
+      const color = j ? 'var(--model)' : '#596362';
       return `<g stroke="${color}" stroke-width="2.5" fill="#f5f9f8">
     <polyline fill="none" ${j ? '' : 'stroke-dasharray="5 4"'} points="${values.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>
     ${values.map((v, i) => (j ? `<circle cx="${x(i)}" cy="${y(v)}" r="3.5"/>` : `<rect x="${x(i) - 3}" y="${y(v) - 3}" width="6" height="6"/>`)).join('')}</g>`;
