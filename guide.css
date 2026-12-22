@@ -401,8 +401,43 @@ button.summary-row {
   min-height: 58px;
   position: relative;
 }
-.summary-row + .summary-row {
-  margin-top: 3px;
+#example-window {
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+}
+#example-rows {
+  display: grid;
+  grid-auto-rows: 1fr;
+  row-gap: 3px;
+}
+#example-rows button {
+  scroll-snap-align: start;
+}
+#example-rows button:focus-visible {
+  outline-offset: -3px;
+}
+#comparisons .labels {
+  margin-right: var(--scrollbar, 0px);
+}
+#example-window::-webkit-scrollbar {
+  width: 10px;
+}
+#example-window::-webkit-scrollbar-track {
+  background: #edf1f1;
+  border-radius: 6px;
+}
+#example-window::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: #758989;
+  border: 2px solid #edf1f1;
+}
+@supports not selector(::-webkit-scrollbar) {
+  #example-window {
+    scrollbar-width: thin;
+    scrollbar-color: #758989 #edf1f1;
+  }
 }
 button.summary-row:hover {
   background: #f2f6f5;
@@ -2027,16 +2062,13 @@ figcaption {
   }
 }
 
-/* Each page uses the same scale for a given experiment and measure. */
+/* Examples share a scale within each experiment. */
 #column-head {
   display: contents;
 }
-:is(#value-mode, #result-mode),
-.example-nav {
+:is(#value-mode, #result-mode) {
   display: flex;
   align-items: center;
-}
-:is(#value-mode, #result-mode) {
   padding: 3px;
   background: #eff2f5;
   border-radius: 10px;
@@ -2060,54 +2092,57 @@ figcaption {
   background: var(--ink);
   color: white;
 }
-.example-nav {
-  margin: 3px 12px 6px;
-  padding-block: 4px;
-  border-block: 1px solid var(--line);
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 580;
+#experiment-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
 }
-.example-nav button {
+#experiment-tabs button {
   justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  min-width: 40px;
-  padding: 6px 10px;
-  font-size: 1rem;
-  font-weight: 640;
+  gap: 9px;
+  min-height: 52px;
+  padding: 12px;
+  font-size: 1.03rem;
+  font-weight: 630;
+  line-height: 1.25;
+  color: var(--gray);
+  background: #f5f7f7;
+  border-radius: 15px 0 0;
+  box-shadow: inset 0 -3px transparent;
+}
+#experiment-tabs button:last-child {
+  border-radius: 0 15px 0 0;
+}
+#experiment-tabs button[aria-selected='true'] {
   color: var(--teal);
-  border-radius: 7px;
+  background: white;
+  box-shadow: inset 0 -3px var(--teal);
 }
-.example-nav button[aria-disabled='true'] {
-  color: #788584;
-  cursor: default;
+#experiment-tabs button:hover {
+  color: var(--teal);
 }
-.example-nav button[aria-disabled='false']:hover {
-  background: var(--mint);
+#experiment-tabs button:focus-visible {
+  outline-offset: -4px;
 }
-@container (min-width:461px) {
-  .example-nav button {
-    min-width: 110px;
-  }
+#experiment-tabs span {
+  font-size: 0.94rem;
+  font-weight: 690;
 }
 @container (max-width:680px) {
-  .example-nav {
-    margin-inline: 10px;
+  #experiment-tabs button {
+    flex-direction: column;
+    gap: 3px;
+    text-wrap: balance;
+    padding: 10px 6px;
+    font-size: 1rem;
   }
   .grouped .task-heading {
     display: none;
   }
 }
-@container (max-width:460px) {
-  .example-nav .nav-label {
-    display: none;
-  }
-  .example-nav {
-    margin-inline: 2px;
-    gap: 4px;
+@media (forced-colors: active) {
+  #experiment-tabs [aria-selected='true'] {
+    border-bottom: 3px solid Highlight;
   }
 }
 .chart-intro h4 {

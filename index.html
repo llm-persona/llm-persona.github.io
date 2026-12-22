@@ -574,38 +574,32 @@
           </div>
           <section id="datasets" aria-labelledby="ds-title" hidden></section>
           <section id="overview" class="card" aria-labelledby="measure">
-            <div class="cardtop">
-              <div>
-                <h3 id="measure"></h3>
-                <span id="units"></span>
+            <div id="experiment-tabs" role="tablist" aria-label="Experiment" hidden></div>
+            <div id="example-panel">
+              <div class="cardtop">
+                <div>
+                  <h3 id="measure"></h3>
+                  <span id="units"></span>
+                </div>
+                <div id="value-mode" role="group" aria-label="Comparison values">
+                  <button id="change" aria-pressed="true">Change</button>
+                  <button id="absolute" aria-pressed="false">Absolute</button>
+                </div>
               </div>
-              <div id="value-mode" role="group" aria-label="Comparison values">
-                <button id="change" aria-pressed="true">Change</button>
-                <button id="absolute" aria-pressed="false">Absolute</button>
+              <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units">
+                <div class="summary-row labels" aria-hidden="true">
+                  <span class="task-heading">Task</span>
+                  <div id="column-head" aria-hidden="true"></div>
+                </div>
+                <div id="example-window"><div id="example-rows"></div></div>
               </div>
+              <section id="example" aria-labelledby="question">
+                <h4 id="question"></h4>
+                <div id="detail"></div>
+                <div id="method-summary"></div>
+                <a id="source-link"></a>
+              </section>
             </div>
-            <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units">
-              <div class="example-nav" role="group" aria-label="Browse examples">
-                <button id="examples-prev" aria-label="Previous examples" aria-controls="example-rows">
-                  <span data-icon="arrow-left"></span><span class="nav-label">Previous</span>
-                </button>
-                <span><span id="example-label"></span> <span id="example-count"></span></span>
-                <button id="examples-next" aria-label="Next examples" aria-controls="example-rows">
-                  <span class="nav-label">Next</span><span data-icon="arrow-right"></span>
-                </button>
-              </div>
-              <div class="summary-row labels" aria-hidden="true">
-                <span class="task-heading">Task</span>
-                <div id="column-head" aria-hidden="true"></div>
-              </div>
-              <div id="example-rows"></div>
-            </div>
-            <section id="example" aria-labelledby="question">
-              <h4 id="question"></h4>
-              <div id="detail"></div>
-              <div id="method-summary"></div>
-              <a id="source-link"></a>
-            </section>
           </section>
           <div class="finding">
             <span data-icon="chart-column"></span>

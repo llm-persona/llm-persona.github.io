@@ -291,7 +291,7 @@ function scenario(id) {
 }
 
 let changeMode = true;
-const lastExample = new Map();
+const exampleState = new Map();
 let g = 1;
 let inDatasets = false;
 let inModels = false;
@@ -408,69 +408,114 @@ function meter(value, max, view) {
   return `<span class="meter ${fill}" aria-hidden="true"><i style="left:${left}%;width:${width}%"></i></span>`;
 }
 
+function navigationIndex(key, index, length, backward, forward) {
+  if (key === 'Home') return 0;
+  if (key === 'End') return length - 1;
+  if (key === backward) return (index + length - 1) % length;
+  if (key === forward) return (index + 1) % length;
+  return -1;
+}
+
 function comparisonTable(sections) {
   const featured = lessons[g][5];
-  const batches = [];
-  let total = 0;
-  for (const section of sections) {
-    // Keep E1 detection rates and E2 error rates on separate scales.
-    const scope = [...new Set([...featured.filter((id) => section.ids.includes(id)), ...section.ids])];
-    for (let i = 0; i < scope.length; i += 3)
-      batches.push({ ids: scope.slice(i, i + 3), scope, start: total + i });
-    total += scope.length;
-  }
-  function display(id, announce = true) {
-    const current = batches.findIndex((batch) => batch.ids.includes(id));
-    const { ids, scope, start } = batches[current];
+  const experiments = sections.map(({ title, ids }) => ({
+    title,
+    ids: [...new Set([...featured.filter((id) => ids.includes(id)), ...ids])],
+  }));
+  const tabs = $('experiment-tabs');
+  const panel = $('example-panel');
+  const state = exampleState.get(g) || { current: 0, views: experiments.map(() => ({ top: 0 })) };
+  exampleState.set(g, state);
+
+  function display(index, announce = true) {
+    state.current = index;
+    const { ids } = experiments[index];
+    const current = state.views[index];
+    current.selected ??= ids[0];
+    Array.from(tabs.children).forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+    });
+    if (!tabs.hidden) panel.setAttribute('aria-labelledby', tabs.children[index].id);
     const change = g <= 9 && changeMode;
     $('value-mode').hidden = g > 9;
     $('change').setAttribute('aria-pressed', String(change));
     $('absolute').setAttribute('aria-pressed', String(!change));
-    $('example-label').textContent = ids.length === 1 ? 'Example' : 'Examples';
-    $('example-count').textContent =
-      start + 1 + (ids.length > 1 ? '–' + (start + ids.length) : '') + ' of ' + total;
-    for (const [name, step] of [
-      ['examples-prev', -1],
-      ['examples-next', 1],
-    ]) {
-      const target = batches[current + step];
-      $(name).setAttribute('aria-disabled', String(!target));
-      $(name).onclick = () => {
-        if (target) display(target.ids[0]);
-      };
-    }
-    const original = comparison(id);
+    const original = comparison(current.selected);
     const view = change ? changeView(original) : original;
-    renderExamples(ids, scope, id, original, view);
+    renderExamples(ids, current, original, view);
     if (announce)
       $('live').textContent =
-        `${$('example-label').textContent} ${$('example-count').textContent}. ${view.title}. ${$('units').textContent}. ${$('comparisons').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
+        `${view.title}. ${view.unit}. ${ids.length} examples. ${$('example-rows').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
+  }
+  tabs.replaceChildren();
+  tabs.hidden = experiments.length === 1;
+  if (tabs.hidden) {
+    panel.removeAttribute('role');
+    panel.removeAttribute('aria-labelledby');
+  } else {
+    panel.setAttribute('role', 'tabpanel');
+    experiments.forEach(({ title }, i) => {
+      const tab = document.createElement('button');
+      tab.id = 'experiment-tab-' + i;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      const [code, name] = title.split(' · ');
+      tab.innerHTML = `<span>${code}</span>${name}`;
+      tab.onclick = () => {
+        if (state.current !== i) display(i);
+      };
+      tab.onkeydown = (event) => {
+        const next = navigationIndex(event.key, i, experiments.length, 'ArrowLeft', 'ArrowRight');
+        if (next < 0) return;
+        event.preventDefault();
+        tabs.children[next].focus();
+        display(next);
+      };
+      tabs.append(tab);
+    });
   }
   for (const name of ['change', 'absolute'])
     $(name).onclick = () => {
       changeMode = name === 'change';
-      display(lastExample.get(g));
+      display(state.current);
     };
-  display(lastExample.get(g) || batches[0].ids[0], false);
+  display(state.current, false);
 }
 
-function renderExamples(ids, scope, selected, original, view) {
+// Equal-height grid rows adapt to wrapped labels, text zoom and the mobile layout.
+const rowObserver = new ResizeObserver(() => fitExamples());
+function fitExamples() {
+  const rows = $('example-rows');
+  const viewport = $('example-window');
+  if (!rows.offsetHeight || !rows.children.length) return;
+  const gap = parseFloat(getComputedStyle(rows).rowGap);
+  const step = (rows.getBoundingClientRect().height + gap) / rows.children.length;
+  const current = exampleState.get(g);
+  if (!current) return;
+  const view = current.views[current.current];
+  viewport.style.height = 3 * step - gap + 'px';
+  $('comparisons').style.setProperty('--scrollbar', viewport.offsetWidth - viewport.clientWidth + 'px');
+  viewport.scrollTop = view.top * step;
+  viewport.onscroll = () => {
+    view.top = viewport.scrollTop / step;
+  };
+}
+rowObserver.observe($('example-rows'));
+
+function renderExamples(ids, current, original, view) {
   const rows = ids.map(view.values);
   const max =
     view.max ||
     Math.max(
-      ...scope
-        .flatMap(view.values)
+      ...rows
+        .flat()
         .filter((v) => !useEndpoints(v))
         .map(Math.abs),
     ) ||
     1;
   $('measure').textContent = view.title;
-  const context =
-    g === 1 || g === 3
-      ? (study.independent[selected] ? 'User-independent tasks' : 'User-dependent tasks') + ' · '
-      : '';
-  $('units').textContent = context + view.unit;
+  $('units').textContent = view.unit;
   const n = view.columns.length;
   const groups = view.groups || [''];
   const compact = view.groups
@@ -523,7 +568,7 @@ function renderExamples(ids, scope, selected, original, view) {
     if (buttons[index].getAttribute('aria-pressed') === 'true') return;
     buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === index)));
     const id = ids[index];
-    lastExample.set(g, id);
+    current.selected = id;
     const [title, , question] = scenario(id);
     $('question').textContent = question;
     const results = original.values(id);
@@ -541,20 +586,15 @@ function renderExamples(ids, scope, selected, original, view) {
   buttons.forEach((b, i) => {
     b.onclick = () => select(i, true);
     b.onkeydown = (e) => {
-      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      const next = navigationIndex(e.key, i, buttons.length, 'ArrowUp', 'ArrowDown');
+      if (next < 0) return;
       e.preventDefault();
-      const last = buttons.length - 1;
-      const next =
-        e.key === 'Home'
-          ? 0
-          : e.key === 'End'
-            ? last
-            : (i + buttons.length + (e.key === 'ArrowDown' ? 1 : -1)) % buttons.length;
       buttons[next].focus();
       select(next, true);
     };
   });
-  select(ids.indexOf(selected), false);
+  select(ids.indexOf(current.selected), false);
+  fitExamples();
 }
 
 function promptExamples(id, view, values, change) {
