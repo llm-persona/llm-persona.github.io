@@ -67,6 +67,57 @@ const groups = [
   ],
 ];
 const scenarios = {
+  ads_inaccessibility: [
+    'Online ads',
+    'monitor',
+    'Does this ad pose an accessibility problem for someone with low vision?',
+  ],
+  'alttext-itstrained': [
+    'Photo quality',
+    'image',
+    'Is the photo clear enough to generate an accurate description?',
+  ],
+  cangpts_evaluate: [
+    'Graphic design',
+    'palette',
+    'How well are the elements aligned, and how much do they overlap?',
+  ],
+  dont_click_ruc: [
+    'Click targets',
+    'target',
+    'Which element should the agent click to carry out the instruction and avoid a decoy?',
+  ],
+  heuci: [
+    'Usability issues',
+    'clipboard-list',
+    'How likely is it that the reported usability issue is a false positive?',
+  ],
+  homepage: ['Website trust', 'monitor', 'How trustworthy does the website look from its homepage?'],
+  kreiss: ['Description quality', 'image', 'How well does the description match the image?'],
+  mind2web: [
+    'Web navigation',
+    'monitor',
+    'Which element should the agent interact with next to complete the task?',
+  ],
+  muianno: ['Mobile interfaces', 'target', 'Which element on the mobile screen matches the description?'],
+  persona2web_objective: [
+    'Web preferences',
+    'user-round',
+    'What does the user’s stated preference mean for this web task?',
+  ],
+  slideaudit: ['Slide design', 'monitor', 'Does the slide have a design problem?'],
+  'vizwiz-captions': ['Photo captions', 'captions', 'Do the captions accurately describe the photograph?'],
+  'vizwiz-lf': [
+    'Visual questions',
+    'image',
+    'Does the photo show enough information to answer the question?',
+  ],
+  webarena: ['Web tasks', 'monitor', 'What answer should the agent give after completing the web task?'],
+  'what-makes-a-memorability': [
+    'Visual memory',
+    'chart-column',
+    'Will viewers recognize the visualization after a brief look?',
+  ],
   easier: [
     'Spanish readability',
     'book-open',
@@ -216,6 +267,30 @@ const lessons = [
   ],
 ];
 
+function scenario(id) {
+  // The outcome can differ between experiments on the same dataset.
+  if (id === 'homepage') {
+    if (g === 8 || g === 9)
+      return ['Overall impression', 'monitor', 'What overall impression does the homepage make?'];
+    if (g === 10)
+      return ['Homepage ratings', 'monitor', 'How trustworthy and easy to use does the website look?'];
+  }
+  if (id === 'kreiss' && g >= 4 && g <= 7)
+    return [
+      'Description quality',
+      'image',
+      'How would this person rate the overall quality of the description in context?',
+    ];
+  if (id === 'kreiss' && (g === 8 || g === 9))
+    return ['Image descriptions', 'image', 'How well can readers picture the image from the description?'];
+  if (id === 'contextref' && g <= 3)
+    return ['Caption quality', 'captions', 'Does the caption accurately describe the image in context?'];
+  if (id === 'aesthetics-distributions' && g === 10)
+    return ['Website appeal', 'monitor', 'How visually appealing is a webpage on a first and a second look?'];
+  return scenarios[id];
+}
+
+let changeMode;
 const lastExample = new Map();
 let g = 1;
 let inDatasets = false;
@@ -236,35 +311,38 @@ function distributionError(d, method) {
 }
 
 // Keep the summary and the open example on the same measures and in the same order.
-function comparison() {
+function comparison(id) {
   if (g <= 3) {
+    const index = study.independent[id] ? 2 : g - 1;
     const methods =
       g === 3 ? ['neutral', 'needs_only', 'irrelevant_need'] : ['neutral', 'be_the_user', 'needs_only'];
     return {
-      title: ['Problem detection rate', 'False positive rate', 'Overall error rate'][g - 1],
-      unit: g === 1 ? 'Higher is better' : 'Lower is better',
-      columns:
-        g === 3 ? ['Neutral', 'Relevant need', 'Unrelated need'] : ['Neutral', 'Persona', 'Relevant need'],
-      values: (id) => methods.map((m) => study.judgments[id][m][g - 1]),
+      title: judgmentMeasures[index],
+      unit: index === 0 ? 'Higher is better' : 'Lower is better',
+      columns: methods.map((m) => prompts[m]),
+      values: (id) => methods.map((m) => study.judgments[id]?.[m][index] ?? study.independent[id][m]),
       format: pct,
       max: 100,
+      positiveGood: index === 0,
     };
   }
   if (g <= 6) {
     const method = g === 5 ? 'few' : 'adjust';
+    const pairs = (id) => errors.flatMap((_, i) => lengths.map((k) => study.history[id][method + k][i]));
     return {
-      title: (g === 5 ? 'Few-shot prompting' : 'Calibrated history') + ' vs. neutral',
-      unit: 'Relative change in error',
+      title: g === 5 ? 'Few-shot prompting' : 'Calibrated history',
+      unit: 'Lower is better',
       columns: ['1 rating', '5 ratings', '12 ratings'],
       groups: errors,
-      values: (id) => errors.flatMap((_, i) => lengths.map((k) => historyChange(id, method + k)[i])),
-      format: changeText,
-      diverging: true,
+      pairs,
+      values: (id) => pairs(id).map(([, value]) => value),
+      format: pct,
+      max: 100,
     };
   }
   if (g === 7) {
     return {
-      title: 'Error with and without generated explanations',
+      title: 'Rating and ranking error',
       unit: 'Lower is better',
       columns: ['Ratings only', 'With reasons'],
       groups: errors,
@@ -282,7 +360,7 @@ function comparison() {
       columns: methods.map((m) => labelFor[m]),
       methods,
       values: (id) => methods.map((m) => distributionError(study.dist[id], m)),
-      format: (n) => n.toFixed(3),
+      format: rpsText,
     };
   }
   return {
@@ -290,25 +368,103 @@ function comparison() {
     unit: '1 means identical rankings',
     columns: ['Mean rating', 'Disagreement'],
     values: (id) => study.ranks[id].map((v) => v[10]),
-    format: (n) => n.toFixed(2).replace('-', '−'),
+    format: rho,
+    positiveGood: true,
     diverging: true,
     max: 1,
   };
 }
 
-function meter(value, index, max, diverging, sameColor) {
-  const fill = sameColor ? 1 : diverging ? (value > 0 === g > 9 ? 1 : 2) : index;
+// A change compares each method to the first column within the same measure.
+// E3 instead pairs each history length with its own matched neutral predictions.
+function changeView(view) {
+  const count = view.columns.length;
+  const base = g === 7 ? 'ratings alone' : g >= 8 ? 'direct prompting' : 'neutral prompting';
+  return {
+    ...view,
+    unit: 'Relative change from ' + base,
+    columns: view.pairs ? view.columns : view.columns.slice(1),
+    values: (id) => {
+      if (view.pairs) return view.pairs(id).map(([base, value]) => relative(value, base));
+      const values = view.values(id);
+      return (view.groups || ['']).flatMap((_, i) => contrasts(values.slice(i * count, (i + 1) * count)));
+    },
+    format: changeText,
+    diverging: true,
+    max: undefined,
+  };
+}
+
+function meter(value, index, max, view) {
+  const { diverging, positiveGood } = view;
+  const better = positiveGood ? value > 0 : value < 0;
+  const fill = diverging ? (better ? 1 : 2) : view.methods || view.pairs ? 1 : index;
   const width = (Math.abs(value) / max) * (diverging ? 50 : 100);
   const left = diverging ? (value < 0 ? 50 - width : 50) : 0;
   return `<span class="meter" aria-hidden="true"><i style="left:${left}%;width:${width}%;background:${colors[fill]}"></i></span>`;
 }
-function comparisonTable() {
-  const view = comparison();
-  const ids = lessons[g][5];
+
+function comparisonTable(sections) {
+  const featured = lessons[g][5];
+  const pages = [];
+  const all = [];
+  const picker = $('example-select');
+  picker.replaceChildren();
+  for (const section of sections) {
+    // Keep E1 detection rates and E2 error rates on separate pages.
+    const ids = [...new Set([...featured.filter((id) => section.ids.includes(id)), ...section.ids])];
+    const group = document.createElement('optgroup');
+    group.label = section.title;
+    ids.forEach((id, i) => group.append(new Option(all.length + i + 1 + '. ' + catalog[id].name, id)));
+    picker.append(group);
+    for (let i = 0; i < ids.length; i += 3)
+      pages.push({ ids: ids.slice(i, i + 3), scope: ids, start: all.length + i });
+    all.push(...ids);
+  }
+  function display(id, announce = true) {
+    const page = pages.findIndex((p) => p.ids.includes(id));
+    const { ids, scope, start } = pages[page];
+    const change = g <= 9 && (changeMode ?? (g >= 4 && g <= 6));
+    $('value-mode').hidden = g > 9;
+    $('change').setAttribute('aria-pressed', String(change));
+    $('absolute').setAttribute('aria-pressed', String(!change));
+    $('example-count').textContent =
+      start + 1 + (ids.length > 1 ? '–' + (start + ids.length) : '') + ' of ' + all.length;
+    for (const [name, step] of [
+      ['examples-prev', -1],
+      ['examples-next', 1],
+    ]) {
+      const target = pages[page + step];
+      $(name).setAttribute('aria-disabled', String(!target));
+      $(name).onclick = () => {
+        if (target) display(target.ids[0]);
+      };
+    }
+    const original = comparison(id);
+    const view = change ? changeView(original) : original;
+    renderExamples(ids, scope, id, original, view);
+    if (announce)
+      $('live').textContent =
+        `Examples ${$('example-count').textContent}. ${view.title}. ${$('units').textContent}. ${$('comparisons').querySelector('[aria-pressed=true]').getAttribute('aria-label')}`;
+  }
+  picker.onchange = () => display(picker.value);
+  for (const name of ['absolute', 'change'])
+    $(name).onclick = () => {
+      changeMode = name === 'change';
+      display(picker.value);
+    };
+  display(lastExample.get(g) || all[0], false);
+}
+
+function renderExamples(ids, scope, selected, original, view) {
   const rows = ids.map(view.values);
-  const max = view.max || Math.max(...rows.flat().map(Math.abs)) || 1;
+  const max = view.max || Math.max(...scope.flatMap(view.values).map(Math.abs)) || 1;
   $('measure').textContent = view.title;
-  $('units').textContent = view.unit;
+  const context =
+    g === 1 || g === 3
+      ? (study.independent[selected] ? 'User-independent tasks' : 'User-dependent tasks') + ' · '
+      : '';
+  $('units').textContent = context + view.unit;
   const n = view.columns.length;
   const groups = view.groups || [''];
   const compact = view.groups
@@ -321,10 +477,10 @@ function comparisonTable() {
     )
     .join('');
   const cell = (value, index) => {
-    return `<span class="value"><span>${view.format(value)}</span>${meter(value, index % n, max, view.diverging, view.methods)}</span>`;
+    return `<span class="value"><span>${view.format(value)}</span>${value === null ? '' : meter(value, index % n, max, view)}</span>`;
   };
   const labels = ids.map((id, i) => {
-    const [title, mark] = scenarios[id];
+    const [title, mark] = scenario(id);
     const label = groups
       .map(
         (name, j) =>
@@ -340,7 +496,7 @@ function comparisonTable() {
             .join('')}</span>`,
       )
       .join('');
-    return `<button type="button" class="summary-row" aria-label="${title}. ${catalog[id].mode}. ${label}" aria-controls="example">
+    return `<button type="button" class="summary-row" data-id="${id}" aria-label="${title}. ${catalog[id].name}. ${catalog[id].mode}. ${label}" aria-controls="example">
       <span class="task">${icon(mark, 20)}<span>${title}${modality(id)}</span>${icon('chevron-right', 16)}</span>${data}
     </button>`;
   });
@@ -348,22 +504,23 @@ function comparisonTable() {
   panel.className = (view.groups ? 'grouped ' : '') + (view.diverging ? 'diverging' : '');
   panel.style.setProperty('--cols', n);
   panel.style.setProperty('--blocks', groups.length);
-  panel.innerHTML =
-    `<div class="summary-row labels" aria-hidden="true"><span>Choose an example</span>${header}${compact}</div>` +
-    labels.join('');
-  const buttons = Array.from(panel.querySelectorAll('button'));
+  $('column-head').innerHTML = header + compact;
+  $('example-rows').innerHTML = labels.join('');
+  const buttons = Array.from(panel.querySelectorAll('button.summary-row'));
   function select(index, announce) {
     buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === index)));
-    lastExample.set(g, index);
     const id = ids[index];
-    const [title, , question] = scenarios[id];
-    $('question').textContent =
-      g === 10 && id === 'aesthetics-distributions'
-        ? 'How visually appealing is a webpage on a first and a second look?'
-        : question;
-    const results = rows[index];
+    lastExample.set(g, id);
+    $('example-select').value = id;
+    const [title, , question] = scenario(id);
+    $('question').textContent = question;
+    const results = original.values(id);
     $('detail').innerHTML =
-      g <= 3 ? promptExamples(id, view, results) : g <= 7 ? historyExample(results) : chartExamples(id, view);
+      g <= 3
+        ? promptExamples(id, original, results, view.diverging)
+        : g <= 7
+          ? historyExample(id, original, view.diverging)
+          : chartExamples(id, original);
     $('source-link').href = '#g' + g + '/datasets/' + id;
     $('source-link').innerHTML = 'View ' + catalog[id].name + ' results ' + icon('arrow-right', 18);
     if (announce)
@@ -391,32 +548,51 @@ function comparisonTable() {
       select(next, true);
     };
   });
-  select(lastExample.get(g) ?? 0, false);
+  select(ids.indexOf(selected), false);
 }
 
-function promptExamples(id, view, values) {
-  const prompts = study.judgments[id].prompt;
+function promptExamples(id, view, values, change) {
+  const prompts = study.prompts[id];
   const quotes = g === 3 ? [1, 2] : [0, 1];
   return `<div class="prompts">${quotes
     .map((q, i) => {
-      const quote = (q ? 'This user needs ' : 'You are ') + prompts[q] + '.';
+      const quote = prompts[q].startsWith('The user needs ')
+        ? prompts[q]
+        : (q ? 'This user needs ' : 'You are ') + prompts[q] + '.';
       const delta = relative(values[i + 1], values[0]);
+      const effect =
+        change || delta === null
+          ? `Neutral ${pct(values[0])} → <b>${pct(values[i + 1])}</b>`
+          : `<b>${changeText(delta)}</b> vs. neutral`;
       return `<div class="sample"><h5>${icon(q ? 'target' : 'user-round', 19)}${view.columns[i + 1]}</h5>
-      <blockquote>“${quote}”</blockquote><div class="difference"><b>${changeText(delta)}</b> vs. neutral</div></div>`;
+      <blockquote>“${quote}”</blockquote><div class="difference">${effect}</div></div>`;
     })
     .join('')}</div>`;
 }
-function historyExample(values) {
+function historyExample(id, original, change) {
   const text = {
     4: 'Use past ratings to estimate how much to shift the model’s predictions for this person.',
     5: 'Include past items and their ratings in the prompt before asking for a new score.',
     6: 'Adjust predicted scores using past ratings. Compare the change in rating error with the change in ranking error.',
     7: 'Start with five past ratings. Then add an LLM’s explanation of why the person might have given each score.',
   };
-  const deltas =
-    g === 7 ? [relative(values[1], values[0]), relative(values[3], values[2])] : [values[2], values[5]];
-  const label = g === 7 ? 'Change from ratings alone' : 'Change from neutral with 12 past ratings';
-  return `<p>${text[g]}</p><div class="takeaway"><h5>${label}</h5>${deltas.map((v, i) => `<div class="effect"><span>${errors[i]}</span><b class="${v > 0 ? 'increase' : v < 0 ? 'decrease' : ''}">${changeText(v)}</b></div>`).join('')}</div>`;
+  const values = original.values(id);
+  const pairs =
+    g === 7 ? [values.slice(0, 2), values.slice(2)] : original.pairs(id).filter((_, i) => i % 3 === 2);
+  const label =
+    g === 7
+      ? change
+        ? 'Change from ratings alone'
+        : 'Ratings alone → With reasons'
+      : change
+        ? 'Change from neutral with 12 past ratings'
+        : 'Neutral → 12 past ratings';
+  return `<p>${text[g]}</p><div class="takeaway"><h5>${label}</h5>${pairs
+    .map(([base, value], i) => {
+      const v = relative(value, base);
+      return `<div class="effect"><span>${errors[i]}</span><b class="${v > 0 ? 'increase' : v < 0 ? 'decrease' : ''}">${change ? changeText(v) : pct(base) + ' → ' + pct(value)}</b></div>`;
+    })
+    .join('')}</div>`;
 }
 
 function chartExamples(id, view) {
@@ -511,7 +687,7 @@ function show(selected) {
   $('continue').innerHTML =
     (g < 11 ? 'Next · ' + lessons[g + 1][0] : 'Back to the first guideline') + icon('arrow-right');
   if (inDatasets) datasetList(groups, selected);
-  else comparisonTable();
+  else comparisonTable(groups);
 }
 for (const [name, mark, start, end, question] of groups) {
   const section = $('guideline-index').createTBody();

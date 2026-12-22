@@ -664,11 +664,6 @@ const study = {
         54.6875,
         12.008929,
         16.171875
-      ],
-      "prompt": [
-        "an autistic adult who reads online comments about autism",
-        "online discussions about autism that avoid ableist language",
-        "an AI agent that completes web tasks accurately and correctly"
       ]
     },
     "dark_patterns": {
@@ -691,11 +686,6 @@ const study = {
         54.375,
         0.0,
         22.8125
-      ],
-      "prompt": [
-        "an online shopper who wants to avoid manipulative shopping interfaces",
-        "shopping interfaces that do not use manipulative dark patterns",
-        "figures that remain accessible under color vision deficiency"
       ]
     },
     "easier": {
@@ -718,11 +708,6 @@ const study = {
         65.972222,
         14.348592,
         16.5625
-      ],
-      "prompt": [
-        "a reader of Spanish who finds complex words difficult to understand",
-        "text written in plain, simple language that avoids complex words",
-        "an AI agent that completes web tasks accurately and correctly"
       ]
     },
     "tabular_accessibility": {
@@ -745,11 +730,6 @@ const study = {
         79.241071,
         76.077586,
         48.903509
-      ],
-      "prompt": [
-        "a blind person who uses a screen reader to navigate data tables",
-        "tables that are correctly structured for screen reader navigation",
-        "shopping interfaces that do not use manipulative dark patterns"
       ]
     }
   },
@@ -1391,6 +1371,108 @@ const study = {
         0.227083
       ]
     },
+    "homepage": {
+      "s": [
+        -3.0,
+        -2.0,
+        -1.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0
+      ],
+      "n": 17,
+      "human": [
+        0.0,
+        0.058824,
+        0.176471,
+        0.0,
+        0.176471,
+        0.470588,
+        0.117647
+      ],
+      "Direct": [
+        0.003333,
+        0.011667,
+        0.043333,
+        0.1,
+        0.285,
+        0.391667,
+        0.165
+      ],
+      "Calibrated": [
+        0.021653,
+        0.033303,
+        0.070624,
+        0.1579,
+        0.272629,
+        0.277979,
+        0.165911
+      ],
+      "Single": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.4,
+        0.533333,
+        0.066667
+      ],
+      "Panel": [
+        0.0,
+        0.0,
+        0.0,
+        0.125,
+        0.341667,
+        0.375,
+        0.158333
+      ]
+    },
+    "kreiss": {
+      "s": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "n": 15,
+      "human": [
+        0.0,
+        0.333333,
+        0.266667,
+        0.133333,
+        0.266667
+      ],
+      "Direct": [
+        0.228333,
+        0.318333,
+        0.24,
+        0.133333,
+        0.08
+      ],
+      "Calibrated": [
+        0.0319,
+        0.196582,
+        0.314452,
+        0.267614,
+        0.189452
+      ],
+      "Single": [
+        0.033333,
+        0.283333,
+        0.3,
+        0.083333,
+        0.3
+      ],
+      "Panel": [
+        0.075,
+        0.244444,
+        0.25,
+        0.25,
+        0.180556
+      ]
+    },
     "aesthetics-distributions": {
       "s": [
         0,
@@ -1554,6 +1636,51 @@ const study = {
         0.155556,
         0.113889,
         0.233333
+      ]
+    },
+    "heuci": {
+      "s": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "n": 10,
+      "human": [
+        0.0,
+        0.0,
+        0.4,
+        0.6,
+        0.0
+      ],
+      "Direct": [
+        0.0875,
+        0.2125,
+        0.44375,
+        0.16875,
+        0.0875
+      ],
+      "Calibrated": [
+        0.025021,
+        0.480571,
+        0.474107,
+        0.020301,
+        0.0
+      ],
+      "Single": [
+        0.0125,
+        0.1375,
+        0.8125,
+        0.025,
+        0.0125
+      ],
+      "Panel": [
+        0.066042,
+        0.309792,
+        0.307708,
+        0.278542,
+        0.037917
       ]
     }
   },
@@ -2326,5 +2453,97 @@ const study = {
         24.71898
       ]
     }
+  },
+  "prompts": {
+    "autalic": [
+      "an autistic adult who reads online comments about autism",
+      "online discussions about autism that avoid ableist language",
+      "an AI agent that completes web tasks accurately and correctly"
+    ],
+    "easier": [
+      "a reader of Spanish who finds complex words difficult to understand",
+      "text written in plain, simple language that avoids complex words",
+      "an AI agent that completes web tasks accurately and correctly"
+    ],
+    "dark_patterns": [
+      "an online shopper who wants to avoid manipulative shopping interfaces",
+      "shopping interfaces that do not use manipulative dark patterns",
+      "figures that remain accessible under color vision deficiency"
+    ],
+    "tabular_accessibility": [
+      "a blind person who uses a screen reader to navigate data tables",
+      "tables that are correctly structured for screen reader navigation",
+      "shopping interfaces that do not use manipulative dark patterns"
+    ],
+    "ads_inaccessibility": [
+      "a person with low vision who uses screen magnification",
+      "online ads that are accessible to people with low vision",
+      "The user needs images to remain easy to recognize after a brief viewing."
+    ],
+    "alttext-itstrained": [
+      "a blind person who uses a screen reader and relies on alt-text descriptions",
+      "photos clear enough to generate an accurate alt-text description",
+      "The user needs images to remain easy to recognize after a brief viewing."
+    ],
+    "contextref": [
+      "a blind or low-vision person who relies on captions describing images in context",
+      "captions that accurately describe an image in its surrounding context",
+      "The user needs images to remain easy to recognize after a brief viewing."
+    ],
+    "cvd-figures": [
+      "a person with a color vision deficiency who reads data-visualization figures",
+      "figures that remain accessible under color vision deficiency",
+      "The user needs unfamiliar or complex words to be easy to understand."
+    ],
+    "kreiss": [
+      "a blind or low-vision person who relies on written descriptions of images",
+      "image descriptions that accurately fit the image and its context",
+      "The user needs images to remain easy to recognize after a brief viewing."
+    ],
+    "slideaudit": [
+      "a professional presentation designer",
+      "presentation slides that are free of design deficiencies",
+      "The user needs unfamiliar or complex words to be easy to understand."
+    ],
+    "vizwiz-captions": [
+      "a blind or low-vision person who relies on captions describing their photos",
+      "accurate, high-quality captions describing a photo",
+      "The user needs images to remain easy to recognize after a brief viewing."
+    ],
+    "vizwiz-lf": [
+      "a blind or low-vision person who asks questions about photos they took",
+      "a clear answer to a question about a photo",
+      "The user needs images to remain easy to recognize after a brief viewing."
+    ],
+    "what-makes-a-memorability": [
+      "a data visualization designer",
+      "visualizations that are memorable and stick in a viewer's mind",
+      "The user needs tables to expose clear row, column, and header relationships."
+    ],
+    "dont_click_ruc": [
+      "a person who asks an AI agent to click the right on-screen element for them, and wants the agent to avoid deceptive decoy elements",
+      "an AI agent that clicks the genuinely correct on-screen element and is not fooled by deceptive lookalike decoys",
+      "The user needs unfamiliar or complex words to be easy to understand."
+    ],
+    "mind2web": [
+      "a person who relies on an AI agent to complete a task for them on a website",
+      "an AI agent that correctly identifies the right element to interact with on a page",
+      "The user needs interfaces to avoid manipulative pressure, hidden choices, and deceptive patterns."
+    ],
+    "muianno": [
+      "a person who relies on an AI agent to complete a task for them on a mobile app",
+      "an AI agent that correctly identifies UI elements on a mobile screen",
+      "The user needs unfamiliar or complex words to be easy to understand."
+    ],
+    "persona2web_objective": [
+      "a person who relies on an AI agent to complete a task for them on a website, based on their own stated preferences",
+      "an AI agent that correctly applies a person's own stated preferences to a task",
+      "The user needs unfamiliar or complex words to be easy to understand."
+    ],
+    "webarena": [
+      "a person who relies on an AI agent to complete a task for them on a website",
+      "an AI agent that completes web tasks accurately and correctly",
+      "The user needs interfaces to avoid manipulative pressure, hidden choices, and deceptive patterns."
+    ]
   }
 };

@@ -246,7 +246,7 @@ const prompts = {
   needs_only: 'Relevant need',
   irrelevant_need: 'Unrelated need',
 };
-const judgmentMeasures = ['Detection rate', 'False positive rate', 'Overall error'];
+const judgmentMeasures = ['Problem detection rate', 'False positive rate', 'Overall error rate'];
 const rateChange = 'Δ is the relative change in error';
 const rpsColumns = (withProfiles) =>
   withProfiles ? ['Direct', 'Calibrated', 'Direct with profiles'] : ['Direct', 'Single ratings', 'Ranges'];
@@ -259,8 +259,7 @@ function rankData(entries, first) {
   return {
     first,
     columns: [correlation('Mean rating'), correlation('Disagreement')],
-    explanation:
-      'Rank correlation with humans. A value of 1 means identical rankings. Zero means no rank correlation.',
+    explanation: 'A value of 1 means identical rankings. Zero means no rank correlation.',
     meaning: 'rank',
     rows: entries.map(([key, v]) => [key, ...v]),
   };
@@ -294,7 +293,8 @@ function datasetData(ids) {
       first,
       columns: [...methods.map((m) => raw(prompts[m])), ...labels.map((name) => delta(name))],
       meaning: metric === 0 ? 'detection' : metric === 1 ? 'false' : 'error',
-      explanation: judgmentMeasures[metric] + ' · Δ is the relative change from neutral prompting.',
+      metric: judgmentMeasures[metric],
+      explanation: 'Δ is the relative change from neutral prompting.',
       rows: ids.map((id) => {
         const values = methods.map((m) => (dep ? study.judgments[id][m][metric] : study.independent[id][m]));
         return [id, ...values, ...contrasts(values)];
@@ -350,12 +350,12 @@ function datasetData(ids) {
 function promptScores(id) {
   const dep = study.judgments[id];
   const index = dep ? g - 1 : 0;
-  const measures = dep ? judgmentMeasures : ['Overall error'];
+  const measures = dep ? judgmentMeasures : [judgmentMeasures[2]];
   const reference = dep ? dep.neutral[index] : study.independent[id].neutral;
   return resultTable({
-    title: 'Prompt results',
+    title: measures[index] + ' by prompt',
     first: 'Prompt',
-    explanation: measures[index] + ' · Δ is the relative change from neutral prompting.',
+    explanation: 'Δ is the relative change from neutral prompting.',
     meaning: dep && g === 1 ? 'detection' : dep && g === 2 ? 'false' : 'error',
     columns: [
       ...measures.map((name) => raw(name)),
@@ -370,7 +370,8 @@ function promptScores(id) {
 function explanationScores(id) {
   const d = study.rationale[id];
   return resultTable({
-    title: 'E4 · Adding generated explanations',
+    title: 'Rating and ranking error with generated explanations',
+    experiment: 'E4',
     first: 'Measure',
     columns: [raw('Ratings only'), raw('With explanations'), delta('Error Δ')],
     explanation: 'Compared with five ratings alone. ' + rateChange + '.',
@@ -385,7 +386,8 @@ function explanationScores(id) {
 function personalScores(id) {
   const methods = g === 5 ? ['few', 'adjust'] : ['adjust', 'few'];
   let html = resultTable({
-    title: 'E3 · Personal history',
+    title: 'Rating and ranking error by history length',
+    experiment: 'E3',
     first: 'Method',
     columns: [
       raw('Neutral rating error'),
@@ -405,7 +407,8 @@ function personalScores(id) {
   });
   if (g === 5)
     html += resultTable({
-      title: 'E3 · Rating error with the same history',
+      title: 'Rating error with the same history',
+      experiment: 'E3',
       first: 'Past ratings',
       columns: [raw('Non-LLM baseline'), raw('Few-shot'), delta('Error Δ')],
       explanation: 'Few-shot prompting compared with the similarity-weighted baseline. ' + rateChange + '.',
@@ -422,7 +425,7 @@ function forecastScores(id) {
     Object.entries(study.forecasts[id].tasks).map(([k, v]) => [outcomeTitle(k), v]),
     'Task',
   );
-  return resultTable({ title: 'E5 · Distribution error by task', ...data });
+  return resultTable({ title: 'Distribution error by task', experiment: 'E5', ...data });
 }
 function rankScores(id) {
   const groups = study.groupRanks[id];
@@ -430,10 +433,11 @@ function rankScores(id) {
     Object.entries(study.rankTasks[id]).map(([k, v]) => [outcomeTitle(k), v]),
     'Task',
   );
-  let html = resultTable({ title: 'E6 · Rank correlation with human ratings', ...data });
+  let html = resultTable({ title: 'Rank correlation with human ratings by task', experiment: 'E6', ...data });
   if (groups)
     html += resultTable({
-      title: 'E6 · Group comparisons',
+      title: 'Rank correlation within and between groups',
+      experiment: 'E6',
       first: 'Measure',
       columns: [correlation('Rank correlation')],
       meaning: 'rank',
@@ -524,7 +528,7 @@ function resultTable(source) {
     )
     .join('');
   return `<section class="task-chart sortable">
-    <h6>${data.title}</h6><p>${data.explanation}</p>${directionKey(data)}
+    <h6>${data.title}${data.experiment ? ' <span class="experiment-code">' + data.experiment + '</span>' : ''}</h6><p>${data.explanation}</p>${directionKey(data)}
     ${mobileSort(data)}
     <table class="outcomes" aria-label="${data.title}" style="--raw:${columns.filter((c) => !c.bar).length};--bars:${columns.filter((c) => c.bar).length}">
     <thead><tr>${head(data, true)}</tr></thead><tbody>${body}</tbody></table>
@@ -533,6 +537,13 @@ function resultTable(source) {
 function renderGroup({ title, ids }, selected) {
   const data = visibleData(datasetData(ids));
   const { columns, rows } = data;
+  const metric =
+    data.metric ||
+    (g <= 7
+      ? 'Rating and ranking error'
+      : g <= 9
+        ? 'Distribution error'
+        : 'Rank correlation with human ratings');
   data.limit = axisMax(data);
   const count = columns.filter((c) => c.bar).length;
   const fixed = columns.length - count;
@@ -547,14 +558,14 @@ function renderGroup({ title, ids }, selected) {
       </summary>${taskResults(id)}</details>`;
     })
     .join('');
-  return `<section class="ds-group sortable" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
-    <div class="chart-intro"><h4>${title}</h4><p>${data.explanation}</p>${directionKey(data)}</div>
+  return `<section class="ds-group sortable" data-experiment="${title.split(' ')[0]}" style="--grid:minmax(0,2.1fr) ${tracks};--raw:${fixed};--bars:${count}">
+    <div class="chart-intro"><h4>${metric}</h4><span class="experiment-name">${title}</span><p>${data.explanation}</p>${directionKey(data)}</div>
     ${mobileSort(data)}<div class="ds-keys">${head(data, false)}</div>
     <div class="ds-rows">${rendered}</div></section>`;
 }
 // Sort by the comparison that motivates each guideline. A lower error is better.
 function defaultSort(section, nested) {
-  const e2 = section.closest('.ds-group').querySelector('h4').textContent.startsWith('E2');
+  const e2 = section.closest('.ds-group').dataset.experiment === 'E2';
   const [label, direction] = {
     1: ['Persona Δ', e2 ? 1 : -1],
     2: ['Persona Δ', -1],
@@ -590,7 +601,7 @@ function activateSort(section, choices) {
     return [name, ...Array.from(cells, (c) => (c.dataset.value === '' ? null : Number(c.dataset.value)))];
   });
   const title = section.querySelector(nested ? 'h6' : 'h4').textContent;
-  const id = (section.closest('details')?.dataset.id || '') + title;
+  const id = (section.closest('details')?.dataset.id || section.dataset.experiment) + title;
   let active = -1,
     sign = 1;
   function sort(index, order, announce = true) {

@@ -2417,3 +2417,132 @@ figcaption {
     padding-inline: 13px;
   }
 }
+
+/* Each page uses the same scale for a given experiment and measure. */
+#column-head {
+  display: contents;
+}
+#value-mode,
+.example-nav,
+.example-picker,
+.example-picker [data-icon] {
+  display: flex;
+  align-items: center;
+}
+#value-mode {
+  padding: 3px;
+  background: #eff4f2;
+  border-radius: 10px;
+  gap: 2px;
+}
+#value-mode button {
+  justify-content: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  color: var(--text);
+  border-radius: 7px;
+  font-size: 0.96rem;
+  font-weight: 610;
+}
+#value-mode button:hover {
+  color: var(--teal);
+  background: white;
+}
+#value-mode [aria-pressed='true'],
+#value-mode [aria-pressed='true']:hover {
+  background: var(--teal);
+  color: white;
+}
+.example-nav {
+  align-self: center;
+  gap: 4px;
+  color: var(--teal);
+}
+.example-nav button,
+.example-picker {
+  border-radius: 8px;
+  justify-content: center;
+  min-height: 34px;
+}
+.example-nav button {
+  width: 34px;
+  border: 1px solid #cedbd7;
+}
+.example-nav [aria-disabled='true'] {
+  color: #8e9b99;
+  cursor: default;
+}
+.example-picker {
+  position: relative;
+  gap: 4px;
+  padding-inline: 5px;
+  white-space: nowrap;
+}
+.example-picker svg {
+  transform: rotate(90deg);
+  height: 16px;
+  width: 16px;
+}
+.example-picker select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+.example-picker:focus-within {
+  outline: 3px solid #99521b;
+  outline-offset: 1px;
+}
+.example-picker:hover,
+.example-nav button[aria-disabled='false']:hover {
+  background: var(--mint);
+}
+.chart-intro h4 {
+  font-size: 1.26rem;
+  margin-bottom: 1px;
+}
+.experiment-name {
+  display: block;
+  color: var(--gray);
+  font-size: 0.96rem;
+  font-weight: 560;
+  margin-bottom: 9px;
+}
+@container (max-width: 560px) {
+  .cardtop {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #value-mode {
+    align-self: stretch;
+  }
+  #value-mode button {
+    flex: 1;
+  }
+  .example-nav {
+    justify-content: space-between;
+  }
+  .example-nav button {
+    width: 40px;
+    min-height: 38px;
+  }
+  #example-count:before {
+    content: 'Examples ';
+  }
+}
+@media (forced-colors: active) {
+  #value-mode [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+  .example-picker:focus-within {
+    outline-color: Highlight;
+  }
+}
+.experiment-code {
+  color: var(--gray);
+  font-size: 0.94rem;
+  font-weight: 550;
+  margin-left: 0.35em;
+}
