@@ -18,6 +18,9 @@ for (const url of routes) {
   pages.set(pathname, doc);
   titles.add(doc.title);
   assert.equal(doc.querySelectorAll('h1').length, 1, pathname);
+  assert.equal(doc.querySelectorAll('.page-links a').length, 4);
+  assert.equal(doc.querySelectorAll('.page-links [aria-current="page"]').length, 1);
+  assert.equal(doc.querySelector('#about span:last-child').textContent, 'About');
   assert.equal(doc.querySelector('link[rel=canonical]').href, url);
   assert.equal(doc.querySelector('[property="og:url"]').content, url);
   const graph = JSON.parse(doc.querySelector('[type="application/ld+json"]').textContent)['@graph'];
@@ -32,6 +35,9 @@ for (const url of routes) {
     assert.deepEqual([...doc.querySelectorAll('[name=citation_author]')].map(el => el.content), paper.authors.map(a => a[0]));
     assert.equal(doc.querySelector('[name=citation_doi]').content, paper.doi);
     assert.equal(page.mainEntity.abstract, paper.abstract);
+    assert.ok(doc.querySelector('button#copy-bibtex'));
+    assert.equal(doc.querySelector('#bibtex-entry').textContent, read('study/personas.bib').trim());
+    assert.equal(doc.querySelectorAll('[download]').length, 0);
     assert.equal(doc.querySelector('.venue').textContent, 'CHI ' + paper.year);
     const template = new JSDOM(read('_build/template.html')).window.document;
     const copy = nodes => [...nodes].map(el => el.textContent.trim().replace(/\s+/g, ' '));

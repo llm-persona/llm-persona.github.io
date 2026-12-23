@@ -55,9 +55,15 @@ function studyPage(doc) {
     <h2>Citation</h2>
     <p>${paper.authors.map(([name], i) => (i === 2 ? 'and ' : '') + name).join(', ')}. ${paper.year}.
     ${safe(paper.title)}. In <em>${paper.venue}</em> (CHI ’27). ACM. <a href="${doi}">${doi}</a></p>
-    <details><summary>BibTeX</summary><pre><code>${safe(bib)}</code></pre>
-    <a download href="/study/personas.bib">Download BibTeX</a></details>
+    <div class="bibtex">
+      <details><summary>BibTeX</summary><pre><code id="bibtex-entry">${safe(bib)}</code></pre></details>
+      <button id="copy-bibtex" type="button" hidden>Copy BibTeX</button>
+      <p id="copy-status" role="status"></p>
+    </div>
   </article>`;
+  const copy = doc.createElement('script');
+  copy.textContent = read('_build/copy-bibtex.js');
+  doc.body.append(copy);
   // Share the original About the study text with the offline guide.
   doc.querySelector('.study-summary').append(...doc.querySelectorAll('#study-title, #study > p:not(.byline)'));
   doc.querySelector('.skip').href = '#paper';

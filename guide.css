@@ -115,7 +115,8 @@ form button {
   border: 1px solid #cdd7d4;
   background: white;
 }
-:is(h2, #heading) {
+h2,
+#heading {
   font-size: clamp(2rem, 3.05vw, 2.68rem);
   margin: 14px 0 10px;
   text-wrap: balance;
@@ -166,8 +167,7 @@ form button {
   text-align: right;
   min-height: 44px;
 }
-#continue:hover,
-#about:hover {
+#continue:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -270,7 +270,8 @@ form button {
   article {
     padding: 20px 0 0;
   }
-  :is(h2, #heading) {
+  h2,
+  #heading {
     font-size: 2.22rem;
   }
 }
@@ -307,7 +308,8 @@ form button {
   .arrows {
     gap: 6px;
   }
-  :is(h2, #heading) {
+  h2,
+  #heading {
     font-size: 2rem;
     margin-top: 11px;
   }
@@ -1508,7 +1510,8 @@ figcaption {
   padding-block: 52px 70px;
 }
 .library h1 {
-  font: 500 clamp(2.6rem, 6vw, 4rem)/1.07 var(--serif);
+  font: 500 clamp(2rem, 3.05vw, 2.68rem)/1.08 var(--serif);
+  margin-bottom: 8px;
   letter-spacing: -0.04em;
 }
 .library h1:focus {
@@ -1571,6 +1574,7 @@ figcaption {
   background: #f8faf9;
 }
 .library-row h2 {
+  margin: 0;
   font: 670 1.13rem/1.26 var(--body);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -2457,6 +2461,33 @@ figcaption {
   font-size: 0.95rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.bibtex {
+  position: relative;
+}
+.bibtex summary {
+  width: fit-content;
+}
+#copy-bibtex {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  justify-content: center;
+  min-width: 7.25rem;
+  padding: 8px 14px;
+  border-radius: 24px;
+  background: var(--teal);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+}
+#copy-bibtex:hover {
+  background: #154c4c;
+}
+#copy-status:not(.sr):not(:empty) {
+  margin-top: 6px;
+  color: var(--teal);
+  font-size: 1rem;
 }
 /* Only show controls once their handlers are available. */
 .static-view :is(.library-tools, .sort-arrow, .picker, #experiment-tabs, #value-mode, .learn-methods) {
