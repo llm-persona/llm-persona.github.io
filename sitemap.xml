@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://llm-persona.github.io/</loc></url>
+  <url><loc>https://llm-persona.github.io/study/</loc></url>
+  <url><loc>https://llm-persona.github.io/datasets/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/detecting-user-specific-problems/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/persona-prompting-false-positives/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/irrelevant-user-needs/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/personal-rating-calibration/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/few-shot-rating-history/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/predicting-personal-preferences/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/inferred-rating-rationales/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/calibrating-llm-distributions/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/independent-llm-panelists/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/predicting-human-disagreement/</loc></url>
+  <url><loc>https://llm-persona.github.io/guidelines/ranking-text-items/</loc></url>
+</urlset>

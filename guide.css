@@ -52,7 +52,7 @@
   letter-spacing: 0.01em;
 }
 .group a:hover,
-.arrows button:hover,
+.arrows :is(button, a):hover,
 form button:hover {
   background: #f0f5f4;
   color: var(--teal);
@@ -106,7 +106,7 @@ article:focus {
 .arrows {
   gap: 10px;
 }
-.arrows button,
+.arrows :is(button, a),
 form button {
   height: 39px;
   width: 39px;
@@ -115,7 +115,7 @@ form button {
   border: 1px solid #cdd7d4;
   background: white;
 }
-h2 {
+:is(h2, #heading) {
   font-size: clamp(2rem, 3.05vw, 2.68rem);
   margin: 14px 0 10px;
   text-wrap: balance;
@@ -270,7 +270,7 @@ form button {
   article {
     padding: 20px 0 0;
   }
-  h2 {
+  :is(h2, #heading) {
     font-size: 2.22rem;
   }
 }
@@ -307,14 +307,14 @@ form button {
   .arrows {
     gap: 6px;
   }
-  h2 {
+  :is(h2, #heading) {
     font-size: 2rem;
     margin-top: 11px;
   }
   #lead {
     font-size: 1.04rem;
   }
-  .arrows button {
+  .arrows :is(button, a) {
     width: 44px;
     height: 44px;
   }
@@ -2390,5 +2390,144 @@ figcaption {
   }
   .worked-example {
     padding: 14px;
+  }
+}
+
+/* Permanent pages retain the paper's typography and colors. */
+.arrows a {
+  display: flex;
+  align-items: center;
+}
+.hero p a:hover,
+.credit a,
+.study-page a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-decoration-color: #8bb4ac;
+  text-underline-offset: 0.2em;
+}
+.credit {
+  margin: 24px 0 18px;
+}
+.study-page.wrap {
+  max-width: 780px;
+  padding-block: clamp(32px, 5vw, 72px);
+  font-size: 1.15rem;
+  line-height: 1.64;
+  overflow-wrap: anywhere;
+}
+.study-page .venue {
+  font-size: 1rem;
+  color: var(--teal);
+  font-weight: 650;
+}
+.study-page h1 {
+  font-size: clamp(2.05rem, 4vw, 3.25rem);
+  margin: 14px 0 22px;
+}
+.study-page h2 {
+  margin-top: 32px;
+  font-size: 1.85rem;
+}
+.study-page nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 20px 0 28px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 620;
+}
+.study-page details,
+.plain-results details {
+  margin-top: 22px;
+  padding: 14px 18px;
+  background: #f3f7f6;
+  border-radius: 12px;
+}
+.study-page summary,
+.plain-results summary {
+  cursor: pointer;
+  font-weight: 630;
+  color: var(--teal);
+}
+.study-page pre {
+  font-size: 0.95rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Only show controls once their handlers are available. */
+.static-view :is(.library-tools, .sort-arrow, .picker, #experiment-tabs, #value-mode, .learn-methods) {
+  display: none;
+}
+.static-view :is(.sort-key, .summary-row) {
+  cursor: default;
+  pointer-events: none;
+}
+.plain-results {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.plain-results h4 {
+  margin: 20px 0 0;
+  font-size: 1.1rem;
+}
+.plain-results p,
+.plain-results th span {
+  color: var(--text);
+  font-weight: 400;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+.plain-results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.plain-results :is(td, th) {
+  padding: 10px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.plain-results thead,
+.plain-results tr:target {
+  background: var(--mint);
+}
+.plain-results th:first-child {
+  text-align: left;
+}
+.plain-results td {
+  white-space: nowrap;
+}
+.plain-results td span {
+  display: none;
+}
+@container (max-width: 580px) {
+  .plain-results thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .plain-results tbody tr {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .plain-results tbody :is(th, td) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 2px 6px;
+    border: 0;
+  }
+  .plain-results td span {
+    display: block;
+    text-align: left;
+    white-space: normal;
+    color: var(--text);
   }
 }

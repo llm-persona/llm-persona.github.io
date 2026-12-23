@@ -294,6 +294,12 @@ const exampleState = new Map();
 let g = 1;
 let inDatasets = false;
 let inModels = false;
+// The standalone download uses hash routes. Hosted pages have permanent paths.
+const paths = window.guidePaths;
+const pageNumber = Number(document.documentElement.dataset.guideline);
+function guidelineURL(n, view = '') {
+  return paths ? paths[n] + (view ? '#' + view.slice(1) : '') : '#g' + n + view;
+}
 const resultPath = () => (inModels ? '/models' : '/datasets');
 const pct = (n) => (n === 0 ? '0%' : n.toFixed(n < 1 ? 2 : 1) + '%');
 const lengths = [1, 5, 12];
@@ -418,7 +424,7 @@ function navigationIndex(key, index, length, backward, forward) {
 const pageSize = 3;
 const pagedExamples = matchMedia('(max-width: 900px), (max-width: 960px) and (max-height: 500px)');
 pagedExamples.addEventListener('change', () => {
-  if (dataReady && !$('guide').hidden && !inDatasets) comparisonTable(dataGroups());
+  if (dataReady && $('guide') && !$('guide').hidden && !inDatasets) comparisonTable(dataGroups());
 });
 
 function examplePage(ids, current, refresh) {
@@ -542,7 +548,7 @@ function fitExamples() {
     view.top = viewport.scrollTop / step;
   };
 }
-rowObserver.observe($('example-rows'));
+if ($('example-rows')) rowObserver.observe($('example-rows'));
 
 function renderExamples(ids, scope, current, original, view) {
   const rows = ids.map(view.values);
@@ -621,7 +627,7 @@ function renderExamples(ids, scope, current, original, view) {
         : g <= 7
           ? historyExample(id, original, view.diverging)
           : chartExamples(id, original);
-    $('source-link').href = '#g' + g + '/datasets/' + id;
+    $('source-link').href = guidelineURL(g, '/datasets/' + id);
     $('source-link').innerHTML = 'View ' + catalog[id].name + ' results ' + icon('arrow-right', 18);
     if (announce)
       $('live').textContent = title + '. ' + $('question').innerText + ' ' + $('detail').innerText;
@@ -733,10 +739,15 @@ function graph(series, labels, upper, axis, description, compact) {
 function showGuideline() {
   const [short, title, lead, experiment, finding] = lessons[g];
   const view = inModels ? ' · Model results' : ' · Dataset results';
-  document.title = short + (inDatasets ? view : '') + ' · LLM Persona Guide';
-  const base = '#g' + g;
-  $('overview-link').href = base;
-  $('dataset-link').href = base + resultPath();
+  if (!paths) document.title = short + (inDatasets ? view : '') + ' · LLM Persona Guide';
+  const base = guidelineURL(g);
+  $('overview-link').href = base + (paths ? '#overview' : '');
+  $('dataset-link').href = guidelineURL(g, resultPath());
+  if (paths) {
+    const viewPath = inDatasets ? resultPath() : '';
+    $('prev').href = guidelineURL(g === 1 ? 11 : g - 1, viewPath);
+    $('next').href = $('continue').href = guidelineURL(g === 11 ? 1 : g + 1, viewPath);
+  }
   $('dataset-link').firstChild.textContent = inModels ? 'Model results ' : 'Dataset results ';
   $('overview-link').setAttribute('aria-current', inDatasets ? 'false' : 'page');
   $('dataset-link').setAttribute('aria-current', inDatasets ? 'page' : 'false');
@@ -746,7 +757,7 @@ function showGuideline() {
   document.querySelector('.explore').href = base;
   document
     .querySelectorAll('#contents a')
-    .forEach((a, i) => (a.href = '#g' + (i + 1) + (inDatasets ? resultPath() : '')));
+    .forEach((a, i) => (a.href = guidelineURL(i + 1, inDatasets ? resultPath() : '')));
   $('number').textContent = 'Guideline ' + String(g).padStart(2, '0') + ' of 11';
   $('ticks').innerHTML = lessons
     .slice(1)
@@ -785,7 +796,7 @@ function initHome() {
     for (let i = start; i <= end; i++) {
       const [, title, , experiments] = lessons[i];
       rows += `<tr class="guideline-row">
-        <th scope="row"><a href="#g${i}"><span>G${i}</span>${title}</a></th>
+        <th scope="row"><a href="${guidelineURL(i)}"><span>G${i}</span>${title}</a></th>
         <td><div>${experiments}${icon('arrow-right', 19)}</div></td>
       </tr>`;
     }
@@ -797,7 +808,7 @@ function initNavigation() {
     let links = '',
       choices = '';
     for (let i = start; i <= end; i++) {
-      links += `<a href="#g${i}"><span>G${i}</span>${lessons[i][0]}${icon('chevron-right', 16)}</a>`;
+      links += `<a href="${guidelineURL(i)}"><span>G${i}</span>${lessons[i][0]}${icon('chevron-right', 16)}</a>`;
       choices += `<option value="${i}">G${i} · ${lessons[i][0]}</option>`;
     }
     $('contents').insertAdjacentHTML(
@@ -817,12 +828,16 @@ skip.onclick = (event) => {
   target.scrollIntoView({ block: 'start' });
 };
 // Paint the title and navigation first. Only the current route needs study data.
+let libraryReady = false;
 let dataReady = false;
 let selectedDataset;
 function populateResults() {
   if (!dataReady) return;
-  if (!$('library').hidden && !$('library-list').children.length) initLibrary();
-  if ($('guide').hidden) return;
+  if ($('library') && !$('library').hidden && !libraryReady) {
+    initLibrary();
+    libraryReady = true;
+  }
+  if (!$('guide') || $('guide').hidden) return;
   showResults(selectedDataset);
   const expanded = inDatasets && $('datasets').querySelector('details[open]');
   if (expanded) {
@@ -834,9 +849,27 @@ function populateResults() {
 document.addEventListener('DOMContentLoaded', () => {
   dataReady = true;
   document.documentElement.classList.remove('loading-results');
-  populateResults();
+  if (pageNumber) {
+    // In the interactive layout the two views share the same position.
+    $('overview').before($('datasets'));
+    readHash();
+  } else {
+    populateResults();
+  }
+  document.documentElement.classList.remove('static-view');
 });
 function readHash() {
+  if (pageNumber) {
+    const match = location.hash.match(/^#(models|datasets)(?:\/([a-z0-9_-]+))?$/);
+    g = pageNumber;
+    inDatasets = !!match;
+    if (match) inModels = match[1] === 'models';
+    selectedDataset = match?.[2];
+    if ($('method-dialog').open) $('method-dialog').close();
+    showGuideline();
+    if (!populateResults() && (match || location.hash === '#overview')) window.scrollTo(0, 0);
+    return;
+  }
   if ($('method-dialog').open) $('method-dialog').close();
   const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?|(\/models))?$/);
   const library = location.hash === '#datasets';
@@ -883,15 +916,18 @@ function readHash() {
   window.scrollTo(0, 0);
 }
 function go(n) {
+  if (paths) return location.assign(guidelineURL(n, inDatasets ? resultPath() : ''));
   const hash = '#g' + (((n + 10) % 11) + 1) + (inDatasets ? resultPath() : '');
   if (hash === location.hash) readHash();
   else location.hash = hash;
 }
-$('choose').onchange = (e) => go(Number(e.target.value));
-$('prev').onclick = () => go(g - 1);
-$('next').onclick = $('continue').onclick = () => go(g + 1);
-$('about').onclick = () => $('study').showModal();
-$('lesson').addEventListener('click', (e) => {
+if ($('choose')) $('choose').onchange = (e) => go(Number(e.target.value));
+if (!paths) {
+  $('prev').onclick = () => go(g - 1);
+  $('next').onclick = $('continue').onclick = () => go(g + 1);
+  $('about').onclick = () => $('study').showModal();
+}
+$('lesson')?.addEventListener('click', (e) => {
   if (e.target.closest('.learn-methods')) openMethods(g);
 });
 for (const dialog of document.querySelectorAll('dialog'))
@@ -900,6 +936,8 @@ for (const dialog of document.querySelectorAll('dialog'))
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
       dialog.close();
   };
-document.documentElement.classList.add('loading-results');
-window.addEventListener('hashchange', readHash);
-readHash();
+if (!paths || pageNumber) window.addEventListener('hashchange', readHash);
+if (!paths) {
+  document.documentElement.classList.add('loading-results');
+  readHash();
+}

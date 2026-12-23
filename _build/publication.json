@@ -1,0 +1,76 @@
+{
+  "title": "Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets",
+  "authors": [
+    [
+      "Mingyuan Zhong",
+      "0000-0003-3184-759X"
+    ],
+    [
+      "James Fogarty",
+      "0000-0001-9194-934X"
+    ],
+    [
+      "Jacob O. Wobbrock",
+      "0000-0003-3675-5491"
+    ]
+  ],
+  "institution": "University of Washington",
+  "venue": "Proceedings of the 2027 CHI Conference on Human Factors in Computing Systems",
+  "year": "2027",
+  "doi": "10.1145/3856830.3877159",
+  "isbn": "979-8-4007-3071-9",
+  "keywords": [
+    "Personas",
+    "large language models",
+    "user simulation",
+    "automated evaluation",
+    "design guidelines"
+  ],
+  "abstract": "LLM personas are increasingly used in human-centered evaluation tasks, including user experience and accessibility evaluation, yet their effectiveness across tasks remains under-explored. There is especially strong concern when LLMs are used to represent people with different needs and lived experiences. We surveyed and analyzed 27 open datasets to investigate: (1) when to use persona-based prompting, (2) how to utilize a person's history, and (3) how to estimate a group's distribution of opinions. Our findings include: personas can help detect user-specific issues but may also increase false positives; an individual's rating history can improve prediction accuracy, but not item ranking alignment; prompting with multiple different personas on the same question provides little additional predictive value compared to prompting only once. We synthesize all our findings into 11 design guidelines. Although our experiments focus on structured tasks, they reveal strategies and risks that may inform more complex persona applications.",
+  "guidelines": [
+    [
+      "When do LLM personas help detect user-specific problems?",
+      "/guidelines/detecting-user-specific-problems/"
+    ],
+    [
+      "Does persona prompting increase false positives?",
+      "/guidelines/persona-prompting-false-positives/"
+    ],
+    [
+      "What happens when an LLM prompt includes irrelevant user needs?",
+      "/guidelines/irrelevant-user-needs/"
+    ],
+    [
+      "How can past human ratings improve individual LLM predictions?",
+      "/guidelines/personal-rating-calibration/"
+    ],
+    [
+      "How many past ratings help an LLM predict text ratings?",
+      "/guidelines/few-shot-rating-history/"
+    ],
+    [
+      "Does rating history help an LLM rank a person’s preferences?",
+      "/guidelines/predicting-personal-preferences/"
+    ],
+    [
+      "Should an LLM infer why someone gave a past rating?",
+      "/guidelines/inferred-rating-rationales/"
+    ],
+    [
+      "Can human ratings improve LLM predictions of rating distributions?",
+      "/guidelines/calibrating-llm-distributions/"
+    ],
+    [
+      "Are different LLM personas independent synthetic participants?",
+      "/guidelines/independent-llm-panelists/"
+    ],
+    [
+      "Can LLM personas predict when humans disagree?",
+      "/guidelines/predicting-human-disagreement/"
+    ],
+    [
+      "Can LLM rankings predict human ratings of text items?",
+      "/guidelines/ranking-text-items/"
+    ]
+  ]
+}

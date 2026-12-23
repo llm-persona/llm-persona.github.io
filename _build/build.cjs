@@ -1,0 +1,259 @@
+// Run npm install and npm run build in _build. GitHub Pages serves the generated files.
+const { readFileSync, mkdirSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { runInContext } = require('node:vm');
+const { createHash } = require('node:crypto');
+const { JSDOM } = require('jsdom');
+const paper = require('./publication.json');
+const root = join(__dirname, '..');
+const read = file => readFileSync(join(root, file), 'utf8');
+function write(file, text) {
+  const path = join(root, file);
+  mkdirSync(join(path, '..'), { recursive: true });
+  writeFileSync(path, text);
+}
+const origin = 'https://llm-persona.github.io';
+const paths = [null, ...paper.guidelines.map(([, path]) => path)];
+const routes = ['/', '/study/', '/datasets/', ...paths.slice(1)];
+const brand = 'LLM Persona Guide';
+const doi = 'https://doi.org/' + paper.doi;
+const studyURL = origin + '/study/';
+const articleID = studyURL + '#paper';
+const bib = `@inproceedings{Zhong${paper.year}Personas,
+  author = {${paper.authors.map(([name]) => name).join(' and ')}},
+  title = {${paper.title.replace('LLM', '{LLM}')}},
+  booktitle = {${paper.venue}},
+  publisher = {Association for Computing Machinery},
+  year = {${paper.year}},
+  doi = {${paper.doi}},
+  url = {${doi}}
+}`;
+const safe = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const json = value => JSON.stringify(value).replaceAll('<', '\\u003c');
+const authorLinks = paper.authors.map(([name, id]) => `<a href="https://orcid.org/${id}">${name}</a>`);
+const byline = `${authorLinks[0]}, ${authorLinks[1]}, and ${authorLinks[2]}`;
+const article = {
+  '@type': 'ScholarlyArticle', '@id': articleID, url: studyURL, name: paper.title,
+  headline: paper.title, abstract: paper.abstract, inLanguage: 'en', keywords: paper.keywords,
+  author: paper.authors.map(([name, id]) => ({
+    '@type': 'Person', name, sameAs: 'https://orcid.org/' + id,
+    affiliation: { '@type': 'Organization', name: paper.institution },
+  })),
+  isPartOf: { '@type': 'Book', name: paper.venue, isbn: paper.isbn, datePublished: paper.year },
+  publisher: { '@type': 'Organization', name: 'Association for Computing Machinery' },
+  identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: paper.doi },
+  sameAs: doi, mainEntityOfPage: studyURL,
+};
+function studyPage(doc) {
+  doc.querySelector('main').innerHTML = `<article class="study-page wrap">
+    <p class="venue">CHI ${paper.year} · Forthcoming</p>
+    <h1 id="paper" tabindex="-1">${safe(paper.title)}</h1>
+    <p class="authors">${byline}</p><p>${paper.institution}</p>
+    <h2>Abstract</h2><p>${safe(paper.abstract)}</p>
+    <nav aria-label="Study resources"><a href="/#guideline-index">Explore the 11 guidelines</a>
+      <a href="/datasets/">Browse the 27 datasets</a></nav>
+    <h2>Citation</h2>
+    <p>${paper.authors.map(([name], i) => (i === 2 ? 'and ' : '') + name).join(', ')}. ${paper.year}.
+    ${safe(paper.title)}. In <em>${paper.venue}</em> (CHI ’27). ACM. <a href="${doi}">${doi}</a></p>
+    <details><summary>BibTeX</summary><pre><code>${safe(bib)}</code></pre>
+    <a download href="/study/personas.bib">Download BibTeX</a></details>
+  </article>`;
+  doc.querySelector('.skip').href = '#paper';
+  doc.querySelector('.skip').textContent = 'Skip to the paper';
+  doc.querySelector('#home-link').removeAttribute('aria-current');
+  doc.querySelector('#about').setAttribute('aria-current', 'page');
+  function citation(key, content) {
+    const meta = doc.createElement('meta');
+    meta.name = 'citation_' + key;
+    meta.content = content;
+    doc.head.append(meta);
+  }
+  citation('title', paper.title);
+  for (const [name] of paper.authors) {
+    citation('author', name);
+    citation('author_institution', paper.institution);
+  }
+  citation('publication_date', paper.year);
+  citation('conference_title', paper.venue);
+  citation('publisher', 'Association for Computing Machinery');
+  citation('doi', paper.doi);
+  citation('isbn', paper.isbn);
+  citation('abstract_html_url', studyURL);
+  citation('language', 'en');
+  citation('keywords', paper.keywords.join('; '));
+}
+function metadata(doc, path, title, description, entity, items) {
+  const url = origin + path;
+  doc.title = title;
+  doc.querySelector('link[rel=canonical]').href = url;
+  doc.querySelector('[property="og:url"]').content = url;
+  for (const [key, value] of Object.entries({title, description})) {
+    doc.querySelector(`[property="og:${key}"]`).content = value;
+    doc.querySelector(`[name="twitter:${key}"]`).content = value;
+  }
+  doc.querySelector('[name=description]').content = description;
+  const site = { '@type': 'WebSite', '@id': origin + '/#site', name: brand, url: origin + '/' };
+  const page = {
+    '@type': items ? 'CollectionPage' : 'WebPage', '@id': url + '#page',
+    url, name: title, description, inLanguage: 'en', isPartOf: { '@id': site['@id'] },
+    mainEntity: items ? {
+      '@type': 'ItemList', numberOfItems: items.length,
+      itemListElement: items.map(({name, url}, i) => ({'@type': 'ListItem', position: i + 1, name, url})),
+    } : entity,
+  };
+  if (path !== '/study/') page.isBasedOn = { '@type': 'ScholarlyArticle', '@id': articleID, name: paper.title, url: studyURL };
+  const script = doc.createElement('script');
+  script.type = 'application/ld+json';
+  script.textContent = json({'@context': 'https://schema.org', '@graph': [site, page]});
+  doc.head.append(script);
+}
+
+// Use the interactive view's calculations, baseline rules and number formatting.
+function results({dataGroups, groupData, catalog, cellText}, modelResults) {
+  const groups = dataGroups();
+  function table(group, models) {
+    const { data, metric } = groupData(group, models);
+    const rows = data.rows.map(([id, ...values]) => {
+      const row = (models || catalog)[id];
+      const cells = values.map((value, i) => `<td><span aria-hidden="true">${safe(data.columns[i].label)}</span>${cellText(data, data.columns[i], value, id)}</td>`).join('');
+      return `<tr${models ? '' : ` id="datasets/${id}"`}><th scope="row">${safe(row.name)} <span>${row.mode}</span></th>${cells}</tr>`;
+    });
+    return `<h4>${metric}</h4><p>${group.title}</p><p>${data.explanation}</p>
+      <div class="table-scroll" role="region" aria-label="${metric} by ${data.first.toLowerCase()}" tabindex="0">
+      <table><thead><tr>${[data.first, ...data.columns.map(c => c.label)].map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+      <tbody>${rows.join('')}</tbody></table></div>`;
+  }
+  const byModel = groups.map(group => {
+    const exp = group.title.split(' ')[0];
+    const modes = new Set(group.ids.map(id => catalog[id].mode));
+    const models = Object.fromEntries(modelResults[exp].filter(m => modes.has(m.mode)).map((m, i) => [exp + '-' + i, m]));
+    return table(group, models);
+  });
+  return `<div class="plain-results"><h3 id="ds-title">Dataset results</h3>
+    ${groups.map(group => table(group)).join('')}
+    <details id="models"><summary>Model results</summary>${byModel.join('')}</details></div>`;
+}
+
+const template = read('_build/template.html');
+const scripts = ['guide.js','data.js','datasets.js','methods.js','model-data.js'];
+const version = name => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);
+function render(path) {
+  const n = paths.indexOf(path);
+  const hash = n > 0 ? '#g' + n : path === '/datasets/' ? '#datasets' : '';
+  const dom = new JSDOM(template, {url: origin + '/' + hash, runScripts: 'outside-only', pretendToBeVisual: true});
+  const w = dom.window, doc = w.document, $ = id => doc.getElementById(id);
+  w.scrollTo = w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.matchMedia = () => ({matches: false, addEventListener() {}});
+  w.ResizeObserver = class { observe() {} };
+  const run = text => runInContext(text, dom.getInternalVMContext());
+  for (const name of scripts) run(read(name));
+  doc.dispatchEvent(new w.Event('DOMContentLoaded'));
+  const api = run('({ lessons, catalog, dataGroups, groupData, cellText })');
+  if (api.lessons.length !== paths.length) throw Error('Missing guideline route');
+  const css = doc.querySelector('link[rel=stylesheet]');
+  if (path !== '/') doc.head.append(css);
+  doc.querySelector('style').textContent = doc.querySelector('style').textContent.replaceAll('url(assets/', 'url(/assets/');
+  for (const el of doc.querySelectorAll('[src],link[href]')) {
+    const attr = el.hasAttribute('src') ? 'src' : 'href';
+    const name = el.getAttribute(attr).split('?')[0];
+    if (!name.startsWith('https:')) el.setAttribute(attr, '/' + name + (/\.(js|css)$/.test(name) ? '?v=' + version(name) : ''));
+  }
+  function link(el, href) {
+    const a = doc.createElement('a');
+    for (const attr of el.attributes) a.setAttribute(attr.name, attr.value);
+    a.href = href;
+    a.innerHTML = el.innerHTML;
+    el.replaceWith(a);
+  }
+  link($('about'), '/study/');
+  $('study').remove();
+  $('live').textContent = '';
+  if (path !== '/') {
+    $('home').remove();
+    doc.querySelector('link[as=image]').remove();
+  }
+  if (path !== '/datasets/') $('library').remove();
+  if (n < 1) {
+    $('guide').remove();
+    $('method-dialog').remove();
+  }
+  const setup = doc.querySelector('script:not([src])');
+  if (n > 0 || path === '/datasets/') {
+    setup.textContent = 'window.guidePaths = ' + json(paths) + ';';
+    doc.documentElement.classList.add('static-view');
+  } else {
+    doc.querySelectorAll('script[defer]').forEach(el => el.remove());
+    $('live').remove();
+    if (path === '/') {
+      setup.textContent = `
+        // Preserve links shared before the guide had separate pages.
+        function followOldLink() {
+          const match = location.hash.match(/^#g([1-9]|1[01])(?:\\/(datasets(?:\\/[a-z0-9_-]+)?|models))?$/);
+          if (match) location.replace(${json(paths)}[match[1]] + location.search + (match[2] ? '#' + match[2] : ''));
+          else if (location.hash === '#datasets') location.replace('/datasets/' + location.search);
+        }
+        followOldLink();
+        window.addEventListener('hashchange', followOldLink);`;
+    } else setup.remove();
+  }
+  if (n > 0) {
+    doc.documentElement.dataset.guideline = n;
+    $('guide').querySelector('h1').remove();
+    $('heading').outerHTML = `<h1 id="heading">${$('heading').innerHTML}</h1>`;
+    $('choose').selectedOptions[0].setAttribute('selected','');
+    link($('prev'), paths[n-1 || 11]);
+    link($('next'), paths[n+1] || paths[1]);
+    link($('continue'), paths[n+1] || paths[1]);
+    $('overview-link').href = '#overview';
+    $('dataset-link').href = '#datasets';
+    // The full chooser is installed only after the comparison handlers are ready.
+    doc.querySelectorAll('#example-rows [aria-pressed=false]').forEach(el => el.remove());
+    $('example-panel').removeAttribute('role');
+    $('example-panel').removeAttribute('aria-labelledby');
+    const featured = $('example-rows').firstElementChild;
+    featured.disabled = true;
+    $('datasets').hidden = false;
+    $('datasets').innerHTML = results(api, w.modelResults);
+    doc.querySelector('.finding').after($('datasets'));
+    doc.querySelector('.bottom').insertAdjacentHTML('beforebegin',
+      `<p class="credit"><a href="/study/">Zhong, Fogarty, and Wobbrock (CHI ${paper.year})</a></p>`);
+    metadata(doc, path, paper.guidelines[n-1][0] + ' · ' + brand, $('lead').textContent,
+      {'@type': 'LearningResource', name: $('heading').textContent, description: $('result').textContent,
+       url: origin + path, inLanguage: 'en', isBasedOn: {'@id': articleID}});
+    if (!$('detail').textContent.trim() || !$('result').textContent) throw Error('Incomplete ' + path);
+  } else if (path === '/study/') {
+    studyPage(doc);
+    metadata(doc, path, paper.title, paper.abstract.split('. ')[0] + '.', article);
+  } else if (path === '/datasets/') {
+    if (doc.querySelectorAll('.library-row:not(.library-head)').length !== 27) throw Error('Missing datasets');
+    for (const button of doc.querySelectorAll('.library-head button')) {
+      button.disabled = true;
+      button.removeAttribute('aria-label');
+    }
+    metadata(doc, path, '27 human-centered datasets · ' + brand,
+      'Browse the datasets used in six experiments on LLM personas, with tasks, modalities, item counts, participant counts and sources.',
+      null, Object.values(api.catalog).sort((a,b) => a.name.localeCompare(b.name, 'en')));
+  } else {
+    const subtitle = doc.querySelector('.hero p');
+    subtitle.innerHTML = `<a href="/study/">${subtitle.innerHTML}</a>`;
+    metadata(doc, path, doc.title, doc.querySelector('[name=description]').content, null,
+      api.lessons.slice(1).map((lesson, i) => ({name: lesson[1], url: origin + paths[i+1]})));
+  }
+  for (const a of doc.querySelectorAll('a[href^="#"]')) {
+    const match = a.hash.match(/^#g(\d+)(?:\/(.+))?$/);
+    if (match) a.href = paths[match[1]] + (match[2] ? '#' + match[2] : '');
+    if (a.hash === '#home') a.href = '/';
+    if (a.id === 'library-link') a.href = '/datasets/';
+  }
+  write(path.slice(1) + 'index.html', dom.serialize().replace(/[ \t]+$/gm, '') + '\n');
+  w.close();
+}
+routes.forEach(render);
+write('study/personas.bib', bib + '\n');
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${routes.map(path => `  <url><loc>${origin + path}</loc></url>`).join('\n')}
+</urlset>
+`);
+console.log('Generated ' + routes.length + ' pages, citation, robots.txt and sitemap.');

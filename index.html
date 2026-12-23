@@ -1,68 +1,68 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!DOCTYPE html><html lang="en" class=""><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>LLM Persona Guide · Using LLM-based personas in automated evaluation</title>
-    <meta
-      name="description"
-      content="Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments."
-    />
-    <link rel="canonical" href="https://llm-persona.github.io/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="LLM Persona Guide" />
-    <meta property="og:url" content="https://llm-persona.github.io/" />
-    <meta property="og:title" content="LLM Persona Guide" />
-    <meta property="og:description" content="Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets" />
-    <meta property="og:image" content="https://llm-persona.github.io/assets/share.png?v=petrona" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="LLM Persona Guide. Teal and ochre curves over two distributions of dots." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LLM Persona Guide" />
-    <meta name="twitter:description" content="Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets" />
-    <meta name="twitter:image" content="https://llm-persona.github.io/assets/share.png?v=petrona" />
-    <meta name="twitter:image:alt" content="LLM Persona Guide. Teal and ochre curves over two distributions of dots." />
-    <meta name="theme-color" content="#faf9f4" />
-    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png" />
-    <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" sizes="any" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180" />
-    <link rel="manifest" href="site.webmanifest" />
-    <link rel="preload" href="assets/distribution.svg" as="image" fetchpriority="high" />
-    <script defer src="guide.js?v=search-check" fetchpriority="high"></script>
-    <link rel="preload" href="guide.css?v=mobile-pages" as="style" />
+    <meta name="description" content="Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments.">
+    <link rel="canonical" href="https://llm-persona.github.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LLM Persona Guide">
+    <meta property="og:url" content="https://llm-persona.github.io/">
+    <meta property="og:title" content="LLM Persona Guide · Using LLM-based personas in automated evaluation">
+    <meta property="og:description" content="Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments.">
+    <meta property="og:image" content="https://llm-persona.github.io/assets/share.png?v=petrona">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="LLM Persona Guide. Teal and ochre curves over two distributions of dots.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LLM Persona Guide · Using LLM-based personas in automated evaluation">
+    <meta name="twitter:description" content="Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments.">
+    <meta name="twitter:image" content="https://llm-persona.github.io/assets/share.png?v=petrona">
+    <meta name="twitter:image:alt" content="LLM Persona Guide. Teal and ochre curves over two distributions of dots.">
+    <meta name="theme-color" content="#faf9f4">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png">
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="preload" href="/assets/distribution.svg" as="image" fetchpriority="high">
+
+    <link rel="preload" href="/guide.css?v=a4da0e644b" as="style">
     <script>
-      if (/^#(?:datasets$|g(?:[1-9]|1[01])(?:\/|$))/.test(location.hash))
-        document.documentElement.classList.add('direct-link');
-    </script>
+        // Preserve links shared before the guide had separate pages.
+        function followOldLink() {
+          const match = location.hash.match(/^#g([1-9]|1[01])(?:\/(datasets(?:\/[a-z0-9_-]+)?|models))?$/);
+          if (match) location.replace([null,"/guidelines/detecting-user-specific-problems/","/guidelines/persona-prompting-false-positives/","/guidelines/irrelevant-user-needs/","/guidelines/personal-rating-calibration/","/guidelines/few-shot-rating-history/","/guidelines/predicting-personal-preferences/","/guidelines/inferred-rating-rationales/","/guidelines/calibrating-llm-distributions/","/guidelines/independent-llm-panelists/","/guidelines/predicting-human-disagreement/","/guidelines/ranking-text-items/"][match[1]] + location.search + (match[2] ? '#' + match[2] : ''));
+          else if (location.hash === '#datasets') location.replace('/datasets/' + location.search);
+        }
+        followOldLink();
+        window.addEventListener('hashchange', followOldLink);</script>
     <!-- Base, navigation and hero styles paint independently of the interactive guide. -->
     <style>
       @font-face {
         font-family: 'Source Sans 3';
-        src: url(assets/source-sans-3-normal.woff2) format('woff2');
+        src: url(/assets/source-sans-3-normal.woff2) format('woff2');
         font-weight: 200 900;
         font-display: swap;
       }
       @font-face {
         font-family: 'Source Sans 3';
-        src: url(assets/source-sans-3-italic.woff2) format('woff2');
+        src: url(/assets/source-sans-3-italic.woff2) format('woff2');
         font-weight: 200 900;
         font-style: italic;
         font-display: swap;
       }
       @font-face {
         font-family: Petrona;
-        src: url(assets/petrona-latin-wght-normal.woff2);
+        src: url(/assets/petrona-latin-wght-normal.woff2);
         font-weight: 400 500;
         font-display: swap;
       }
       /* The only Petrona italic text in this guide is “personas” in the hero. */
       @font-face {
         font-family: Petrona;
-        src: url(assets/petrona-latin-wght-italic.woff2);
+        src: url(/assets/petrona-latin-wght-italic.woff2);
         font-weight: 500;
         font-style: italic;
         font-display: swap;
@@ -489,74 +489,42 @@
         display: none;
       }
     </style>
-    <script defer src="data.js"></script>
-    <script defer src="datasets.js"></script>
-    <script defer src="methods.js"></script>
-  </head>
+
+
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://llm-persona.github.io/#site","name":"LLM Persona Guide","url":"https://llm-persona.github.io/"},{"@type":"CollectionPage","@id":"https://llm-persona.github.io/#page","url":"https://llm-persona.github.io/","name":"LLM Persona Guide · Using LLM-based personas in automated evaluation","description":"Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments.","inLanguage":"en","isPartOf":{"@id":"https://llm-persona.github.io/#site"},"mainEntity":{"@type":"ItemList","numberOfItems":11,"itemListElement":[{"@type":"ListItem","position":1,"name":"Use personas or relevant needs to support problem detection on user-dependent tasks.","url":"https://llm-persona.github.io/guidelines/detecting-user-specific-problems/"},{"@type":"ListItem","position":2,"name":"Expect more false positives when using persona or need-based prompting.","url":"https://llm-persona.github.io/guidelines/persona-prompting-false-positives/"},{"@type":"ListItem","position":3,"name":"Avoid prompting with irrelevant needs.","url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/"},{"@type":"ListItem","position":4,"name":"Use past ratings to correct predicted rating levels.","url":"https://llm-persona.github.io/guidelines/personal-rating-calibration/"},{"@type":"ListItem","position":5,"name":"Consider few-shot prompting when rating accuracy is the priority on text tasks, but weigh the risk of increased ranking error.","url":"https://llm-persona.github.io/guidelines/few-shot-rating-history/"},{"@type":"ListItem","position":6,"name":"Avoid assuming personal history improves prediction of a person’s ranking preferences.","url":"https://llm-persona.github.io/guidelines/predicting-personal-preferences/"},{"@type":"ListItem","position":7,"name":"Avoid inferring rationales of history ratings using LLMs to predict new items.","url":"https://llm-persona.github.io/guidelines/inferred-rating-rationales/"},{"@type":"ListItem","position":8,"name":"Use observed human ratings to correct predicted population rating distributions.","url":"https://llm-persona.github.io/guidelines/calibrating-llm-distributions/"},{"@type":"ListItem","position":9,"name":"Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas.","url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/"},{"@type":"ListItem","position":10,"name":"Avoid inferring disagreement from simulated rating distributions.","url":"https://llm-persona.github.io/guidelines/predicting-human-disagreement/"},{"@type":"ListItem","position":11,"name":"Avoid using model rankings to model human ratings of text items.","url":"https://llm-persona.github.io/guidelines/ranking-text-items/"}]},"isBasedOn":{"@type":"ScholarlyArticle","@id":"https://llm-persona.github.io/study/#paper","name":"Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets","url":"https://llm-persona.github.io/study/"}}]}</script></head>
   <body>
     <a class="skip" href="#guideline-index">Skip to the guidelines table</a>
     <header>
       <div class="wrap top">
-        <a href="#home" class="brand"
-          ><img alt="" src="assets/favicon.svg" width="38" height="38" />LLM Persona Guide</a
-        >
+        <a href="/" class="brand"><img alt="" src="/assets/favicon.svg" width="38" height="38">LLM Persona Guide</a>
         <nav aria-label="Main">
           <div class="page-links">
-            <a id="home-link" href="#home" aria-current="page">Home</a>
-            <a class="explore" href="#g1">Guidelines</a>
-            <a id="library-link" href="#datasets">Datasets</a>
+            <a id="home-link" href="/" aria-current="page">Home</a>
+            <a class="explore" href="/guidelines/detecting-user-specific-problems/">Guidelines</a>
+            <a id="library-link" href="/datasets/">Datasets</a>
           </div>
-          <button id="about"><span>About the study</span><span>Study</span></button>
-          <a
-            href="https://doi.org/10.1145/3856830.3877159"
-            target="_blank"
-            rel="noopener"
-            class="paper"
-            aria-label="Read paper (opens in a new tab)"
-            ><span>Read paper</span><span>Paper</span> <span data-icon="external-link"></span
-          ></a>
+          <a id="about" href="/study/"><span>About the study</span><span>Study</span></a>
+          <a href="https://doi.org/10.1145/3856830.3877159" target="_blank" rel="noopener" class="paper" aria-label="Read paper (opens in a new tab)"><span>Read paper</span><span>Paper</span> <span data-icon="external-link"><svg class="lucide lucide-external-link" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></span></a>
         </nav>
       </div>
     </header>
     <main>
-      <section class="wrap library" id="library" aria-labelledby="library-title" hidden>
-        <h1 tabindex="-1" id="library-title">Datasets</h1>
-        <p id="library-summary"></p>
-        <div class="library-tools">
-          <input
-            type="search"
-            aria-label="Search datasets, tasks or authors"
-            id="library-search"
-            placeholder="Search datasets, tasks, authors"
-          />
-          <select id="library-mode" aria-label="Filter datasets by modality">
-            <option value="">All modalities</option>
-            <option>Image</option>
-            <option>Text</option>
-          </select>
-          <select id="library-exp" aria-label="Filter datasets by experiment">
-            <option value="">All experiments</option>
-          </select>
-        </div>
-        <p class="library-help">
-          Select an experiment’s item count to explore its results. Some items appear in multiple experiments.
-        </p>
-        <div id="library-list"></div>
-      </section>
+
       <section id="home" aria-labelledby="home-title">
         <div class="hero">
           <div class="wrap">
             <div>
               <h1 id="home-title" tabindex="-1">Using LLM-based <em>personas</em></h1>
-              <p>
+              <p><a href="/study/">
                 Guidelines for Using LLM-Based Personas in Automated Evaluation:
                 <span>Lessons from 27 Human-Centered Datasets</span>
-              </p>
+              </a></p>
             </div>
-            <img fetchpriority="high" src="assets/distribution.svg" alt="" width="510" height="244" />
+            <img fetchpriority="high" src="/assets/distribution.svg" alt="" width="510" height="244">
           </div>
         </div>
-        <link rel="stylesheet" href="guide.css?v=mobile-pages" />
+        <link rel="stylesheet" href="/guide.css?v=a4da0e644b">
         <div class="wrap landing-table">
           <table id="guideline-index" tabindex="-1">
             <caption class="sr">
@@ -568,125 +536,56 @@
                 <th scope="col">Experiments</th>
               </tr>
             </thead>
-          </table>
+          <tbody><tr class="topic"><th scope="rowgroup" colspan="2"><div>
+      <strong><svg class="lucide lucide-search-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 11 2 2 4-4"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>Judgments</strong><span>How do persona framing and task relevance affect LLM judgment?</span>
+      </div></th></tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/detecting-user-specific-problems/"><span>G1</span>Use personas or relevant needs to support problem detection on user-dependent tasks.</a></th>
+        <td><div>E1, E2<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/persona-prompting-false-positives/"><span>G2</span>Expect more false positives when using persona or need-based prompting.</a></th>
+        <td><div>E1<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/irrelevant-user-needs/"><span>G3</span>Avoid prompting with irrelevant needs.</a></th>
+        <td><div>E1, E2<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr></tbody><tbody><tr class="topic"><th scope="rowgroup" colspan="2"><div>
+      <strong><svg class="lucide lucide-history" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>Personal history</strong><span>How should a user’s rating history be used for personalized prediction?</span>
+      </div></th></tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/personal-rating-calibration/"><span>G4</span>Use past ratings to correct predicted rating levels.</a></th>
+        <td><div>E3<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/few-shot-rating-history/"><span>G5</span>Consider few-shot prompting when rating accuracy is the priority on text tasks, but weigh the risk of increased ranking error.</a></th>
+        <td><div>E3<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/predicting-personal-preferences/"><span>G6</span>Avoid assuming personal history improves prediction of a person’s ranking preferences.</a></th>
+        <td><div>E3, E4<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/inferred-rating-rationales/"><span>G7</span>Avoid inferring rationales of history ratings using LLMs to predict new items.</a></th>
+        <td><div>E4<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr></tbody><tbody><tr class="topic"><th scope="rowgroup" colspan="2"><div>
+      <strong><svg class="lucide lucide-chart-bell-curve" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c3.5 0 2.5-10 6-10s2.5 10 6 10"></path></svg>Population distributions</strong><span>How should LLMs be used to estimate the distribution of opinions?</span>
+      </div></th></tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/calibrating-llm-distributions/"><span>G8</span>Use observed human ratings to correct predicted population rating distributions.</a></th>
+        <td><div>E5<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/independent-llm-panelists/"><span>G9</span>Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas.</a></th>
+        <td><div>E5<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/predicting-human-disagreement/"><span>G10</span>Avoid inferring disagreement from simulated rating distributions.</a></th>
+        <td><div>E6<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr><tr class="guideline-row">
+        <th scope="row"><a href="/guidelines/ranking-text-items/"><span>G11</span>Avoid using model rankings to model human ratings of text items.</a></th>
+        <td><div>E6<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
+      </tr></tbody></table>
         </div>
       </section>
-      <div class="wrap layout" id="guide" hidden>
-        <h1 class="sr">Guidelines for using LLM-based personas</h1>
-        <nav aria-label="Guidelines by research question">
-          <div id="contents"><h2 class="sr">Browse guidelines</h2></div>
-          <label class="picker"
-            ><span>Choose a guideline</span
-            ><select id="choose"></select
-          ></label>
-        </nav>
-        <article id="lesson" tabindex="-1" aria-labelledby="heading">
-          <div class="line">
-            <div class="progress"><span id="number"></span><span id="ticks" aria-hidden="true"></span></div>
-            <div class="arrows">
-              <button aria-label="Previous guideline" id="prev" data-icon="arrow-left"></button
-              ><button aria-label="Next guideline" id="next" data-icon="arrow-right"></button>
-            </div>
-          </div>
-          <h2 id="heading"></h2>
-          <p id="lead"></p>
-          <div class="views" role="navigation" aria-label="Guideline views">
-            <a id="overview-link">Examples</a>
-            <a id="dataset-link">Dataset results <span id="dataset-count"></span></a>
-          </div>
-          <section id="datasets" aria-labelledby="ds-title" hidden></section>
-          <section id="overview" class="card" aria-labelledby="measure">
-            <div id="experiment-tabs" role="tablist" aria-label="Experiment" hidden></div>
-            <div id="example-panel">
-              <div class="cardtop">
-                <div>
-                  <h3 id="measure"></h3>
-                  <span id="units"></span>
-                </div>
-                <div id="value-mode" role="group" aria-label="Comparison values">
-                  <button id="change" aria-pressed="true">Change</button>
-                  <button id="absolute" aria-pressed="false">Absolute</button>
-                </div>
-              </div>
-              <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units">
-                <div id="example-nav" hidden role="group" aria-label="Browse examples">
-                  <button id="examples-prev" aria-label="Previous examples" aria-controls="example-rows">
-                    <span data-icon="arrow-left"></span><span class="nav-label">Previous</span>
-                  </button>
-                  <span id="example-count"></span>
-                  <button id="examples-next" aria-label="Next examples" aria-controls="example-rows">
-                    <span class="nav-label">Next</span><span data-icon="arrow-right"></span>
-                  </button>
-                </div>
-                <div class="summary-row labels" aria-hidden="true">
-                  <span class="task-heading">Task</span>
-                  <div id="column-head" aria-hidden="true"></div>
-                </div>
-                <div id="example-window"><div id="example-rows"></div></div>
-              </div>
-              <section id="example" aria-labelledby="question">
-                <h4 id="question"></h4>
-                <div id="detail"></div>
-                <div id="method-summary"></div>
-                <a id="source-link"></a>
-              </section>
-            </div>
-          </section>
-          <div class="finding">
-            <span data-icon="chart-column"></span>
-            <div>
-              <h3>Key Findings <span id="experiment"></span></h3>
-              <p id="result"></p>
-            </div>
-          </div>
-          <div class="bottom"><button id="continue"></button></div>
-        </article>
-      </div>
+
     </main>
-    <dialog id="method-dialog" aria-labelledby="method-title">
-      <form method="dialog">
-        <h2 id="method-title"></h2>
-        <button aria-label="Close method details" data-icon="x" autofocus></button>
-      </form>
-      <div id="method-body"></div>
-    </dialog>
-    <dialog id="study" aria-labelledby="study-title">
-      <form method="dialog"><button aria-label="Close" data-icon="x"></button></form>
-      <h2 id="study-title">About the study</h2>
-      <p>
-        LLM personas are increasingly used in human-centered evaluation tasks, including user experience and
-        accessibility evaluation, yet their effectiveness across tasks remains under-explored. There is
-        especially strong concern when LLMs are used to represent people with different needs and lived
-        experiences.
-      </p>
-      <p>
-        We surveyed and analyzed 27 open datasets to investigate when to use persona-based prompting, how to
-        utilize a person’s history, and how to estimate a group’s distribution of opinions.
-      </p>
-      <p>
-        We found that personas can help detect user-specific issues but may also increase false positives. An
-        individual’s rating history can improve prediction accuracy, but not item ranking alignment. Prompting
-        with multiple different personas on the same question provides little additional predictive value
-        compared to prompting only once.
-      </p>
-      <p>We synthesized all our findings into 11 design guidelines.</p>
-      <h3>
-        Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered
-        Datasets
-      </h3>
-      <p class="byline">Mingyuan Zhong, James Fogarty, and Jacob O. Wobbrock</p>
-      <a class="paper" href="https://doi.org/10.1145/3856830.3877159" target="_blank" rel="noopener"
-        >Read paper <span data-icon="external-link"></span
-      ></a>
-    </dialog>
-    <div id="live" class="sr" role="status" aria-atomic="true"></div>
+
+
+
     <!-- Cloudflare Web Analytics -->
-    <script
-      async
-      type="module"
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon='{"token": "c94399bb8f7348119b20036ec79fd3f0"}'
-    ></script>
+    <script async="" type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;c94399bb8f7348119b20036ec79fd3f0&quot;}"></script>
     <!-- End Cloudflare Web Analytics -->
-  </body>
-</html>
+
+
+</body></html>

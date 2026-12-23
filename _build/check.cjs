@@ -1,0 +1,64 @@
+const assert = require('node:assert/strict');
+const { readFileSync, existsSync } = require('node:fs');
+const { join } = require('node:path');
+const { JSDOM } = require('jsdom');
+const paper = require('./publication.json');
+const root = join(__dirname, '..');
+const read = file => readFileSync(join(root, file), 'utf8');
+const origin = 'https://llm-persona.github.io';
+const sitemap = new JSDOM(read('sitemap.xml'), {contentType: 'application/xml'}).window.document;
+const routes = [...sitemap.querySelectorAll('loc')].map(el => el.textContent);
+const pages = new Map(), titles = new Set();
+assert.equal(new Set(routes).size, 14);
+assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
+for (const url of routes) {
+  const { pathname } = new URL(url);
+  const html = read(pathname + 'index.html');
+  const doc = new JSDOM(html, {url}).window.document;
+  pages.set(pathname, doc);
+  titles.add(doc.title);
+  assert.equal(doc.querySelectorAll('h1').length, 1, pathname);
+  assert.equal(doc.querySelector('link[rel=canonical]').href, url);
+  assert.equal(doc.querySelector('[property="og:url"]').content, url);
+  const graph = JSON.parse(doc.querySelector('[type="application/ld+json"]').textContent)['@graph'];
+  const page = graph.find(node => node.url === url && node['@type'] !== 'WebSite');
+  assert.equal(page.name, doc.title);
+  const ids = [...doc.querySelectorAll('[id]')].map(el => el.id);
+  assert.equal(new Set(ids).size, ids.length, pathname);
+  assert.doesNotMatch(doc.body.textContent, /\b(undefined|NaN)\b|\[object Object\]/);
+  if (pathname === '/study/') {
+    assert.equal(page.mainEntity['@type'], 'ScholarlyArticle');
+    assert.equal(doc.querySelector('[name=citation_title]').content, paper.title);
+    assert.deepEqual([...doc.querySelectorAll('[name=citation_author]')].map(el => el.content), paper.authors.map(a => a[0]));
+    assert.equal(doc.querySelector('[name=citation_doi]').content, paper.doi);
+    assert.ok(doc.body.textContent.includes(paper.abstract));
+  } else {
+    assert.equal(doc.querySelectorAll('[name=citation_title]').length, 0);
+    if (pathname === '/') {
+      assert.deepEqual([...doc.querySelectorAll('.guideline-row a')].map(a => a.pathname), paper.guidelines.map(g => g[1]));
+    } else if (pathname === '/datasets/') {
+      assert.equal(doc.querySelectorAll('.library-row .citation').length, 27);
+    } else {
+      for (const selector of ['#heading','#lead','#question','#detail','#result','#datasets tbody td','#models tbody td']) {
+        const el = doc.querySelector(selector);
+        assert.ok(el?.textContent.trim() && !el.closest('[hidden]'), pathname + selector);
+      }
+      assert.equal(page.mainEntity.description, doc.querySelector('#result').textContent);
+    }
+  }
+}
+assert.equal(titles.size, 14);
+for (const [pathname, doc] of pages) {
+  for (const el of doc.querySelectorAll('a[href],link[href],img[src],script[src]')) {
+    const url = new URL(el.href || el.src, origin + pathname);
+    if (url.origin !== origin) continue;
+    if (!url.pathname.endsWith('/')) {
+      assert.ok(existsSync(join(root, url.pathname)), url.href);
+      continue;
+    }
+    const target = pages.get(url.pathname);
+    assert.ok(target, url.href);
+    if (url.hash) assert.ok(target.getElementById(url.hash.slice(1)), pathname + ' → ' + url.href);
+  }
+}
+console.log('All 14 static pages, internal links, metadata and result sections passed.');

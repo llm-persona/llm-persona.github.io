@@ -602,7 +602,7 @@ function resultTable(source) {
     <thead><tr>${head(data, true)}</tr></thead><tbody>${body}</tbody></table>
   </section>`;
 }
-function renderGroup({ title, ids }, selected, models) {
+function groupData({ title, ids }, models) {
   const exp = title.split(' ')[0];
   const entries = models
     ? Object.entries(models)
@@ -610,7 +610,6 @@ function renderGroup({ title, ids }, selected, models) {
         .map(([id, row]) => [id, row.overall, row.baseline])
     : ids.map((id) => [id, datasetValues(exp, id), g === 5 ? [...study.baselines[id][12]].reverse() : null]);
   const data = visibleData(comparisonData(exp, entries, models ? 'Model' : 'Dataset'));
-  const { columns, rows } = data;
   const metric =
     data.metric ||
     (g <= 7
@@ -618,6 +617,12 @@ function renderGroup({ title, ids }, selected, models) {
       : g <= 9
         ? 'Distribution error'
         : 'Rank correlation with human ratings');
+  return { data, metric, exp };
+}
+function renderGroup(group, selected, models) {
+  const { title } = group;
+  const { data, metric, exp } = groupData(group, models);
+  const { columns, rows } = data;
   data.limit = axisMax(data);
   const count = columns.filter((c) => c.bar).length;
   const fixed = columns.length - count;
@@ -789,7 +794,7 @@ function loadModels() {
   if (!modelRequest) {
     modelRequest = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'model-data.js';
+      script.src = paths ? '/model-data.js' : 'model-data.js';
       script.onload = () => (window.modelResults ? resolve() : reject());
       script.onerror = reject;
       document.head.append(script);
@@ -921,7 +926,7 @@ function datasetList(groups, selected) {
     button.onclick = () => {
       if (button.dataset.view === view) return;
       inModels = button.dataset.view === 'models';
-      history.pushState(null, '', '#g' + g + resultPath());
+      history.pushState(null, '', guidelineURL(g, resultPath()));
       showGuideline();
       switchView(button.dataset.view);
     };
@@ -952,6 +957,7 @@ function initLibrary() {
   const search = $('library-search'),
     mode = $('library-mode'),
     exp = $('library-exp');
+  exp.options.length = 1;
   for (const [code, [, name]] of Object.entries(experiments)) exp.add(new Option(code + ' · ' + name, code));
   const list = $('library-list');
   let field = 'name',
@@ -1007,7 +1013,7 @@ function initLibrary() {
             .filter((e) => counts[e] && (!exp.value || e === exp.value))
             .map((e) => {
               const [guideline, title] = experiments[e];
-              return `<a href="#g${guideline}/datasets/${id}" title="${title}" aria-label="${name}, ${e} · ${title}, ${counts[e]} items. View results"><b>${e}</b> ${counts[e]}</a>`;
+              return `<a href="${guidelineURL(guideline, '/datasets/' + id)}" title="${title}" aria-label="${name}, ${e} · ${title}, ${counts[e]} items. View results"><b>${e}</b> ${counts[e]}</a>`;
             })
             .join('');
           const n = amount(catalog[id]);
