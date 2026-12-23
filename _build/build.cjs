@@ -46,10 +46,10 @@ const article = {
 };
 function studyPage(doc) {
   doc.querySelector('main').innerHTML = `<article class="study-page wrap">
-    <p class="venue">CHI ${paper.year} · Forthcoming</p>
+    <p class="venue">CHI ${paper.year}</p>
     <h1 id="paper" tabindex="-1">${safe(paper.title)}</h1>
     <p class="authors">${byline}</p><p>${paper.institution}</p>
-    <h2>Abstract</h2><p>${safe(paper.abstract)}</p>
+    <section class="study-summary" aria-labelledby="study-title"></section>
     <nav aria-label="Study resources"><a href="/#guideline-index">Explore the 11 guidelines</a>
       <a href="/datasets/">Browse the 27 datasets</a></nav>
     <h2>Citation</h2>
@@ -58,6 +58,8 @@ function studyPage(doc) {
     <details><summary>BibTeX</summary><pre><code>${safe(bib)}</code></pre>
     <a download href="/study/personas.bib">Download BibTeX</a></details>
   </article>`;
+  // Share the original About the study text with the offline guide.
+  doc.querySelector('.study-summary').append(...doc.querySelectorAll('#study-title, #study > p:not(.byline)'));
   doc.querySelector('.skip').href = '#paper';
   doc.querySelector('.skip').textContent = 'Skip to the paper';
   doc.querySelector('#home-link').removeAttribute('aria-current');
@@ -166,7 +168,6 @@ function render(path) {
     el.replaceWith(a);
   }
   link($('about'), '/study/');
-  $('study').remove();
   $('live').textContent = '';
   if (path !== '/') {
     $('home').remove();
@@ -239,6 +240,7 @@ function render(path) {
     metadata(doc, path, doc.title, doc.querySelector('[name=description]').content, null,
       api.lessons.slice(1).map((lesson, i) => ({name: lesson[1], url: origin + paths[i+1]})));
   }
+  $('study').remove();
   for (const a of doc.querySelectorAll('a[href^="#"]')) {
     const match = a.hash.match(/^#g(\d+)(?:\/(.+))?$/);
     if (match) a.href = paths[match[1]] + (match[2] ? '#' + match[2] : '');

@@ -31,7 +31,13 @@ for (const url of routes) {
     assert.equal(doc.querySelector('[name=citation_title]').content, paper.title);
     assert.deepEqual([...doc.querySelectorAll('[name=citation_author]')].map(el => el.content), paper.authors.map(a => a[0]));
     assert.equal(doc.querySelector('[name=citation_doi]').content, paper.doi);
-    assert.ok(doc.body.textContent.includes(paper.abstract));
+    assert.equal(page.mainEntity.abstract, paper.abstract);
+    assert.equal(doc.querySelector('.venue').textContent, 'CHI ' + paper.year);
+    const template = new JSDOM(read('_build/template.html')).window.document;
+    const copy = nodes => [...nodes].map(el => el.textContent.trim().replace(/\s+/g, ' '));
+    const original = copy(template.querySelectorAll('#study-title, #study > p:not(.byline)'));
+    assert.equal(original.length, 5);
+    assert.deepEqual(copy(doc.querySelector('.study-summary').children), original);
   } else {
     assert.equal(doc.querySelectorAll('[name=citation_title]').length, 0);
     if (pathname === '/') {
