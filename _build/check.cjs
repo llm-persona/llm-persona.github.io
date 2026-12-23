@@ -20,7 +20,10 @@ for (const url of routes) {
   assert.equal(doc.querySelectorAll('h1').length, 1, pathname);
   assert.equal(doc.querySelectorAll('.page-links a').length, 4);
   assert.equal(doc.querySelectorAll('.page-links [aria-current="page"]').length, 1);
-  assert.equal(doc.querySelector('#about span:last-child').textContent, 'About');
+  assert.equal(doc.querySelector('#about').textContent, 'About');
+  assert.equal(doc.querySelector('#about').pathname, '/about/');
+  assert.equal(doc.querySelector('.credit'), null);
+  assert.ok(!html.includes('/study/'));
   assert.equal(doc.querySelector('link[rel=canonical]').href, url);
   assert.equal(doc.querySelector('[property="og:url"]').content, url);
   const graph = JSON.parse(doc.querySelector('[type="application/ld+json"]').textContent)['@graph'];
@@ -29,16 +32,20 @@ for (const url of routes) {
   const ids = [...doc.querySelectorAll('[id]')].map(el => el.id);
   assert.equal(new Set(ids).size, ids.length, pathname);
   assert.doesNotMatch(doc.body.textContent, /\b(undefined|NaN)\b|\[object Object\]/);
-  if (pathname === '/study/') {
+  if (pathname === '/' || pathname === '/about/') {
+    assert.ok(doc.querySelector('button#copy-bibtex'));
+    assert.equal(doc.querySelector('#bibtex-entry').textContent, read('about/personas.bib').trim());
+    assert.equal(doc.querySelectorAll('[download]').length, 0);
+  }
+  if (pathname === '/about/') {
     assert.equal(page.mainEntity['@type'], 'ScholarlyArticle');
     assert.equal(doc.querySelector('[name=citation_title]').content, paper.title);
     assert.deepEqual([...doc.querySelectorAll('[name=citation_author]')].map(el => el.content), paper.authors.map(a => a[0]));
     assert.equal(doc.querySelector('[name=citation_doi]').content, paper.doi);
     assert.equal(page.mainEntity.abstract, paper.abstract);
-    assert.ok(doc.querySelector('button#copy-bibtex'));
-    assert.equal(doc.querySelector('#bibtex-entry').textContent, read('study/personas.bib').trim());
-    assert.equal(doc.querySelectorAll('[download]').length, 0);
-    assert.equal(doc.querySelector('.venue').textContent, 'CHI ' + paper.year);
+    assert.equal(doc.querySelector('.venue'), null);
+    assert.equal(doc.querySelector('#study-title').textContent, 'About');
+    assert.equal(doc.querySelector('[name=citation_abstract_html_url]').content, url);
     const template = new JSDOM(read('_build/template.html')).window.document;
     const copy = nodes => [...nodes].map(el => el.textContent.trim().replace(/\s+/g, ' '));
     const original = copy(template.querySelectorAll('#study-title, #study > p:not(.byline)'));
@@ -60,6 +67,9 @@ for (const url of routes) {
   }
 }
 assert.equal(titles.size, 14);
+assert.equal(pages.get('/').querySelector('#guideline-index + .paper-citation').innerHTML,
+             pages.get('/about/').querySelector('.paper-citation').innerHTML);
+assert.ok(read('study/index.html').includes('content="0;url=/about/"'));
 for (const [pathname, doc] of pages) {
   for (const el of doc.querySelectorAll('a[href],link[href],img[src],script[src]')) {
     const url = new URL(el.href || el.src, origin + pathname);

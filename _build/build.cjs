@@ -14,11 +14,11 @@ function write(file, text) {
 }
 const origin = 'https://llm-persona.github.io';
 const paths = [null, ...paper.guidelines.map(([, path]) => path)];
-const routes = ['/', '/study/', '/datasets/', ...paths.slice(1)];
+const routes = ['/', '/about/', '/datasets/', ...paths.slice(1)];
 const brand = 'LLM Persona Guide';
 const doi = 'https://doi.org/' + paper.doi;
-const studyURL = origin + '/study/';
-const articleID = studyURL + '#paper';
+const aboutURL = origin + '/about/';
+const articleID = aboutURL + '#paper';
 const bib = `@inproceedings{Zhong${paper.year}Personas,
   author = {${paper.authors.map(([name]) => name).join(' and ')}},
   title = {${paper.title.replace('LLM', '{LLM}')}},
@@ -33,7 +33,7 @@ const json = value => JSON.stringify(value).replaceAll('<', '\\u003c');
 const authorLinks = paper.authors.map(([name, id]) => `<a href="https://orcid.org/${id}">${name}</a>`);
 const byline = `${authorLinks[0]}, ${authorLinks[1]}, and ${authorLinks[2]}`;
 const article = {
-  '@type': 'ScholarlyArticle', '@id': articleID, url: studyURL, name: paper.title,
+  '@type': 'ScholarlyArticle', '@id': articleID, url: aboutURL, name: paper.title,
   headline: paper.title, abstract: paper.abstract, inLanguage: 'en', keywords: paper.keywords,
   author: paper.authors.map(([name, id]) => ({
     '@type': 'Person', name, sameAs: 'https://orcid.org/' + id,
@@ -42,17 +42,10 @@ const article = {
   isPartOf: { '@type': 'Book', name: paper.venue, isbn: paper.isbn, datePublished: paper.year },
   publisher: { '@type': 'Organization', name: 'Association for Computing Machinery' },
   identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: paper.doi },
-  sameAs: doi, mainEntityOfPage: studyURL,
+  sameAs: doi, mainEntityOfPage: aboutURL,
 };
-function studyPage(doc) {
-  doc.querySelector('main').innerHTML = `<article class="study-page wrap">
-    <p class="venue">CHI ${paper.year}</p>
-    <h1 id="paper" tabindex="-1">${safe(paper.title)}</h1>
-    <p class="authors">${byline}</p><p>${paper.institution}</p>
-    <section class="study-summary" aria-labelledby="study-title"></section>
-    <nav aria-label="Study resources"><a href="/#guideline-index">Explore the 11 guidelines</a>
-      <a href="/datasets/">Browse the 27 datasets</a></nav>
-    <h2>Citation</h2>
+const citationHTML = `<section class="paper-citation" id="citation" aria-labelledby="citation-title">
+    <h2 id="citation-title">Citation</h2>
     <p>${paper.authors.map(([name], i) => (i === 2 ? 'and ' : '') + name).join(', ')}. ${paper.year}.
     ${safe(paper.title)}. In <em>${paper.venue}</em> (CHI ’27). ACM. <a href="${doi}">${doi}</a></p>
     <div class="bibtex">
@@ -60,11 +53,18 @@ function studyPage(doc) {
       <button id="copy-bibtex" type="button" hidden>Copy BibTeX</button>
       <p id="copy-status" role="status"></p>
     </div>
+  </section>
+  <script>${read('_build/copy-bibtex.js')}</script>`;
+function aboutPage(doc) {
+  doc.querySelector('main').innerHTML = `<article class="study-page wrap">
+    <h1 id="paper" tabindex="-1">${safe(paper.title)}</h1>
+    <p class="authors">${byline}</p><p>${paper.institution}</p>
+    <section class="study-summary" aria-labelledby="study-title"></section>
+    <nav aria-label="Study resources"><a href="/#guideline-index">Explore the 11 guidelines</a>
+      <a href="/datasets/">Browse the 27 datasets</a></nav>
+    ${citationHTML}
   </article>`;
-  const copy = doc.createElement('script');
-  copy.textContent = read('_build/copy-bibtex.js');
-  doc.body.append(copy);
-  // Share the original About the study text with the offline guide.
+  // Reuse the original four paragraphs from the offline guide.
   doc.querySelector('.study-summary').append(...doc.querySelectorAll('#study-title, #study > p:not(.byline)'));
   doc.querySelector('.skip').href = '#paper';
   doc.querySelector('.skip').textContent = 'Skip to the paper';
@@ -86,7 +86,7 @@ function studyPage(doc) {
   citation('publisher', 'Association for Computing Machinery');
   citation('doi', paper.doi);
   citation('isbn', paper.isbn);
-  citation('abstract_html_url', studyURL);
+  citation('abstract_html_url', aboutURL);
   citation('language', 'en');
   citation('keywords', paper.keywords.join('; '));
 }
@@ -109,7 +109,7 @@ function metadata(doc, path, title, description, entity, items) {
       itemListElement: items.map(({name, url}, i) => ({'@type': 'ListItem', position: i + 1, name, url})),
     } : entity,
   };
-  if (path !== '/study/') page.isBasedOn = { '@type': 'ScholarlyArticle', '@id': articleID, name: paper.title, url: studyURL };
+  if (path !== '/about/') page.isBasedOn = { '@type': 'ScholarlyArticle', '@id': articleID, name: paper.title, url: aboutURL };
   const script = doc.createElement('script');
   script.type = 'application/ld+json';
   script.textContent = json({'@context': 'https://schema.org', '@graph': [site, page]});
@@ -142,7 +142,7 @@ function results({dataGroups, groupData, catalog, cellText}, modelResults) {
     <details id="models"><summary>Model results</summary>${byModel.join('')}</details></div>`;
 }
 
-const template = read('_build/template.html');
+const template = read('_build/template.html').replace('<!-- Paper citation -->', citationHTML);
 const scripts = ['guide.js','data.js','datasets.js','methods.js','model-data.js'];
 const version = name => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);
 function render(path) {
@@ -173,7 +173,7 @@ function render(path) {
     a.innerHTML = el.innerHTML;
     el.replaceWith(a);
   }
-  link($('about'), '/study/');
+  link($('about'), '/about/');
   $('live').textContent = '';
   if (path !== '/') {
     $('home').remove();
@@ -222,14 +222,12 @@ function render(path) {
     $('datasets').hidden = false;
     $('datasets').innerHTML = results(api, w.modelResults);
     doc.querySelector('.finding').after($('datasets'));
-    doc.querySelector('.bottom').insertAdjacentHTML('beforebegin',
-      `<p class="credit"><a href="/study/">Zhong, Fogarty, and Wobbrock (CHI ${paper.year})</a></p>`);
     metadata(doc, path, paper.guidelines[n-1][0] + ' · ' + brand, $('lead').textContent,
       {'@type': 'LearningResource', name: $('heading').textContent, description: $('result').textContent,
        url: origin + path, inLanguage: 'en', isBasedOn: {'@id': articleID}});
     if (!$('detail').textContent.trim() || !$('result').textContent) throw Error('Incomplete ' + path);
-  } else if (path === '/study/') {
-    studyPage(doc);
+  } else if (path === '/about/') {
+    aboutPage(doc);
     metadata(doc, path, paper.title, paper.abstract.split('. ')[0] + '.', article);
   } else if (path === '/datasets/') {
     if (doc.querySelectorAll('.library-row:not(.library-head)').length !== 27) throw Error('Missing datasets');
@@ -242,7 +240,7 @@ function render(path) {
       null, Object.values(api.catalog).sort((a,b) => a.name.localeCompare(b.name, 'en')));
   } else {
     const subtitle = doc.querySelector('.hero p');
-    subtitle.innerHTML = `<a href="/study/">${subtitle.innerHTML}</a>`;
+    subtitle.innerHTML = `<a href="/about/">${subtitle.innerHTML}</a>`;
     metadata(doc, path, doc.title, doc.querySelector('[name=description]').content, null,
       api.lessons.slice(1).map((lesson, i) => ({name: lesson[1], url: origin + paths[i+1]})));
   }
@@ -257,11 +255,22 @@ function render(path) {
   w.close();
 }
 routes.forEach(render);
-write('study/personas.bib', bib + '\n');
+// Existing bookmarks and citation links remain usable outside the sitemap.
+write('study/index.html', `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>About · LLM Persona Guide</title>
+<link rel="canonical" href="${aboutURL}">
+<script>location.replace('/about/' + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0;url=/about/">
+</head><body><a href="/about/">About</a></body></html>
+`);
+for (const dir of ['about', 'study']) write(dir + '/personas.bib', bib + '\n');
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes.map(path => `  <url><loc>${origin + path}</loc></url>`).join('\n')}
 </urlset>
 `);
-console.log('Generated ' + routes.length + ' pages, citation, robots.txt and sitemap.');
+if (process.argv.includes('--print-template')) process.stdout.write(template);
+else console.log('Generated ' + routes.length + ' pages, citation, robots.txt and sitemap.');

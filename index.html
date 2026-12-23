@@ -28,7 +28,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <link rel="preload" href="/assets/distribution.svg" as="image" fetchpriority="high">
 
-    <link rel="preload" href="/guide.css?v=86fd04733e" as="style">
+    <link rel="preload" href="/guide.css?v=da145e09af" as="style">
     <script>
         // Preserve links shared before the guide had separate pages.
         function followOldLink() {
@@ -367,7 +367,6 @@
           justify-content: center;
         }
       }
-      #about span + span,
       .top nav .paper span:nth-child(2) {
         display: none;
       }
@@ -416,12 +415,6 @@
           height: 3px;
           bottom: 1px;
         }
-        #about span:first-child {
-          display: none;
-        }
-        #about span + span {
-          display: inline;
-        }
       }
       @media (max-width: 590px) {
         .top nav .paper span:first-child {
@@ -466,7 +459,7 @@
 
 
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://llm-persona.github.io/#site","name":"LLM Persona Guide","url":"https://llm-persona.github.io/"},{"@type":"CollectionPage","@id":"https://llm-persona.github.io/#page","url":"https://llm-persona.github.io/","name":"LLM Persona Guide · Using LLM-based personas in automated evaluation","description":"Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments.","inLanguage":"en","isPartOf":{"@id":"https://llm-persona.github.io/#site"},"mainEntity":{"@type":"ItemList","numberOfItems":11,"itemListElement":[{"@type":"ListItem","position":1,"name":"Use personas or relevant needs to support problem detection on user-dependent tasks.","url":"https://llm-persona.github.io/guidelines/detecting-user-specific-problems/"},{"@type":"ListItem","position":2,"name":"Expect more false positives when using persona or need-based prompting.","url":"https://llm-persona.github.io/guidelines/persona-prompting-false-positives/"},{"@type":"ListItem","position":3,"name":"Avoid prompting with irrelevant needs.","url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/"},{"@type":"ListItem","position":4,"name":"Use past ratings to correct predicted rating levels.","url":"https://llm-persona.github.io/guidelines/personal-rating-calibration/"},{"@type":"ListItem","position":5,"name":"Consider few-shot prompting when rating accuracy is the priority on text tasks, but weigh the risk of increased ranking error.","url":"https://llm-persona.github.io/guidelines/few-shot-rating-history/"},{"@type":"ListItem","position":6,"name":"Avoid assuming personal history improves prediction of a person’s ranking preferences.","url":"https://llm-persona.github.io/guidelines/predicting-personal-preferences/"},{"@type":"ListItem","position":7,"name":"Avoid inferring rationales of history ratings using LLMs to predict new items.","url":"https://llm-persona.github.io/guidelines/inferred-rating-rationales/"},{"@type":"ListItem","position":8,"name":"Use observed human ratings to correct predicted population rating distributions.","url":"https://llm-persona.github.io/guidelines/calibrating-llm-distributions/"},{"@type":"ListItem","position":9,"name":"Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas.","url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/"},{"@type":"ListItem","position":10,"name":"Avoid inferring disagreement from simulated rating distributions.","url":"https://llm-persona.github.io/guidelines/predicting-human-disagreement/"},{"@type":"ListItem","position":11,"name":"Avoid using model rankings to model human ratings of text items.","url":"https://llm-persona.github.io/guidelines/ranking-text-items/"}]},"isBasedOn":{"@type":"ScholarlyArticle","@id":"https://llm-persona.github.io/study/#paper","name":"Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets","url":"https://llm-persona.github.io/study/"}}]}</script></head>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://llm-persona.github.io/#site","name":"LLM Persona Guide","url":"https://llm-persona.github.io/"},{"@type":"CollectionPage","@id":"https://llm-persona.github.io/#page","url":"https://llm-persona.github.io/","name":"LLM Persona Guide · Using LLM-based personas in automated evaluation","description":"Explore 11 research guidelines for using LLM-based personas in automated evaluation. Try prompts and compare model predictions with human judgments.","inLanguage":"en","isPartOf":{"@id":"https://llm-persona.github.io/#site"},"mainEntity":{"@type":"ItemList","numberOfItems":11,"itemListElement":[{"@type":"ListItem","position":1,"name":"Use personas or relevant needs to support problem detection on user-dependent tasks.","url":"https://llm-persona.github.io/guidelines/detecting-user-specific-problems/"},{"@type":"ListItem","position":2,"name":"Expect more false positives when using persona or need-based prompting.","url":"https://llm-persona.github.io/guidelines/persona-prompting-false-positives/"},{"@type":"ListItem","position":3,"name":"Avoid prompting with irrelevant needs.","url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/"},{"@type":"ListItem","position":4,"name":"Use past ratings to correct predicted rating levels.","url":"https://llm-persona.github.io/guidelines/personal-rating-calibration/"},{"@type":"ListItem","position":5,"name":"Consider few-shot prompting when rating accuracy is the priority on text tasks, but weigh the risk of increased ranking error.","url":"https://llm-persona.github.io/guidelines/few-shot-rating-history/"},{"@type":"ListItem","position":6,"name":"Avoid assuming personal history improves prediction of a person’s ranking preferences.","url":"https://llm-persona.github.io/guidelines/predicting-personal-preferences/"},{"@type":"ListItem","position":7,"name":"Avoid inferring rationales of history ratings using LLMs to predict new items.","url":"https://llm-persona.github.io/guidelines/inferred-rating-rationales/"},{"@type":"ListItem","position":8,"name":"Use observed human ratings to correct predicted population rating distributions.","url":"https://llm-persona.github.io/guidelines/calibrating-llm-distributions/"},{"@type":"ListItem","position":9,"name":"Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas.","url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/"},{"@type":"ListItem","position":10,"name":"Avoid inferring disagreement from simulated rating distributions.","url":"https://llm-persona.github.io/guidelines/predicting-human-disagreement/"},{"@type":"ListItem","position":11,"name":"Avoid using model rankings to model human ratings of text items.","url":"https://llm-persona.github.io/guidelines/ranking-text-items/"}]},"isBasedOn":{"@type":"ScholarlyArticle","@id":"https://llm-persona.github.io/about/#paper","name":"Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets","url":"https://llm-persona.github.io/about/"}}]}</script></head>
   <body>
     <a class="skip" href="#guideline-index">Skip to the guidelines table</a>
     <header>
@@ -477,7 +470,7 @@
             <a id="home-link" href="/" aria-current="page">Home</a>
             <a class="explore" href="/guidelines/detecting-user-specific-problems/">Guidelines</a>
             <a id="library-link" href="/datasets/">Datasets</a>
-            <a id="about" href="/study/"><span>About the study</span><span>About</span></a>
+            <a id="about" href="/about/">About</a>
           </div>
           <a href="https://doi.org/10.1145/3856830.3877159" target="_blank" rel="noopener" class="paper" aria-label="Read paper (opens in a new tab)"><span>Read paper</span><span>Paper</span> <span data-icon="external-link"><svg class="lucide lucide-external-link" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></span></a>
         </nav>
@@ -490,7 +483,7 @@
           <div class="wrap">
             <div>
               <h1 id="home-title" tabindex="-1">Using LLM-based <em>personas</em></h1>
-              <p><a href="/study/">
+              <p><a href="/about/">
                 Guidelines for Using LLM-Based Personas in Automated Evaluation:
                 <span>Lessons from 27 Human-Centered Datasets</span>
               </a></p>
@@ -498,7 +491,7 @@
             <img fetchpriority="high" src="/assets/distribution.svg" alt="" width="510" height="244">
           </div>
         </div>
-        <link rel="stylesheet" href="/guide.css?v=86fd04733e">
+        <link rel="stylesheet" href="/guide.css?v=da145e09af">
         <div class="wrap landing-table">
           <table id="guideline-index" tabindex="-1">
             <caption class="sr">
@@ -550,6 +543,51 @@
         <th scope="row"><a href="/guidelines/ranking-text-items/"><span>G11</span>Avoid using model rankings to model human ratings of text items.</a></th>
         <td><div>E6<svg class="lucide lucide-arrow-right" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></div></td>
       </tr></tbody></table>
+          <section class="paper-citation" id="citation" aria-labelledby="citation-title">
+    <h2 id="citation-title">Citation</h2>
+    <p>Mingyuan Zhong, James Fogarty, and Jacob O. Wobbrock. 2027.
+    Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets. In <em>Proceedings of the 2027 CHI Conference on Human Factors in Computing Systems</em> (CHI ’27). ACM. <a href="https://doi.org/10.1145/3856830.3877159">https://doi.org/10.1145/3856830.3877159</a></p>
+    <div class="bibtex">
+      <details><summary>BibTeX</summary><pre><code id="bibtex-entry">@inproceedings{Zhong2027Personas,
+  author = {Mingyuan Zhong and James Fogarty and Jacob O. Wobbrock},
+  title = {Guidelines for Using {LLM}-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets},
+  booktitle = {Proceedings of the 2027 CHI Conference on Human Factors in Computing Systems},
+  publisher = {Association for Computing Machinery},
+  year = {2027},
+  doi = {10.1145/3856830.3877159},
+  url = {https://doi.org/10.1145/3856830.3877159}
+}</code></pre></details>
+      <button id="copy-bibtex" type="button" hidden="">Copy BibTeX</button>
+      <p id="copy-status" role="status"></p>
+    </div>
+  </section>
+  <script>// Keep the entry readable and selectable even when clipboard access is unavailable.
+const copyButton = document.getElementById('copy-bibtex');
+const label = copyButton.textContent;
+const entry = document.getElementById('bibtex-entry');
+const feedback = document.getElementById('copy-status');
+let clearFeedback;
+copyButton.hidden = false;
+copyButton.addEventListener('click', async () => {
+  clearTimeout(clearFeedback);
+  try {
+    await navigator.clipboard.writeText(entry.textContent);
+    copyButton.textContent = 'Copied!';
+    feedback.classList.add('sr');
+    feedback.textContent = 'Copied to clipboard.';
+    clearFeedback = setTimeout(() => {
+      copyButton.textContent = label;
+      feedback.textContent = '';
+    }, 2500);
+  } catch {
+    copyButton.textContent = label;
+    feedback.classList.remove('sr');
+    entry.closest('details').open = true;
+    window.getSelection().selectAllChildren(entry);
+    feedback.textContent = 'Clipboard access is unavailable. Use Copy on the selected text.';
+  }
+});
+</script>
         </div>
       </section>
 

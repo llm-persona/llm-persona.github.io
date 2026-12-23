@@ -2403,15 +2403,12 @@ figcaption {
   align-items: center;
 }
 .hero p a:hover,
-.credit a,
+.paper-citation a,
 .study-page a {
   color: var(--teal);
   text-decoration: underline;
   text-decoration-color: #8bb4ac;
   text-underline-offset: 0.2em;
-}
-.credit {
-  margin: 24px 0 18px;
 }
 .study-page.wrap {
   max-width: 780px;
@@ -2420,14 +2417,9 @@ figcaption {
   line-height: 1.64;
   overflow-wrap: anywhere;
 }
-.study-page .venue {
-  font-size: 1rem;
-  color: var(--teal);
-  font-weight: 650;
-}
 .study-page h1 {
   font-size: clamp(2.05rem, 4vw, 3.25rem);
-  margin: 14px 0 22px;
+  margin: 0 0 22px;
 }
 .study-page h2 {
   margin-top: 32px;
@@ -2444,23 +2436,51 @@ figcaption {
   border-bottom: 1px solid var(--line);
   font-weight: 620;
 }
-.study-page details,
+.landing-table .paper-citation {
+  margin-top: 20px;
+  padding: 28px 20px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(120px, 16%) minmax(0, 1fr);
+  column-gap: 24px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.landing-table .paper-citation h2 {
+  grid-row: 1 / 3;
+  font-size: 1.85rem;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .landing-table .paper-citation {
+    display: block;
+    padding: 22px 0 0;
+    margin-top: 12px;
+  }
+  .landing-table .paper-citation h2 {
+    margin-bottom: 12px;
+  }
+}
+.paper-citation details,
 .plain-results details {
-  margin-top: 22px;
   padding: 14px 18px;
   background: #f3f7f6;
   border-radius: 12px;
 }
-.study-page summary,
+.paper-citation summary,
 .plain-results summary {
   cursor: pointer;
   font-weight: 630;
   color: var(--teal);
 }
-.study-page pre {
+.paper-citation pre {
   font-size: 0.95rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.plain-results details,
+.bibtex {
+  margin-top: 22px;
 }
 .bibtex {
   position: relative;
