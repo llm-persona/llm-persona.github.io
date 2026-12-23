@@ -2483,15 +2483,26 @@ figcaption {
   margin-top: 22px;
 }
 .bibtex {
+  --bibtex-row-height: 3.5rem;
   position: relative;
+}
+.bibtex details {
+  padding-block: 0;
 }
 .bibtex summary {
   width: fit-content;
+  line-height: var(--bibtex-row-height);
+}
+.bibtex pre {
+  margin: 0;
+  padding-bottom: 14px;
 }
 #copy-bibtex {
   position: absolute;
-  top: 8px;
+  top: calc(var(--bibtex-row-height) / 2);
+  transform: translateY(-50%);
   right: 12px;
+  line-height: 1.5;
   justify-content: center;
   min-width: 7.25rem;
   padding: 8px 14px;
