@@ -73,16 +73,25 @@ for (const url of routes) {
       const alt = meta('[property="og:image:alt"]');
       assert.equal(meta('[name="twitter:image:alt"]'), alt);
       assert.ok(alt.startsWith(doc.querySelector('#heading').textContent));
-      const png = readFileSync(join(root, image.pathname));
-      assert.ok(png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')));
-      assert.equal(png.readUInt32BE(16), 1200);
-      assert.equal(png.readUInt32BE(20), 630);
-      previews.add(image.pathname);
+      assert.ok(doc.querySelector('script[defer][src^="/share.js?"]'));
+      const cards = JSON.parse(doc.querySelector('script:not([src])').textContent.split('window.guideCards = ')[1].slice(0,-1));
+      const card = cards[doc.documentElement.dataset.guideline];
+      assert.equal(card.url, origin + pathname);
+      assert.equal(card.alt, alt);
+      assert.equal(origin + card.images[0], image.href);
+      assert.equal(card.images.length, 3);
+      card.images.forEach((src, i) => {
+        const path = new URL(src, origin).pathname;
+        const png = readFileSync(join(root, path));
+        assert.ok(png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')));
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [[1200,630],[1080,1080],[1080,1920]][i]);
+        previews.add(path);
+      });
     }
   }
 }
 assert.equal(titles.size, 14);
-assert.equal(previews.size, 11);
+assert.equal(previews.size, 33);
 assert.equal(pages.get('/').querySelector('#guideline-index + .paper-citation').innerHTML,
              pages.get('/about/').querySelector('.paper-citation').innerHTML);
 assert.ok(read('study/index.html').includes('content="0;url=/about/"'));

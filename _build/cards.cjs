@@ -24,18 +24,25 @@ const line = (x, y, xx, yy, color, width = 2, attrs = '') =>
   `<line x1="${x}" y1="${y}" x2="${xx}" y2="${yy}" stroke="${color}" stroke-width="${width}" ${attrs}/>`;
 const text = (x, y, value, size = 34, fill = ink, weight = 550, anchor = 'start') =>
   `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" font-weight="${weight}" letter-spacing="${-size * 0.018}">${value}</text>`;
-const plot = (content) =>
-  `<svg class="chart" viewBox="0 0 1080 210" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+const plot = (content, story) =>
+  `<svg class="chart" viewBox="0 0 ${story ? '920 490' : '1080 210'}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
 const dotted = (x, y, cols, rows, dx, dy, r, color) =>
   seq(cols, (i) => seq(rows, (j) => circle(x + dx * i, y + dy * j, r, color)));
+// E1 treats each dataset equally. Index 0 is the true positive rate in percent.
+const judgments = Object.values(study.judgments);
+const detection = ['neutral', 'be_the_user', 'needs_only'].map((method) =>
+  Math.round(judgments.reduce((sum, row) => sum + row[method][0], 0) / judgments.length),
+);
 function matrix() {
   // 100 positions in every group. Fill from the bottom up, like the guide mark.
   return seq(3, (i) => {
-    const v = [31, 28, 28][i],
+    const v = detection[i],
       x = i * 370 + 6,
       tone = i ? teal : slate;
     return (
-      seq(100, (j) => circle(x + 15 * (j % 10), 176 - 15 * Math.floor(j / 10), 5.95, j < v ? tone : pale)) +
+      seq(100, (j) =>
+        circle(x + 15 * (j % 10), 176 - 15 * Math.floor(j / 10), 5.95, j < v ? tone : pale),
+      ) +
       text(x + 164, 104, v + '%', 71, tone, 680) +
       text(x + 165, 165, ['Neutral', 'Persona', 'Relevant need'][i], 30)
     );
@@ -155,26 +162,35 @@ function explanations() {
     text(800, 162, 'ranking accuracy', 37, ink, 540)
   );
 }
-function panel() {
+function panel(story) {
   return ['Text', 'Images']
     .map((name, i) => {
       const v = [1.36, 1.21][i],
-        y = 55 + i * 95;
+        y = story ? 172 + i * 254 : 55 + i * 95;
       return (
-        text(0, y + 13, name, 38) +
+        (story ? text(0, y - 93, name, 56) : text(0, y + 13, name, 38)) +
         seq(10, (j) => {
-          const x = 195 + 68 * j;
-          const base = circle(x, y, 25, pale);
+          const x = story ? 46 + 92 * j : 195 + 68 * j;
+          const r = story ? 36 : 25;
+          const base = circle(x, y, r, pale);
           if (j > 1) return base;
-          if (!j) return circle(x, y, 25, teal);
+          if (!j) return circle(x, y, r, teal);
           // The fractional dot is a circular sector, so the colored area encodes the fraction.
           const a = 2 * Math.PI * (v - 1);
           return (
             base +
-            `<path fill="${teal}" d="M${x} ${y} v-25 A25 25 0 0 1 ${x + 25 * Math.sin(a)} ${y - 25 * Math.cos(a)}Z"/>`
+            `<path fill="${teal}" d="M${x} ${y} v-${r} A${r} ${r} 0 0 1 ${x + r * Math.sin(a)} ${y - r * Math.cos(a)}Z"/>`
           );
         }) +
-        text(1075, y + 21, v.toFixed(2), 66, teal, 675, 'end')
+        text(
+          story ? 916 : 1075,
+          story ? y - 93 : y + 21,
+          v.toFixed(2),
+          story ? 82 : 66,
+          teal,
+          675,
+          'end',
+        )
       );
     })
     .join('');
@@ -206,24 +222,130 @@ function ranks(rows) {
       .join('')
   );
 }
+// The story format reserves space at both ends for platform controls. Its charts
+// use the same inputs as the link previews, with room for larger labels.
+function storyRows(rows, draw) {
+  return rows.map((row, i) => `<g transform="translate(0 ${i * 254})">${draw(row, i)}</g>`).join('');
+}
+function storyMatrix() {
+  return seq(3, (i) => {
+    const x = 26 + 310 * i,
+      color = i ? teal : slate;
+    return (
+      seq(100, (j) =>
+        circle(x + (j % 10) * 25, 266 - 25 * Math.floor(j / 10), 10, j < detection[i] ? color : pale),
+      ) +
+      text(x + 112, 382, detection[i] + '%', 91, color, 680, 'middle') +
+      text(x + 112, 467, ['Neutral', 'Persona', 'Relevant need'][i], 44, ink, 550, 'middle')
+    );
+  });
+}
+function storyChanges(rows) {
+  return storyRows(rows, ([label, value], i) => {
+    const color = i ? orange : teal,
+      end = 460 + value * 14;
+    return (
+      text(0, 80, label, 58) +
+      text(915, 80, (value < 0 ? '−' : '+') + Math.abs(value) + '%', 82, color, 680, 'end') +
+      dotted(10, 136, 51, 5, 18, 18, 4, pale) +
+      line(460, 110, 460, 234, '#94afa8', 3, 'stroke-dasharray="7 7"') +
+      line(460, 172, end, 172, color, 15) +
+      circle(end, 172, 24, color) +
+      circle(end, 172, 8, ivory)
+    );
+  });
+}
+function storyBars(rows, max) {
+  return storyRows(rows, ([name, value, color], i) => {
+    const label = Array.isArray(name)
+      ? text(0, 49, name[0], 51, color, 660) + text(0, 119, name[1], 46)
+      : text(0, 90, name, 56);
+    return (
+      label +
+      text(916, 91, value + '%', 78, color, 680, 'end') +
+      `<clipPath id="row${i}"><rect y="136" width="${(920 * value) / max}" height="95"/></clipPath>` +
+      `<g clip-path="url(#row${i})">${dotted(10, 153, 46, 4, 20, 20, 8, color)}</g>`
+    );
+  });
+}
+function storyHistory(values, unit) {
+  const x = (i) => 94 + i * 244;
+  const points = values.map((v, i) => [x(i), 324 - (204 * v) / Math.max(...values)]);
+  const path = 'M' + points.map((p) => p.join(',')).join(' L');
+  return (
+    `<clipPath id="under"><path d="${path} L826,324 L94,324Z"/></clipPath>` +
+    `<g clip-path="url(#under)">${dotted(94, 125, 42, 11, 18, 18, 5, '#b5d4cb')}</g>` +
+    line(16, 324, 904, 324, '#a2bab4', 3) +
+    `<path d="${path}" fill="none" stroke="${teal}" stroke-width="8" stroke-linejoin="round"/>` +
+    points
+      .map(
+        ([cx, cy], i) =>
+          circle(cx, cy, 15, ivory, `stroke="${i ? teal : slate}" stroke-width="8"`) +
+          text(cx, cy - 39, values[i].toFixed(1) + unit, 62, i ? teal : slate, 680, 'middle') +
+          text(cx, 393, ['Neutral', '1 past', '5 past', '12 past'][i], 48, ink, 560, 'middle') +
+          (i ? text(cx, 465, i === 1 ? 'rating' : 'ratings', 48, ink, 560, 'middle') : ''),
+      )
+      .join('')
+  );
+}
+function storyExplanations() {
+  const pairs = (x) => seq(5, (i) => circle(x + i * 76, 62, 24, teal));
+  return (
+    pairs(46) +
+    pairs(562) +
+    seq(5, (i) =>
+      seq(3, (j) =>
+        line(540 + i * 76, 112 + j * 15, (j === 2 ? 570 : 584) + i * 76, 112 + j * 15, orange, 7),
+      ),
+    ) +
+    text(460, 76, 'vs.', 48, slate, 550, 'middle') +
+    text(198, 202, '5 past ratings', 47, ink, 590, 'middle') +
+    text(714, 202, 'Same 5 ratings', 47, ink, 590, 'middle') +
+    text(714, 268, '+ LLM explanations', 43, orange, 610, 'middle') +
+    line(0, 311, 920, 311, '#b2c7c1') +
+    text(460, 381, 'No significant gain in rating', 56, teal, 650, 'middle') +
+    text(460, 460, 'or ranking accuracy', 56, teal, 650, 'middle')
+  );
+}
+function storyRanks(rows) {
+  return storyRows(rows, ([label, v], i) => {
+    const x = 460 + 424 * v,
+      color = i ? orange : teal;
+    return (
+      text(0, 72, label, 55) +
+      text(916, 72, v.toFixed(2).replace('-', '−'), 76, color, 680, 'end') +
+      line(36, 140, 884, 140, '#b4c6bf', 5) +
+      seq(21, (j) => circle(36 + j * 42.4, 140, 7, '#91aaa3')) +
+      line(460, 104, 460, 176, '#92a9a4', 3, 'stroke-dasharray="5 6"') +
+      line(460, 140, x, 140, color, 14) +
+      circle(x, 140, 21, color) +
+      circle(x, 140, 7, ivory) +
+      (i
+        ? text(0, 218, 'Opposite', 43, slate) +
+          text(460, 218, 'Uncorrelated', 43, slate, 550, 'middle') +
+          text(920, 218, 'Identical', 43, slate, 550, 'end')
+        : '')
+    );
+  });
+}
 const error = (key) => Number(study.judgments.dark_patterns[key][2].toFixed(1));
 const relevant = error('needs_only'),
   unrelated = error('irrelevant_need');
 // One comparison per card. Headlines and visible copy stay in the guide's vocabulary.
 const cards = [
   null,
-  // E1 main results, overall error. Appendix Table E1, persona minus neutral.
+  // E1 detection on user-dependent tasks. G2 covers false alarms.
   [
     'personas or relevant needs',
-    'Error rate on user-dependent tasks',
-    matrix,
-    'Error rates were 31% with neutral prompts, 28% with a persona and 28% with a relevant need.',
+    'What share of problems flagged by humans did the LLM catch?',
+    (story) => (story ? storyMatrix() : matrix()),
+    `Of the problems flagged by humans, the LLM detected ${detection[0]}% with neutral prompts, ${detection[1]}% with a persona and ${detection[2]}% with a relevant need.`,
   ],
   [
     'false positives',
     'Persona prompts vs. neutral prompts',
-    () =>
-      changes([
+    (story) =>
+      (story ? storyChanges : changes)([
         ['Miss rate', -28],
         ['False alarm rate', 18.6],
       ]),
@@ -233,8 +355,8 @@ const cards = [
   [
     'irrelevant needs',
     'Error rate when spotting deceptive shopping designs',
-    () =>
-      bars(
+    (story) =>
+      (story ? storyBars : bars)(
         [
           [['Relevant need', 'Avoid manipulation'], relevant, teal],
           [['Irrelevant need', 'Read color-coded figures'], unrelated, orange],
@@ -249,15 +371,15 @@ const cards = [
   [
     'past ratings',
     'Image rating error with calibration (0–100)',
-    () => history([32.1, 23.6, 22.2, 21.8], ''),
+    (story) => (story ? storyHistory : history)([32.1, 23.6, 22.2, 21.8], ''),
     'On a 100-point scale, image rating error fell from 32.1 for neutral prompting to 23.6, 22.2 and 21.8 after calibration with 1, 5 and 12 past ratings.',
   ],
   // Relative changes, rounded to whole percents. PRE is 20.4% → 24.5%, +4.1 percentage points.
   [
     'increased ranking error',
     'Text tasks with 12 examples vs. neutral prompting',
-    () =>
-      changes([
+    (story) =>
+      (story ? storyChanges : changes)([
         ['Rating error', -22],
         ['Ranking error', Math.round(100 * (24.5 / 20.4 - 1))],
       ]),
@@ -266,22 +388,22 @@ const cards = [
   [
     'ranking preferences',
     'Pairwise ranking error on images with calibration',
-    () => history([42.4, 42.4, 42.4, 42.4], '%'),
+    (story) => (story ? storyHistory : history)([42.4, 42.4, 42.4, 42.4], '%'),
     'On image tasks, pairwise ranking error was 42.4% for neutral prompting and remained 42.4% with calibration using 1, 5 or 12 past ratings.',
   ],
   // E4, tables/pbj.tex, both modalities.
   [
     'inferring rationales',
     'Predicting new ratings on text and image tasks',
-    explanations,
+    (story) => (story ? storyExplanations() : explanations()),
     'Adding LLM explanations to the same five past ratings gave no significant gain in rating or ranking accuracy on text or image tasks.',
   ],
   // E5, tables/e5-pairwise.tex and section on panel member differences.
   [
     'observed human ratings',
     'Reduction in distribution error vs. direct prompting',
-    () =>
-      bars(
+    (story) =>
+      (story ? storyBars : bars)(
         [
           ['Text tasks', 23.8, teal],
           ['Image tasks', 41.4, teal],
@@ -302,8 +424,8 @@ const cards = [
   [
     'disagreement',
     'Rank correlation with humans on image tasks',
-    () =>
-      ranks([
+    (story) =>
+      (story ? storyRanks : ranks)([
         ['Mean rating', 0.463],
         ['Disagreement', -0.031],
       ]),
@@ -312,15 +434,15 @@ const cards = [
   [
     'text items',
     'Rank correlation with mean human ratings',
-    () =>
-      ranks([
+    (story) =>
+      (story ? storyRanks : ranks)([
         ['Image tasks', 0.463],
         ['Text tasks', 0.048],
       ]),
     'Model rankings correlated with mean human ratings at 0.46 on image tasks and only 0.05 on text tasks.',
   ],
 ];
-function info(n, title) {
+function info(n, title, story) {
   const [em, caption, plotter, alt] = cards[n];
   if (!title.includes(em)) throw Error('Check emphasized phrase for G' + n);
   const file = 'share-g' + String(n).padStart(2, '0') + '.png';
@@ -328,7 +450,7 @@ function info(n, title) {
     file,
     em,
     caption,
-    chart: plot(plotter()),
+    chart: plot(plotter(story), story),
     title,
     alt: title + ' ' + alt,
     topic: n < 4 ? 'Judgments' : n < 8 ? 'Personal history' : 'Population distributions',
@@ -347,8 +469,11 @@ async function render() {
     headless: true,
   });
   const dir = process.env.CARD_EXPORT_DIR && resolve(process.env.CARD_EXPORT_DIR);
-  const variants = [['wide', 1200, 630]];
-  if (dir) variants.push(['square', 1080, 1080]);
+  const variants = [
+    ['wide', 1200, 630],
+    ['square', 1080, 1080],
+    ['9x16', 1080, 1920],
+  ];
   const font = (file) => 'data:font/woff2;base64,' + read(file).toString('base64');
   const css = `
   @font-face {font-family:Source;src:url(${font('assets/source-sans-3-normal.woff2')});font-weight:200 900}
@@ -369,6 +494,15 @@ async function render() {
   h2{font:620 33px/1.16 Source;letter-spacing:-.013em;gap:24px;color:${slate};margin:0 0 16px}
   h2:after{content:'';flex:1;height:2px;background:#c6d6cf}
   .chart{display:block;width:100%;overflow:visible}
+  .story{padding:184px 80px 214px}
+  .story header div:first-child{font-size:42px}
+  .story header svg{width:66px;height:66px}
+  .story header div+div{font-size:33px}
+  .story header b{font-size:39px}
+  .story h1{font-size:88px;line-height:1.085}
+  .story h2{border-top:3px solid #c6d6cf;padding-top:45px;margin-bottom:44px;font-size:52px;text-wrap:balance}
+  .story h2:after{display:none}
+  .story footer{margin-top:83px;font:580 43px/1.1 Source;letter-spacing:.005em;color:${teal}}
   .square{padding:65px 66px 63px}
   .square header div:first-child{font-size:39px}
   .square header svg{width:64px;height:64px}
@@ -378,24 +512,23 @@ async function render() {
   .square footer{margin-top:62px;font:580 31px/1.16 Source;letter-spacing:.005em;color:${teal}}
   `;
   try {
-    const page = await browser.newPage({ deviceScaleFactor: 1 });
     const manifest = [];
     const logo = read('assets/favicon.svg').toString();
     for (const [variant, width, height] of variants) {
-      await page.setViewportSize({ width, height });
+      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
       if (dir) mkdirSync(join(dir, variant), { recursive: true });
       for (const [i, [, url]] of paper.guidelines.entries()) {
         const n = i + 1;
         const doc = new JSDOM(read(url.slice(1) + 'index.html')).window.document;
-        const card = info(n, doc.querySelector('#heading').textContent);
+        const card = info(n, doc.querySelector('#heading').textContent, variant === '9x16');
         const title = card.title
           .replace(card.em, `<em>${card.em}</em>`)
           .replace('text tasks', 'text&nbsp;tasks')
           .replace('LLM-based', 'LLM&#8209;based');
-        const html = `<!doctype html><meta charset="utf-8"><style>${css}</style><main class="${variant}">
+        const html = `<!doctype html><meta charset="utf-8"><style>${css}</style><main class="${variant === '9x16' ? 'story' : variant}">
           <header><div>${logo}LLM Persona Guide</div><div>${card.topic}<b>G${n}</b></div></header>
           <article><h1>${title}</h1></article><section><h2>${card.caption}</h2>${card.chart}</section>
-          ${variant === 'square' ? '<footer>llm-persona.github.io</footer>' : ''}
+          ${variant !== 'wide' ? '<footer>llm-persona.github.io</footer>' : ''}
         </main>`;
         await page.setContent(html);
         const result = await page.evaluate(async (variant) => {
@@ -403,7 +536,7 @@ async function render() {
           const h = document.querySelector('h1'),
             a = document.querySelector('article');
           let size = parseFloat(getComputedStyle(h).fontSize);
-          const safe = variant === 'square' ? 110 : 68;
+          const safe = variant === '9x16' ? 148 : variant === 'square' ? 110 : 68;
           while (h.offsetHeight > a.offsetHeight - safe && size > 40) h.style.fontSize = --size + 'px';
           const box = (el) => el.getBoundingClientRect();
           const t = [...document.querySelectorAll('svg text')].map(box);
@@ -429,17 +562,19 @@ async function render() {
           throw Error('Review card layout ' + variant + ' G' + n + ' ' + JSON.stringify(result));
         console.log('Rendered ' + variant + ' G' + n);
         const img = await page.screenshot({ type: 'png' });
+        const name = variant === 'wide' ? card.file : card.file.replace('.png', '-' + variant + '.png');
+        writeFileSync(join(root, 'assets', name), img);
         if (variant === 'wide') {
-          writeFileSync(join(root, 'assets', card.file), img);
           manifest.push({
             number: n,
             alt: card.alt,
             url: 'https://llm-persona.github.io' + url,
             file: card.file,
           });
-        }
+        } else manifest[i][variant] = name;
         if (dir) writeFileSync(join(dir, variant, card.file), img);
       }
+      await page.close();
     }
     writeFileSync(join(__dirname, 'card-index.json'), JSON.stringify(manifest, null, 2) + '\n');
     if (dir) {
@@ -447,8 +582,9 @@ async function render() {
         join(dir, 'alt-text.txt'),
         manifest.map((m) => `G${m.number}    ${m.url}\n${m.alt}`).join('\n\n') + '\n',
       );
-      for (const type of ['wide', 'square']) {
-        const cover = read(type === 'wide' ? 'assets/share.png' : 'assets/share-square.png').toString(
+      const page = await browser.newPage();
+      for (const [type, width, height] of variants) {
+        const cover = read(type === 'square' ? 'assets/share-square.png' : 'assets/share.png').toString(
           'base64',
         );
         const cardsHTML =
@@ -461,7 +597,7 @@ async function render() {
             .join('');
         await page.setViewportSize({ width: 1300, height: 500 });
         await page.setContent(
-          `<style>body{display:grid;grid-template-columns:repeat(3,1fr);margin:18px;gap:14px;background:#c7d3ce}img{width:100%;display:block}</style>${cardsHTML}`,
+          `<style>body{display:grid;grid-template-columns:repeat(3,1fr);margin:18px;gap:14px;background:#c7d3ce}img{width:100%;display:block;aspect-ratio:${width}/${height};object-fit:contain;background:${ivory}}</style>${cardsHTML}`,
         );
         await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
         await page.screenshot({ path: join(dir, type + '-preview.png'), fullPage: true });

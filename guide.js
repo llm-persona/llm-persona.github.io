@@ -2,6 +2,11 @@ const $ = (id) => document.getElementById(id);
 // SVG elements from lucide-static 1.94.0 (https://lucide.dev/icons/).
 // The Lucide and Feather notices are included in assets/lucide-LICENSE.txt.
 const lucide = {
+  'share-2': '<circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
+  'link': '<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" />',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+  'download': '<path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" />',
+  'check': '<path d="M20 6 9 17l-5-5" />',
   'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
   'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
   'chevron-right': '<path d="m9 18 6-6-6-6" />',
@@ -181,7 +186,7 @@ const lessons = [
     'Use personas or relevant needs to support problem detection on user-dependent tasks.',
     'Personas and relevant needs help models understand the context that may otherwise be overlooked. The reduction in false negatives varied between datasets.',
     'E1, E2',
-    'On user-dependent tasks, both persona prompting and describing a relevant need reduced the error rate from 31% to 28% relative to neutral prompting. There was no significant difference between the two methods. For tasks with user-independent answers, neither method significantly improved accuracy over neutral prompting.',
+    'On user-dependent tasks, the share of human-identified problems that models detected rose from 59% with neutral prompting to 70% with personas and 67% with relevant needs. Both methods reduced the overall error rate from 31% to 28%. There was no significant difference between the two methods. For tasks with user-independent answers, neither method significantly improved accuracy over neutral prompting.',
     ['easier', 'dark_patterns', 'tabular_accessibility'],
   ],
   [

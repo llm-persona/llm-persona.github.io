@@ -227,9 +227,17 @@ function render(path) {
       const card = cardIndex[n-1];
       if (card.url !== origin + path || !card.alt.startsWith($('heading').textContent))
         throw Error('Guideline changed. Run npm run cards to refresh previews.');
-      const bytes = readFileSync(join(root, 'assets', card.file));
-      const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
-      const image = origin + '/assets/' + card.file + '?v=' + hash;
+      const images = [card.file, card.square, card['9x16']].map(name => {
+        const bytes = readFileSync(join(root, 'assets', name));
+        const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+        return '/assets/' + name + '?v=' + hash;
+      });
+      const image = origin + images[0];
+      setup.textContent += '\nwindow.guideCards = ' + json({[n]: {url: card.url, alt: card.alt, images}}) + ';';
+      const share = doc.createElement('script');
+      share.defer = true;
+      share.src = '/share.js?v=' + version('share.js');
+      doc.body.append(share);
       for (const tag of doc.querySelectorAll('[property="og:image"], [name="twitter:image"]')) tag.content = image;
       for (const tag of doc.querySelectorAll('[property="og:image:alt"], [name="twitter:image:alt"]')) tag.content = card.alt;
     }
