@@ -8,7 +8,7 @@ const read = file => readFileSync(join(root, file), 'utf8');
 const origin = 'https://llm-persona.github.io';
 const sitemap = new JSDOM(read('sitemap.xml'), {contentType: 'application/xml'}).window.document;
 const routes = [...sitemap.querySelectorAll('loc')].map(el => el.textContent);
-const pages = new Map(), titles = new Set();
+const pages = new Map(), titles = new Set(), previews = new Set();
 assert.equal(new Set(routes).size, 14);
 assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
 for (const url of routes) {
@@ -63,10 +63,26 @@ for (const url of routes) {
         assert.ok(el?.textContent.trim() && !el.closest('[hidden]'), pathname + selector);
       }
       assert.equal(page.mainEntity.description, doc.querySelector('#result').textContent);
+      const meta = selector => {
+        assert.equal(doc.querySelectorAll(selector).length, 1);
+        return doc.querySelector(selector).content;
+      };
+      const image = new URL(meta('[property="og:image"]'));
+      assert.equal(image.origin, origin);
+      assert.equal(meta('[name="twitter:image"]'), image.href);
+      const alt = meta('[property="og:image:alt"]');
+      assert.equal(meta('[name="twitter:image:alt"]'), alt);
+      assert.ok(alt.startsWith(doc.querySelector('#heading').textContent));
+      const png = readFileSync(join(root, image.pathname));
+      assert.ok(png.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')));
+      assert.equal(png.readUInt32BE(16), 1200);
+      assert.equal(png.readUInt32BE(20), 630);
+      previews.add(image.pathname);
     }
   }
 }
 assert.equal(titles.size, 14);
+assert.equal(previews.size, 11);
 assert.equal(pages.get('/').querySelector('#guideline-index + .paper-citation').innerHTML,
              pages.get('/about/').querySelector('.paper-citation').innerHTML);
 assert.ok(read('study/index.html').includes('content="0;url=/about/"'));

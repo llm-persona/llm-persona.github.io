@@ -11,3 +11,9 @@ npm test
 Edit `template.html` for the shared layout, `publication.json` for paper information and page titles, and the JavaScript and CSS at the repository root for content and interactions. Keep the public guideline paths stable. The build renders the site's own guide, examples, and results using jsdom. It writes the HTML pages, citation file, sitemap, and robots.txt into the repository. Commit the generated files with source changes. No build step runs on the production server.
 
 The tests load the generated files with scripts disabled and check internal links, metadata, citation fields, and the presence of results on every guideline.
+
+## Sharing cards
+
+Run `npm run cards` after editing a guideline or its evidence. This refreshes the 11 wide PNGs, their alternative text and the Open Graph and Twitter metadata. Commit the generated `card-index.json`, PNGs, and pages. The ordinary build requires no browser. The card renderer uses local Chrome on macOS, or set `CHROME_PATH` to a Chrome or Chromium executable elsewhere. Set `CARD_EXPORT_DIR` to an absolute directory to export both the wide and square sets, preview sheets and alternative text.
+
+The chart inputs in `cards.cjs` come from the paper's E1, E3, E4, E5 and E6 contrasts and the guide's shopping task. G5 uses relative changes. The increase from 20.4% to 24.5% is approximately 20% relative to the neutral ranking error. The G9 partial dots represent fractions of an effective independent prediction. The additional Petrona italic font for the card titles uses the same SIL Open Font License as the website fonts (see `assets/petrona-LICENSE.txt`).

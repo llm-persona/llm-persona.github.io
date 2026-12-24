@@ -16,6 +16,7 @@ const origin = 'https://llm-persona.github.io';
 const paths = [null, ...paper.guidelines.map(([, path]) => path)];
 const routes = ['/', '/about/', '/datasets/', ...paths.slice(1)];
 const brand = 'LLM Persona Guide';
+const cardIndex = process.argv.includes('--prepare-cards') ? null : require('./card-index.json');
 const doi = 'https://doi.org/' + paper.doi;
 const aboutURL = origin + '/about/';
 const articleID = aboutURL + '#paper';
@@ -222,6 +223,16 @@ function render(path) {
     $('datasets').hidden = false;
     $('datasets').innerHTML = results(api, w.modelResults);
     doc.querySelector('.finding').after($('datasets'));
+    if (cardIndex) {
+      const card = cardIndex[n-1];
+      if (card.url !== origin + path || !card.alt.startsWith($('heading').textContent))
+        throw Error('Guideline changed. Run npm run cards to refresh previews.');
+      const bytes = readFileSync(join(root, 'assets', card.file));
+      const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+      const image = origin + '/assets/' + card.file + '?v=' + hash;
+      for (const tag of doc.querySelectorAll('[property="og:image"], [name="twitter:image"]')) tag.content = image;
+      for (const tag of doc.querySelectorAll('[property="og:image:alt"], [name="twitter:image:alt"]')) tag.content = card.alt;
+    }
     metadata(doc, path, paper.guidelines[n-1][0] + ' · ' + brand, $('lead').textContent,
       {'@type': 'LearningResource', name: $('heading').textContent, description: $('result').textContent,
        url: origin + path, inLanguage: 'en', isBasedOn: {'@id': articleID}});

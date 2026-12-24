@@ -1,0 +1,68 @@
+[
+  {
+    "number": 1,
+    "alt": "Use personas or relevant needs to support problem detection on user-dependent tasks. Error rates were 31% with neutral prompts, 28% with a persona and 28% with a relevant need.",
+    "url": "https://llm-persona.github.io/guidelines/detecting-user-specific-problems/",
+    "file": "share-g01.png"
+  },
+  {
+    "number": 2,
+    "alt": "Expect more false positives when using persona or need-based prompting. Compared with neutral prompts, persona prompts lowered the miss rate by 28% and raised the false alarm rate by 18.6%.",
+    "url": "https://llm-persona.github.io/guidelines/persona-prompting-false-positives/",
+    "file": "share-g02.png"
+  },
+  {
+    "number": 3,
+    "alt": "Avoid prompting with irrelevant needs. In the shopping task, the error rate was 17.6% with a need to avoid manipulation and 22.8% with an unrelated need for color-accessible figures.",
+    "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/",
+    "file": "share-g03.png"
+  },
+  {
+    "number": 4,
+    "alt": "Use past ratings to correct predicted rating levels. On a 100-point scale, image rating error fell from 32.1 for neutral prompting to 23.6, 22.2 and 21.8 after calibration with 1, 5 and 12 past ratings.",
+    "url": "https://llm-persona.github.io/guidelines/personal-rating-calibration/",
+    "file": "share-g04.png"
+  },
+  {
+    "number": 5,
+    "alt": "Consider few-shot prompting when rating accuracy is the priority on text tasks, but weigh the risk of increased ranking error. On text tasks, 12 examples lowered rating error by about 22% and raised ranking error by about 20% relative to neutral prompting.",
+    "url": "https://llm-persona.github.io/guidelines/few-shot-rating-history/",
+    "file": "share-g05.png"
+  },
+  {
+    "number": 6,
+    "alt": "Avoid assuming personal history improves prediction of a person’s ranking preferences. On image tasks, pairwise ranking error was 42.4% for neutral prompting and remained 42.4% with calibration using 1, 5 or 12 past ratings.",
+    "url": "https://llm-persona.github.io/guidelines/predicting-personal-preferences/",
+    "file": "share-g06.png"
+  },
+  {
+    "number": 7,
+    "alt": "Avoid inferring rationales of history ratings using LLMs to predict new items. Adding LLM explanations to the same five past ratings gave no significant gain in rating or ranking accuracy on text or image tasks.",
+    "url": "https://llm-persona.github.io/guidelines/inferred-rating-rationales/",
+    "file": "share-g07.png"
+  },
+  {
+    "number": 8,
+    "alt": "Use observed human ratings to correct predicted population rating distributions. Compared with direct prompting, calibration lowered distribution error by 23.8% on text tasks and 41.4% on image tasks.",
+    "url": "https://llm-persona.github.io/guidelines/calibrating-llm-distributions/",
+    "file": "share-g08.png"
+  },
+  {
+    "number": 9,
+    "alt": "Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas. A ten-member panel had the precision of approximately 1.36 independent predictions on text tasks and 1.21 on image tasks.",
+    "url": "https://llm-persona.github.io/guidelines/independent-llm-panelists/",
+    "file": "share-g09.png"
+  },
+  {
+    "number": 10,
+    "alt": "Avoid inferring disagreement from simulated rating distributions. For image tasks, model–human rank correlation was 0.46 for mean ratings and −0.03 for disagreement.",
+    "url": "https://llm-persona.github.io/guidelines/predicting-human-disagreement/",
+    "file": "share-g10.png"
+  },
+  {
+    "number": 11,
+    "alt": "Avoid using model rankings to model human ratings of text items. Model rankings correlated with mean human ratings at 0.46 on image tasks and only 0.05 on text tasks.",
+    "url": "https://llm-persona.github.io/guidelines/ranking-text-items/",
+    "file": "share-g11.png"
+  }
+]
