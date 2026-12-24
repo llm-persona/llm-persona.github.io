@@ -3,15 +3,18 @@
   "authors": [
     [
       "Mingyuan Zhong",
-      "0000-0003-3184-759X"
+      "0000-0003-3184-759X",
+      "https://jszh.github.io/"
     ],
     [
       "James Fogarty",
-      "0000-0001-9194-934X"
+      "0000-0001-9194-934X",
+      "https://homes.cs.washington.edu/~jfogarty/"
     ],
     [
       "Jacob O. Wobbrock",
-      "0000-0003-3675-5491"
+      "0000-0003-3675-5491",
+      "https://faculty.washington.edu/wobbrock/"
     ]
   ],
   "institution": "University of Washington",

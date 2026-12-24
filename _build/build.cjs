@@ -33,13 +33,13 @@ const bib = `@inproceedings{Zhong${paper.year}Personas,
 }`;
 const safe = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const json = value => JSON.stringify(value).replaceAll('<', '\\u003c');
-const authorLinks = paper.authors.map(([name, id]) => `<a href="https://orcid.org/${id}">${name}</a>`);
+const authorLinks = paper.authors.map(([name, , url]) => `<a href="${safe(url)}">${safe(name)}</a>`);
 const byline = `${authorLinks[0]}, ${authorLinks[1]}, and ${authorLinks[2]}`;
 const article = {
   '@type': 'ScholarlyArticle', '@id': articleID, url: aboutURL, name: paper.title,
   headline: paper.title, abstract: paper.abstract, inLanguage: 'en', keywords: paper.keywords,
-  author: paper.authors.map(([name, id]) => ({
-    '@type': 'Person', name, sameAs: 'https://orcid.org/' + id,
+  author: paper.authors.map(([name, id, url]) => ({
+    '@type': 'Person', name, url, sameAs: 'https://orcid.org/' + id,
     affiliation: { '@type': 'Organization', name: paper.institution },
   })),
   isPartOf: { '@type': 'Book', name: paper.venue, isbn: paper.isbn, datePublished: paper.year },
@@ -147,6 +147,7 @@ function results({dataGroups, groupData, catalog, cellText}, modelResults) {
 
 const template = read('_build/template.html')
   .replaceAll('{{paperURL}}', safe(paper.paperURL))
+  .replace('{{byline}}', byline)
   .replace('<!-- Paper citation -->', citationHTML);
 const scripts = ['guide.js','data.js','datasets.js','methods.js','model-data.js'];
 const version = name => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);

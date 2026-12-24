@@ -47,6 +47,9 @@ for (const url of routes) {
     assert.equal(page.mainEntity['@type'], 'ScholarlyArticle');
     assert.equal(doc.querySelector('[name=citation_title]').content, paper.title);
     assert.deepEqual([...doc.querySelectorAll('[name=citation_author]')].map(el => el.content), paper.authors.map(a => a[0]));
+    assert.deepEqual([...doc.querySelectorAll('.authors a')].map(a => [a.textContent, a.href]),
+      paper.authors.map(([name, , url]) => [name, url]));
+    assert.equal(doc.querySelector('a[href*="orcid.org"]'), null);
     assert.equal(doc.querySelector('[name=citation_doi]').content, paper.doi);
     assert.equal(page.mainEntity.abstract, paper.abstract);
     assert.equal(doc.querySelector('.venue'), null);
