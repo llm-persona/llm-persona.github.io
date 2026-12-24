@@ -5,7 +5,7 @@
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.setAttribute('aria-label', 'Share guideline');
   trigger.innerHTML = icon('share-2', 18) + '<span>Share</span>';
-  $('prev').before(trigger);
+  $('number').after(trigger);
 
   const formats = [
     ['Wide', 'wide'],

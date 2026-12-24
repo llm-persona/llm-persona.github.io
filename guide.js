@@ -297,6 +297,7 @@ function scenario(id) {
 let changeMode = true;
 const exampleState = new Map();
 let g = 1;
+let inExamples = false;
 let inDatasets = false;
 let inModels = false;
 // The standalone download uses hash routes. Hosted pages have permanent paths.
@@ -306,6 +307,7 @@ function guidelineURL(n, view = '') {
   return paths ? paths[n] + (view ? '#' + view.slice(1) : '') : '#g' + n + view;
 }
 const resultPath = () => (inModels ? '/models' : '/datasets');
+const currentPath = () => (inDatasets ? resultPath() : inExamples ? '/examples' : '');
 const pct = (n) => (n === 0 ? '0%' : n.toFixed(n < 1 ? 2 : 1) + '%');
 const lengths = [1, 5, 12];
 const errors = ['Rating error', 'Ranking error'];
@@ -429,7 +431,7 @@ function navigationIndex(key, index, length, backward, forward) {
 const pageSize = 3;
 const pagedExamples = matchMedia('(max-width: 900px), (max-width: 960px) and (max-height: 500px)');
 pagedExamples.addEventListener('change', () => {
-  if (dataReady && $('guide') && !$('guide').hidden && !inDatasets) comparisonTable(dataGroups());
+  if (dataReady && $('guide') && !$('guide').hidden && inExamples) comparisonTable(dataGroups());
 });
 
 function examplePage(ids, current, refresh) {
@@ -747,27 +749,29 @@ function showGuideline() {
   if (!paths) document.title = short + (inDatasets ? view : '') + ' · LLM Persona Guide';
   const base = guidelineURL(g);
   $('overview-link').href = base + (paths ? '#overview' : '');
+  $('examples-link').href = guidelineURL(g, '/examples');
   $('dataset-link').href = guidelineURL(g, resultPath());
-  if (paths) {
-    const viewPath = inDatasets ? resultPath() : '';
-    $('prev').href = guidelineURL(g === 1 ? 11 : g - 1, viewPath);
-    $('next').href = $('continue').href = guidelineURL(g === 11 ? 1 : g + 1, viewPath);
-  }
+  if (paths) $('continue').href = guidelineURL(g === 11 ? 1 : g + 1, currentPath());
   $('dataset-link').firstChild.textContent = inModels ? 'Model results ' : 'Dataset results ';
-  $('overview-link').setAttribute('aria-current', inDatasets ? 'false' : 'page');
-  $('dataset-link').setAttribute('aria-current', inDatasets ? 'page' : 'false');
-  $('overview').hidden = inDatasets;
+  const overview = !inExamples && !inDatasets;
+  for (const [id, active] of [['overview', overview], ['examples', inExamples], ['dataset', inDatasets]]) {
+    const link = $(id + '-link');
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  $('overview').hidden = $('overview-methods').hidden = !overview;
+  $('examples').hidden = !inExamples;
   $('datasets').hidden = !inDatasets;
+  if (overview && window.guideOverviews) {
+    $('overview').innerHTML = window.guideOverviews[g].figures;
+    $('overview-methods').innerHTML = window.guideOverviews[g].methods;
+  }
   document.body.classList.toggle('browsing', inDatasets);
   document.querySelector('.explore').href = base;
   document
     .querySelectorAll('#contents a')
-    .forEach((a, i) => (a.href = guidelineURL(i + 1, inDatasets ? resultPath() : '')));
-  $('number').textContent = 'Guideline ' + String(g).padStart(2, '0') + ' of 11';
-  $('ticks').innerHTML = lessons
-    .slice(1)
-    .map((_, i) => `<i class="${i < g ? 'on' : ''}"></i>`)
-    .join('');
+    .forEach((a, i) => (a.href = guidelineURL(i + 1, currentPath())));
+  $('number').textContent = 'G' + g;
   $('contents')
     .querySelectorAll('a')
     .forEach((a, i) =>
@@ -787,7 +791,7 @@ function showResults(selected) {
     ? new Set(window.modelResults?.[groups[0].title.split(' ')[0]]?.map((row) => row.name)).size || ''
     : groups.flatMap((section) => section.ids).length;
   if (inDatasets) datasetList(groups, selected);
-  else {
+  else if (inExamples) {
     $('method-summary').innerHTML = methodSummary(g);
     comparisonTable(groups);
   }
@@ -855,28 +859,37 @@ document.addEventListener('DOMContentLoaded', () => {
   dataReady = true;
   document.documentElement.classList.remove('loading-results');
   if (pageNumber) {
-    // In the interactive layout the two views share the same position.
-    $('overview').before($('datasets'));
+    $('overview').after($('examples'), $('datasets'));
+    // Switching views in place keeps the tabs under the reader's pointer.
+    document.querySelector('.views').addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (link.hash === location.hash) return;
+      history.pushState(null, '', link.href);
+      readHash(true);
+    });
     readHash();
   } else {
     populateResults();
   }
   document.documentElement.classList.remove('static-view');
 });
-function readHash() {
+function readHash(keepPosition = false) {
   if (pageNumber) {
     const match = location.hash.match(/^#(models|datasets)(?:\/([a-z0-9_-]+))?$/);
     g = pageNumber;
+    inExamples = location.hash === '#examples';
     inDatasets = !!match;
     if (match) inModels = match[1] === 'models';
     selectedDataset = match?.[2];
     if ($('method-dialog').open) $('method-dialog').close();
     showGuideline();
-    if (!populateResults() && (match || location.hash === '#overview')) window.scrollTo(0, 0);
+    if (!populateResults() && !keepPosition && (match || inExamples || location.hash === '#overview')) window.scrollTo(0, 0);
     return;
   }
   if ($('method-dialog').open) $('method-dialog').close();
-  const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?|(\/models))?$/);
+  const route = location.hash.match(/^#g([1-9]|1[01])(?:(\/datasets)(?:\/([a-z0-9_-]+))?|(\/models)|(\/examples))?$/);
   const library = location.hash === '#datasets';
   const home = !route && !library;
   $('home').hidden = !home;
@@ -906,6 +919,7 @@ function readHash() {
     return;
   }
   g = Number(route[1]);
+  inExamples = Boolean(route[5]);
   inDatasets = Boolean(route[2] || route[4]);
   if (inDatasets) inModels = Boolean(route[4]);
   selectedDataset = route[3];
@@ -913,7 +927,7 @@ function readHash() {
   if (!$('choose').options.length) initNavigation();
   showGuideline();
   if (populateResults()) return;
-  if (!['choose', 'prev', 'next', 'overview-link', 'dataset-link'].includes(origin.id)) {
+  if (!['choose', 'overview-link', 'examples-link', 'dataset-link'].includes(origin.id)) {
     $('lesson').focus({ preventScroll: true });
   } else {
     $('live').textContent = document.title + '. ' + $('heading').textContent;
@@ -921,15 +935,14 @@ function readHash() {
   window.scrollTo(0, 0);
 }
 function go(n) {
-  if (paths) return location.assign(guidelineURL(n, inDatasets ? resultPath() : ''));
-  const hash = '#g' + (((n + 10) % 11) + 1) + (inDatasets ? resultPath() : '');
+  if (paths) return location.assign(guidelineURL(n, currentPath()));
+  const hash = '#g' + (((n + 10) % 11) + 1) + currentPath();
   if (hash === location.hash) readHash();
   else location.hash = hash;
 }
 if ($('choose')) $('choose').onchange = (e) => go(Number(e.target.value));
 if (!paths) {
-  $('prev').onclick = () => go(g - 1);
-  $('next').onclick = $('continue').onclick = () => go(g + 1);
+  $('continue').onclick = () => go(g + 1);
   $('about').onclick = () => $('study').showModal();
 }
 $('lesson')?.addEventListener('click', (e) => {
@@ -941,7 +954,7 @@ for (const dialog of document.querySelectorAll('dialog'))
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
       dialog.close();
   };
-if (!paths || pageNumber) window.addEventListener('hashchange', readHash);
+if (!paths || pageNumber) window.addEventListener('hashchange', () => readHash());
 if (!paths) {
   document.documentElement.classList.add('loading-results');
   readHash();

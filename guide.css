@@ -52,7 +52,7 @@
   letter-spacing: 0.01em;
 }
 .group a:hover,
-.arrows :is(button, a):hover,
+#share-open:hover,
 form button:hover {
   background: #f0f5f4;
   color: var(--teal);
@@ -81,32 +81,13 @@ article {
 article:focus {
   outline: none;
 }
-.progress {
-  gap: 18px;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-  font-weight: 720;
-  font-size: 0.81rem;
+#number {
   color: var(--teal);
+  font-size: 1.24rem;
+  font-weight: 720;
+  letter-spacing: -.025em;
 }
-#ticks {
-  display: flex;
-  gap: 4px;
-}
-#ticks i {
-  display: block;
-  width: 13px;
-  height: 4px;
-  background: var(--line);
-  border-radius: 8px;
-}
-#ticks .on {
-  background: #297778;
-}
-.arrows {
-  gap: 10px;
-}
-.arrows :is(button, a),
+#share-open,
 form button {
   height: 39px;
   width: 39px;
@@ -295,19 +276,6 @@ form button {
   article {
     padding-top: 15px;
   }
-  .progress {
-    font-size: 0.77rem;
-    gap: 12px;
-  }
-  #ticks {
-    gap: 3px;
-  }
-  #ticks i {
-    width: 7px;
-  }
-  .arrows {
-    gap: 6px;
-  }
   h2,
   #heading {
     font-size: 2rem;
@@ -316,7 +284,7 @@ form button {
   #lead {
     font-size: 1.04rem;
   }
-  .arrows :is(button, a) {
+  #share-open {
     width: 44px;
     height: 44px;
   }
@@ -328,9 +296,6 @@ form button {
   }
 }
 @media (max-width: 470px) {
-  #ticks {
-    display: none;
-  }
   .finding > span {
     display: none;
   }
@@ -849,7 +814,7 @@ figcaption {
     column-gap: 9px;
   }
 }
-/* Each guideline has a short overview and a full results view. */
+/* Guideline views */
 [hidden] {
   display: none !important;
 }
@@ -889,7 +854,7 @@ figcaption {
   padding: 1px 9px;
   border-radius: 20px;
 }
-.views + .card,
+#examples,
 #overview {
   margin-top: 20px;
 }
@@ -972,7 +937,7 @@ figcaption {
 }
 @media (max-width: 480px) {
   .views {
-    gap: 17px;
+    gap: clamp(10px, 3.5vw, 17px);
   }
   .views a {
     font-size: 0.97rem;
@@ -2398,10 +2363,6 @@ figcaption {
 }
 
 /* Permanent pages retain the paper's typography and colors. */
-.arrows a {
-  display: flex;
-  align-items: center;
-}
 .hero p a:hover,
 .paper-citation a,
 .study-page a {
@@ -2693,7 +2654,6 @@ figcaption {
 #save-card:hover { background: #104c4d; }
 #save-card:not([href]) { opacity: .55; cursor: default; }
 @media (max-width: 570px) {
-  #ticks { display: none; }
   .share-preview[data-format="wide"] { height: min(44dvh, calc((94vw - 32px) * .525)); }
   .share-preview[data-format="square"] { height: min(58dvh, 94vw - 32px); }
   .share-actions > * { gap: 5px; font-size: .95rem; }
@@ -2711,4 +2671,154 @@ figcaption {
   .share-preview { margin-top: 12px; }
   #share-dialog .share-status { margin: 6px 0; }
   #share-title { margin-bottom: 8px; }
+}
+
+/* The Overview reuses the wide and portrait SVG plots from the sharing cards. */
+#overview, #overview-methods { container-type: inline-size; }
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.metric-grid figure {
+  text-align: left;
+  border: 1px solid #d5dfdb;
+  border-radius: 15px;
+  padding: 18px 20px;
+}
+.metric-grid .main-metric {
+  grid-column: 1 / -1;
+  background: var(--bg);
+  padding: 20px 24px;
+}
+.metric-grid figcaption, #overview-methods-title {
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 670;
+  letter-spacing: -.015em;
+  line-height: 1.3;
+  text-wrap: pretty;
+  margin: 0;
+}
+.main-metric figcaption {
+  font-size: 1.2rem;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.main-metric figcaption::after {
+  content: '';
+  height: 1px;
+  background: #c6d6cf;
+  flex: 1;
+}
+.main-metric svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--body);
+}
+.main-metric .compact { display: none; }
+/* Make room between the two lines in each shopping prompt label. */
+.metric-grid[data-guideline="3"] .broad text[x="0"][font-weight="665"] { transform: translateY(-4px); }
+.metric-grid[data-guideline="3"] .broad text[x="0"][font-weight="540"] { transform: translateY(3px); }
+.metric figcaption span {
+  display: block;
+  margin-top: 4px;
+  font-size: .99rem;
+  font-weight: 450;
+  letter-spacing: normal;
+  color: var(--gray);
+}
+.metric ul {
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: fit-content(53%) minmax(36px, 1fr) max-content;
+  gap: 10px 14px;
+}
+.metric li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--text);
+  font-weight: 510;
+}
+.metric li strong {
+  text-align: right;
+  font-size: 1.05rem;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.metric-track {
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  position: relative;
+  color: var(--teal);
+}
+.metric-track.base { color: #647672; }
+.metric-track.orange { color: #ae6025; }
+.metric-track.muted { color: #799e97; }
+.metric-track i {
+  display: block;
+  position: relative;
+  background: currentColor;
+  height: 100%;
+  border-radius: inherit;
+}
+.metric-track i::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rank-metric .metric-track { background: #e9efed; }
+.rank-metric .metric-track::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  height: 16px;
+  border-left: 1px solid #829992;
+}
+.rank-metric .metric-track i { left: 50%; }
+#overview-methods {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+@container (max-width: 685px) {
+  .metric-grid { grid-template-columns: minmax(0, 1fr); }
+  .metric-grid figure { padding: 17px; }
+  .metric ul { column-gap: 11px; }
+}
+@container (max-width: 525px) {
+  .main-metric .broad, .main-metric figcaption::after { display: none; }
+  .main-metric .compact { display: block; }
+  .main-metric figcaption { font-size: 1.11rem; }
+}
+@container (max-width: 350px) {
+  .metric-grid figure { padding: 14px; }
+  .metric ul { column-gap: 9px; }
+  .metric-grid[data-guideline="7"] ul {
+    grid-template-columns: max-content minmax(28px, 1fr) max-content;
+  }
+  .metric-grid[data-guideline="7"] li { font-size: .94rem; }
+  #overview-methods .method-heading { gap: 8px; }
+  #overview-methods .learn-methods { padding-inline: 8px; }
+}
+@media (max-width: 380px) {
+  #dataset-count { display: none; }
+  .views { justify-content: space-between; gap: 6px; }
+  .views a { font-size: .94rem; }
 }

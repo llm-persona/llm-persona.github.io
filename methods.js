@@ -6,6 +6,7 @@ const methodNotes = {
   relevant: ['Relevant need', 'We describe a need derived from the task’s requirements.'],
   unrelated: ['Unrelated need', 'We give the model a need from another dataset in a different area.'],
   rating: ['Neutral', 'We ask the model to estimate a rating without any information about the person.'],
+  population: ['Population only', 'We use other people’s ratings to correct the neutral prediction before using any of the person’s own ratings.'],
   history: [
     'Calibrated history',
     'We correct the neutral prediction using other people’s ratings, then adjust it using the person’s own rating history.',
@@ -47,7 +48,12 @@ const methodNotes = {
 function methodKeys(n, context) {
   // Both result groupings share the primary comparisons. Learn more covers the expanded rows.
   const detailed = context === 'details';
-  if (context === 'results') {
+  if (context === 'overview') {
+    if (n === 4) return ['rating', 'population', 'history'];
+    if (n === 6) return ['rating', 'history', 'few'];
+    if (n === 8) return ['direct', 'profiles', 'calibrated'];
+  }
+  if (context === 'results' || context === 'overview') {
     if (n <= 2) return ['neutral', 'persona', 'relevant'];
     if (n === 3) return ['neutral', 'relevant', 'unrelated'];
     if (n === 5) return ['rating', 'few', 'baseline'];

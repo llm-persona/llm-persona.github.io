@@ -12,6 +12,12 @@ Edit `template.html` for the shared layout, `publication.json` for paper informa
 
 The tests load the generated files with scripts disabled and check internal links, metadata, citation fields, and the presence of results on every guideline.
 
+## Guideline overviews
+
+The Overview tab is the default view. Use `#examples`, `#datasets` or `#models` to link to other views. Each static page also contains one example and its results tables for readers without JavaScript.
+
+`overview.cjs` reuses the wide and portrait SVG plots from `cards.cjs` and adds two comparisons per guideline. E1, E2 and E5 use the dataset averages in `data.js`. E3, E4 and E6 use the paper tables identified in the source. Keep the corresponding rows in `methods.js` in sync with the displayed comparisons.
+
 ## Sharing cards
 
 Run `npm run cards` after editing a guideline or its evidence. This refreshes the 33 PNGs (wide 1200 × 630, square 1080 × 1080, and 9:16 at 1080 × 1920), their alternative text and the Open Graph and Twitter metadata. Commit the generated `card-index.json`, PNGs, and pages. The ordinary build requires no browser. The card renderer uses local Chrome on macOS, or set `CHROME_PATH` to a Chrome or Chromium executable elsewhere. Set `CARD_EXPORT_DIR` to an absolute directory to export all three sets, preview sheets and alternative text.

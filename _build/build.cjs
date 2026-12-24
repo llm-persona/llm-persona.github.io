@@ -5,6 +5,8 @@ const { runInContext } = require('node:vm');
 const { createHash } = require('node:crypto');
 const { JSDOM } = require('jsdom');
 const paper = require('./publication.json');
+const overview = require('./overview.cjs');
+const offlineOverviews = {};
 const root = join(__dirname, '..');
 const read = file => readFileSync(join(root, file), 'utf8');
 function write(file, text) {
@@ -157,7 +159,7 @@ function render(path) {
   const run = text => runInContext(text, dom.getInternalVMContext());
   for (const name of scripts) run(read(name));
   doc.dispatchEvent(new w.Event('DOMContentLoaded'));
-  const api = run('({ lessons, catalog, dataGroups, groupData, cellText })');
+  const api = run('({ lessons, catalog, dataGroups, groupData, cellText, methodList, learnButton })');
   if (api.lessons.length !== paths.length) throw Error('Missing guideline route');
   const css = doc.querySelector('link[rel=stylesheet]');
   if (path !== '/') doc.head.append(css);
@@ -196,7 +198,7 @@ function render(path) {
       setup.textContent = `
         // Preserve links shared before the guide had separate pages.
         function followOldLink() {
-          const match = location.hash.match(/^#g([1-9]|1[01])(?:\\/(datasets(?:\\/[a-z0-9_-]+)?|models))?$/);
+          const match = location.hash.match(/^#g([1-9]|1[01])(?:\\/(datasets(?:\\/[a-z0-9_-]+)?|models|examples))?$/);
           if (match) location.replace(${json(paths)}[match[1]] + location.search + (match[2] ? '#' + match[2] : ''));
           else if (location.hash === '#datasets') location.replace('/datasets/' + location.search);
         }
@@ -209,11 +211,18 @@ function render(path) {
     $('guide').querySelector('h1').remove();
     $('heading').outerHTML = `<h1 id="heading">${$('heading').innerHTML}</h1>`;
     $('choose').selectedOptions[0].setAttribute('selected','');
-    link($('prev'), paths[n-1 || 11]);
-    link($('next'), paths[n+1] || paths[1]);
     link($('continue'), paths[n+1] || paths[1]);
     $('overview-link').href = '#overview';
+    $('examples-link').href = '#examples';
     $('dataset-link').href = '#datasets';
+    const figures = overview(n, $('heading').textContent);
+    const methods = `<div class="method-heading"><h3 id="overview-methods-title">${n >= 10 ? 'What we compared' : 'Methods compared'}</h3>${api.learnButton()}</div>${api.methodList(n, 'overview')}`;
+    $('overview').innerHTML = figures;
+    $('overview-methods').innerHTML = methods;
+    offlineOverviews[n] = {figures, methods};
+    // Keep an example and the complete results available without client-side scripts.
+    $('examples').hidden = false;
+    run("document.getElementById('method-summary').innerHTML = methodSummary(g); comparisonTable(dataGroups())");
     // The full chooser is installed only after the comparison handlers are ready.
     doc.querySelectorAll('#example-rows [aria-pressed=false]').forEach(el => el.remove());
     $('example-panel').removeAttribute('role');
@@ -222,7 +231,7 @@ function render(path) {
     featured.disabled = true;
     $('datasets').hidden = false;
     $('datasets').innerHTML = results(api, w.modelResults);
-    doc.querySelector('.finding').after($('datasets'));
+    $('overview-methods').after($('examples'));
     if (cardIndex) {
       const card = cardIndex[n-1];
       if (card.url !== origin + path || !card.alt.startsWith($('heading').textContent))
@@ -291,5 +300,7 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${routes.map(path => `  <url><loc>${origin + path}</loc></url>`).join('\n')}
 </urlset>
 `);
-if (process.argv.includes('--print-template')) process.stdout.write(template);
+if (process.argv.includes('--print-template')) {
+  process.stdout.write(template.replace('</body>', () => `<script>window.guideOverviews = ${json(offlineOverviews)};</script></body>`));
+}
 else console.log('Generated ' + routes.length + ' pages, citation, robots.txt and sitemap.');

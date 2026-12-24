@@ -63,6 +63,20 @@ for (const url of routes) {
         assert.ok(el?.textContent.trim() && !el.closest('[hidden]'), pathname + selector);
       }
       assert.equal(page.mainEntity.description, doc.querySelector('#result').textContent);
+      assert.equal(doc.querySelector('#number').textContent, 'G' + doc.documentElement.dataset.guideline);
+      assert.equal(doc.querySelector('#prev,#next,#ticks'), null);
+      assert.equal(doc.querySelector('.views [aria-current=page]').id, 'overview-link');
+      assert.deepEqual([...doc.querySelectorAll('.views a')].map(a => a.hash), ['#overview','#examples','#datasets']);
+      assert.equal(doc.querySelectorAll('#overview figure').length, 3);
+      assert.equal(doc.querySelectorAll('#overview .main-metric .chart').length, 2);
+      assert.ok(doc.querySelectorAll('#overview-methods dt').length >= 2);
+      for (const chart of doc.querySelectorAll('#overview .metric')) {
+        assert.ok(chart.querySelectorAll('li').length >= 2);
+        for (const row of chart.querySelectorAll('li')) {
+          assert.ok(row.querySelector('strong').textContent.trim());
+          assert.ok(parseFloat(row.querySelector('i').style.width) <= 100);
+        }
+      }
       const meta = selector => {
         assert.equal(doc.querySelectorAll(selector).length, 1);
         return doc.querySelector(selector).content;
@@ -73,6 +87,7 @@ for (const url of routes) {
       const alt = meta('[property="og:image:alt"]');
       assert.equal(meta('[name="twitter:image:alt"]'), alt);
       assert.ok(alt.startsWith(doc.querySelector('#heading').textContent));
+      assert.equal(alt, doc.querySelector('#heading').textContent + ' ' + doc.querySelector('#overview .main-metric .sr').textContent);
       assert.ok(doc.querySelector('script[defer][src^="/share.js?"]'));
       const cards = JSON.parse(doc.querySelector('script:not([src])').textContent.split('window.guideCards = ')[1].slice(0,-1));
       const card = cards[doc.documentElement.dataset.guideline];

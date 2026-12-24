@@ -157,8 +157,6 @@
       .top nav,
       .paper,
       .line,
-      .arrows,
-      .progress,
       .group h3,
       .group a,
       button,
@@ -550,20 +548,17 @@
         </nav>
         <article id="lesson" tabindex="-1" aria-labelledby="heading">
           <div class="line">
-            <div class="progress"><span id="number"></span><span id="ticks" aria-hidden="true"></span></div>
-            <div class="arrows">
-              <button aria-label="Previous guideline" id="prev" data-icon="arrow-left"></button
-              ><button aria-label="Next guideline" id="next" data-icon="arrow-right"></button>
-            </div>
+            <span id="number"></span>
           </div>
           <h2 id="heading"></h2>
           <p id="lead"></p>
           <div class="views" role="navigation" aria-label="Guideline views">
-            <a id="overview-link">Examples</a>
+            <a id="overview-link">Overview</a>
+            <a id="examples-link">Examples</a>
             <a id="dataset-link">Dataset results <span id="dataset-count"></span></a>
           </div>
-          <section id="datasets" aria-labelledby="ds-title" hidden></section>
-          <section id="overview" class="card" aria-labelledby="measure">
+          <section id="overview" aria-label="Overview"></section>
+          <section id="examples" class="card" aria-labelledby="measure">
             <div id="experiment-tabs" role="tablist" aria-label="Experiment" hidden></div>
             <div id="example-panel">
               <div class="cardtop">
@@ -607,6 +602,8 @@
               <p id="result"></p>
             </div>
           </div>
+          <section id="overview-methods" aria-labelledby="overview-methods-title"></section>
+          <section id="datasets" aria-labelledby="ds-title" hidden></section>
           <div class="bottom"><button id="continue"></button></div>
         </article>
       </div>

@@ -27,8 +27,8 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
     <link rel="manifest" href="/site.webmanifest">
 
-    <script defer="" src="/guide.js?v=cc44e8c88a" fetchpriority="high"></script>
-    <link rel="preload" href="/guide.css?v=5fbfd2ac7b" as="style">
+    <script defer="" src="/guide.js?v=611a093e70" fetchpriority="high"></script>
+    <link rel="preload" href="/guide.css?v=fdb5ebec2e" as="style">
     <script>window.guidePaths = [null,"/guidelines/detecting-user-specific-problems/","/guidelines/persona-prompting-false-positives/","/guidelines/irrelevant-user-needs/","/guidelines/personal-rating-calibration/","/guidelines/few-shot-rating-history/","/guidelines/predicting-personal-preferences/","/guidelines/inferred-rating-rationales/","/guidelines/calibrating-llm-distributions/","/guidelines/independent-llm-panelists/","/guidelines/predicting-human-disagreement/","/guidelines/ranking-text-items/"];
 window.guideCards = {"9":{"url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/","alt":"Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas. A ten-member panel had the precision of approximately 1.36 independent predictions on text tasks and 1.21 on image tasks.","images":["/assets/share-g09.png?v=747739ca6e","/assets/share-g09-square.png?v=70720d0f97","/assets/share-g09-9x16.png?v=5d3de2a9b5"]}};</script>
     <!-- Base, navigation and hero styles paint independently of the interactive guide. -->
@@ -150,8 +150,6 @@ window.guideCards = {"9":{"url":"https://llm-persona.github.io/guidelines/indepe
       .top nav,
       .paper,
       .line,
-      .arrows,
-      .progress,
       .group h3,
       .group a,
       button,
@@ -451,8 +449,8 @@ window.guideCards = {"9":{"url":"https://llm-persona.github.io/guidelines/indepe
     </style>
     <script defer="" src="/data.js?v=54def024e9"></script>
     <script defer="" src="/datasets.js?v=67b3428b28"></script>
-    <script defer="" src="/methods.js?v=3ed05c157d"></script>
-  <link rel="stylesheet" href="/guide.css?v=5fbfd2ac7b"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://llm-persona.github.io/#site","name":"LLM Persona Guide","url":"https://llm-persona.github.io/"},{"@type":"WebPage","@id":"https://llm-persona.github.io/guidelines/independent-llm-panelists/#page","url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/","name":"Are different LLM personas independent synthetic participants? · LLM Persona Guide","description":"A variety of persona descriptions is not the same as human participants. Simulated panels can support exploration, but their members should not substitute for human participants.","inLanguage":"en","isPartOf":{"@id":"https://llm-persona.github.io/#site"},"mainEntity":{"@type":"LearningResource","name":"Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas.","description":"The tested panel members shared prediction errors. Ten members provided the precision of only 1.36 effective predictions on text and 1.21 on images. No model showed a significant improvement from either single-rating or range panels over direct prompting.","url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/","inLanguage":"en","isBasedOn":{"@id":"https://llm-persona.github.io/about/#paper"}},"isBasedOn":{"@type":"ScholarlyArticle","@id":"https://llm-persona.github.io/about/#paper","name":"Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets","url":"https://llm-persona.github.io/about/"}}]}</script></head>
+    <script defer="" src="/methods.js?v=f0a2478963"></script>
+  <link rel="stylesheet" href="/guide.css?v=fdb5ebec2e"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://llm-persona.github.io/#site","name":"LLM Persona Guide","url":"https://llm-persona.github.io/"},{"@type":"WebPage","@id":"https://llm-persona.github.io/guidelines/independent-llm-panelists/#page","url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/","name":"Are different LLM personas independent synthetic participants? · LLM Persona Guide","description":"A variety of persona descriptions is not the same as human participants. Simulated panels can support exploration, but their members should not substitute for human participants.","inLanguage":"en","isPartOf":{"@id":"https://llm-persona.github.io/#site"},"mainEntity":{"@type":"LearningResource","name":"Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas.","description":"The tested panel members shared prediction errors. Ten members provided the precision of only 1.36 effective predictions on text and 1.21 on images. No model showed a significant improvement from either single-rating or range panels over direct prompting.","url":"https://llm-persona.github.io/guidelines/independent-llm-panelists/","inLanguage":"en","isBasedOn":{"@id":"https://llm-persona.github.io/about/#paper"}},"isBasedOn":{"@type":"ScholarlyArticle","@id":"https://llm-persona.github.io/about/#paper","name":"Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets","url":"https://llm-persona.github.io/about/"}}]}</script></head>
   <body>
     <a class="skip" href="#lesson">Skip to the current guideline</a>
     <header>
@@ -480,19 +478,49 @@ window.guideCards = {"9":{"url":"https://llm-persona.github.io/guidelines/indepe
         </nav>
         <article id="lesson" tabindex="-1" aria-labelledby="heading">
           <div class="line">
-            <div class="progress"><span id="number">Guideline 09 of 11</span><span id="ticks" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></div>
-            <div class="arrows">
-              <a aria-label="Previous guideline" id="prev" data-icon="arrow-left" href="/guidelines/calibrating-llm-distributions/"><svg class="lucide lucide-arrow-left" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a><a aria-label="Next guideline" id="next" data-icon="arrow-right" href="/guidelines/predicting-human-disagreement/"><svg class="lucide lucide-arrow-right" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
-            </div>
+            <span id="number">G9</span>
           </div>
           <h1 id="heading">Avoid treating responses from an LLM-based panel as independent participants, even if they are generated with different personas.</h1>
           <p id="lead">A variety of persona descriptions is not the same as human participants. Simulated panels can support exploration, but their members should not substitute for human participants.</p>
           <div class="views" role="navigation" aria-label="Guideline views">
-            <a id="overview-link" href="#overview" aria-current="page">Examples</a>
-            <a id="dataset-link" href="#datasets" aria-current="false">Dataset results <span id="dataset-count">7</span></a>
+            <a id="overview-link" href="#overview" aria-current="page">Overview</a>
+            <a id="examples-link" href="#examples">Examples</a>
+            <a id="dataset-link" href="#datasets">Dataset results <span id="dataset-count">7</span></a>
           </div>
+          <section id="overview" aria-label="Overview"><div class="metric-grid" data-guideline="9">
+    <figure class="main-metric">
+      <figcaption>Effective panel size with 10 personas</figcaption>
+      <span class="sr">A ten-member panel had the precision of approximately 1.36 independent predictions on text tasks and 1.21 on image tasks.</span>
+      <svg class="chart broad" aria-hidden="true" viewBox="0 0 1080 210" xmlns="http://www.w3.org/2000/svg"><text x="0" y="68" font-size="38" text-anchor="start" fill="#1e3030" font-weight="550" letter-spacing="-0.6839999999999999">Text</text><circle cx="195" cy="55" r="25" fill="#176566"></circle><circle cx="263" cy="55" r="25" fill="#d7e1dc"></circle><path fill="#176566" d="M263 55 v-25 A25 25 0 0 1 282.26283106939474 70.93559974371725Z"></path><circle cx="331" cy="55" r="25" fill="#d7e1dc"></circle><circle cx="399" cy="55" r="25" fill="#d7e1dc"></circle><circle cx="467" cy="55" r="25" fill="#d7e1dc"></circle><circle cx="535" cy="55" r="25" fill="#d7e1dc"></circle><circle cx="603" cy="55" r="25" fill="#d7e1dc"></circle><circle cx="671" cy="55" r="25" fill="#d7e1dc"></circle><circle cx="739" cy="55" r="25" fill="#d7e1dc"></circle><circle cx="807" cy="55" r="25" fill="#d7e1dc"></circle><text x="1075" y="76" font-size="66" text-anchor="end" fill="#176566" font-weight="675" letter-spacing="-1.188">1.36</text><text x="0" y="163" font-size="38" text-anchor="start" fill="#1e3030" font-weight="550" letter-spacing="-0.6839999999999999">Images</text><circle cx="195" cy="150" r="25" fill="#176566"></circle><circle cx="263" cy="150" r="25" fill="#d7e1dc"></circle><path fill="#176566" d="M263 150 v-25 A25 25 0 0 1 287.2145790282158 143.7827528208786Z"></path><circle cx="331" cy="150" r="25" fill="#d7e1dc"></circle><circle cx="399" cy="150" r="25" fill="#d7e1dc"></circle><circle cx="467" cy="150" r="25" fill="#d7e1dc"></circle><circle cx="535" cy="150" r="25" fill="#d7e1dc"></circle><circle cx="603" cy="150" r="25" fill="#d7e1dc"></circle><circle cx="671" cy="150" r="25" fill="#d7e1dc"></circle><circle cx="739" cy="150" r="25" fill="#d7e1dc"></circle><circle cx="807" cy="150" r="25" fill="#d7e1dc"></circle><text x="1075" y="171" font-size="66" text-anchor="end" fill="#176566" font-weight="675" letter-spacing="-1.188">1.21</text></svg>
+      <svg class="chart compact" aria-hidden="true" viewBox="0 0 920 490" xmlns="http://www.w3.org/2000/svg"><text x="0" y="79" font-size="56" text-anchor="start" fill="#1e3030" font-weight="550" letter-spacing="-1.008">Text</text><circle cx="46" cy="172" r="36" fill="#176566"></circle><circle cx="138" cy="172" r="36" fill="#d7e1dc"></circle><path fill="#176566" d="M138 172 v-36 A36 36 0 0 1 165.7384767399284 194.94726363095285Z"></path><circle cx="230" cy="172" r="36" fill="#d7e1dc"></circle><circle cx="322" cy="172" r="36" fill="#d7e1dc"></circle><circle cx="414" cy="172" r="36" fill="#d7e1dc"></circle><circle cx="506" cy="172" r="36" fill="#d7e1dc"></circle><circle cx="598" cy="172" r="36" fill="#d7e1dc"></circle><circle cx="690" cy="172" r="36" fill="#d7e1dc"></circle><circle cx="782" cy="172" r="36" fill="#d7e1dc"></circle><circle cx="874" cy="172" r="36" fill="#d7e1dc"></circle><text x="916" y="79" font-size="82" text-anchor="end" fill="#176566" font-weight="675" letter-spacing="-1.476">1.36</text><text x="0" y="333" font-size="56" text-anchor="start" fill="#1e3030" font-weight="550" letter-spacing="-1.008">Images</text><circle cx="46" cy="426" r="36" fill="#176566"></circle><circle cx="138" cy="426" r="36" fill="#d7e1dc"></circle><path fill="#176566" d="M138 426 v-36 A36 36 0 0 1 172.86899380063073 417.04716406206524Z"></path><circle cx="230" cy="426" r="36" fill="#d7e1dc"></circle><circle cx="322" cy="426" r="36" fill="#d7e1dc"></circle><circle cx="414" cy="426" r="36" fill="#d7e1dc"></circle><circle cx="506" cy="426" r="36" fill="#d7e1dc"></circle><circle cx="598" cy="426" r="36" fill="#d7e1dc"></circle><circle cx="690" cy="426" r="36" fill="#d7e1dc"></circle><circle cx="782" cy="426" r="36" fill="#d7e1dc"></circle><circle cx="874" cy="426" r="36" fill="#d7e1dc"></circle><text x="916" y="333" font-size="82" text-anchor="end" fill="#176566" font-weight="675" letter-spacing="-1.476">1.21</text></svg>
+    </figure>
+    <figure class="metric">
+    <figcaption>Distribution error on text<span>Ranked probability score · Lower is better</span></figcaption><ul><li><span>Direct</span>
+      <span aria-hidden="true" class="metric-track base"><i style="width:56.290%"></i></span>
+      <strong>0.124</strong></li><li><span>Ranges</span>
+      <span aria-hidden="true" class="metric-track muted"><i style="width:69.212%"></i></span>
+      <strong>0.152</strong></li><li><span>Single ratings</span>
+      <span aria-hidden="true" class="metric-track orange"><i style="width:92.489%"></i></span>
+      <strong>0.203</strong></li></ul>
+  </figure><figure class="metric">
+    <figcaption>Distribution error on images<span>Ranked probability score · Lower is better</span></figcaption><ul><li><span>Direct</span>
+      <span aria-hidden="true" class="metric-track base"><i style="width:58.037%"></i></span>
+      <strong>0.128</strong></li><li><span>Ranges</span>
+      <span aria-hidden="true" class="metric-track muted"><i style="width:61.982%"></i></span>
+      <strong>0.136</strong></li><li><span>Single ratings</span>
+      <span aria-hidden="true" class="metric-track orange"><i style="width:86.384%"></i></span>
+      <strong>0.190</strong></li></ul>
+  </figure>
+  </div></section>
 
-          <section id="overview" class="card" aria-labelledby="measure">
+          <div class="finding">
+            <span data-icon="chart-column"><svg class="lucide lucide-chart-column" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg></span>
+            <div>
+              <h3>Key Findings <span id="experiment">E5</span></h3>
+              <p id="result">The tested panel members shared prediction errors. Ten members provided the precision of only 1.36 effective predictions on text and 1.21 on images. No model showed a significant improvement from either single-rating or range panels over direct prompting.</p>
+            </div>
+          </div>
+          <section id="overview-methods" aria-labelledby="overview-methods-title"><div class="method-heading"><h3 id="overview-methods-title">Methods compared</h3><button class="learn-methods" aria-haspopup="dialog" aria-controls="method-dialog">Learn more <svg class="lucide lucide-book-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg></button></div><dl class="method-list"><div><dt>Direct</dt><dd>We ask the model for the percentage of people expected to choose each rating option.</dd></div><div><dt>Single ratings</dt><dd>We count the typical ratings given by ten simulated panel members.</dd></div><div><dt>Ranges</dt><dd>We give equal probability to each option within a member’s range, then average across the ten members.</dd></div></dl></section><section id="examples" class="card" aria-labelledby="measure">
             <div id="experiment-tabs" role="tablist" aria-label="Experiment" hidden=""></div>
             <div id="example-panel">
               <div class="cardtop">
@@ -543,13 +571,7 @@ window.guideCards = {"9":{"url":"https://llm-persona.github.io/guidelines/indepe
               </section>
             </div>
           </section>
-          <div class="finding">
-            <span data-icon="chart-column"><svg class="lucide lucide-chart-column" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg></span>
-            <div>
-              <h3>Key Findings <span id="experiment">E5</span></h3>
-              <p id="result">The tested panel members shared prediction errors. Ten members provided the precision of only 1.36 effective predictions on text and 1.21 on images. No model showed a significant improvement from either single-rating or range panels over direct prompting.</p>
-            </div>
-          </div><section id="datasets" aria-labelledby="ds-title"><div class="plain-results"><h3 id="ds-title">Dataset results</h3>
+          <section id="datasets" aria-labelledby="ds-title"><div class="plain-results"><h3 id="ds-title">Dataset results</h3>
     <h4>Distribution error</h4><p>E5 · Population distributions</p><p>Δ is the relative change in distribution error (ranked probability score) from direct prompting.</p>
       <div class="table-scroll" role="region" aria-label="Distribution error by dataset" tabindex="0">
       <table><thead><tr><th scope="col">Dataset</th><th scope="col">Single Δ</th><th scope="col">Ranges Δ</th></tr></thead>
@@ -576,4 +598,4 @@ window.guideCards = {"9":{"url":"https://llm-persona.github.io/guidelines/indepe
     <!-- End Cloudflare Web Analytics -->
 
 
-<script defer="" src="/share.js?v=a22865c5b5"></script></body></html>
+<script defer="" src="/share.js?v=3819118f12"></script></body></html>
