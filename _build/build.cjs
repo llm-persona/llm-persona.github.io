@@ -29,7 +29,7 @@ const bib = `@inproceedings{Zhong${paper.year}Personas,
   publisher = {Association for Computing Machinery},
   year = {${paper.year}},
   doi = {${paper.doi}},
-  url = {${paper.paperURL}}
+  url = {${doi}}
 }`;
 const safe = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const json = value => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -45,12 +45,12 @@ const article = {
   isPartOf: { '@type': 'Book', name: paper.venue, isbn: paper.isbn, datePublished: paper.year },
   publisher: { '@type': 'Organization', name: 'Association for Computing Machinery' },
   identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: paper.doi },
-  sameAs: [doi, paper.paperURL], mainEntityOfPage: aboutURL,
+  sameAs: doi, mainEntityOfPage: aboutURL,
 };
 const citationHTML = `<section class="paper-citation" id="citation" aria-labelledby="citation-title">
     <h2 id="citation-title">Citation</h2>
     <p>${paper.authors.map(([name], i) => (i === 2 ? 'and ' : '') + name).join(', ')}. ${paper.year}.
-    ${safe(paper.title)}. In <em>${paper.venue}</em> (CHI ’27). ACM. <a href="${paper.paperURL}">${paper.paperURL}</a></p>
+    ${safe(paper.title)}. In <em>${paper.venue}</em> (CHI ’27). ACM. <a href="${doi}">${doi}</a></p>
     <div class="bibtex">
       <details><summary>BibTeX</summary><pre><code id="bibtex-entry">${safe(bib)}</code></pre></details>
       <button id="copy-bibtex" type="button" hidden>Copy BibTeX</button>

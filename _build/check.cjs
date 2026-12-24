@@ -38,7 +38,11 @@ for (const url of routes) {
   assert.equal(new Set(ids).size, ids.length, pathname);
   assert.doesNotMatch(doc.body.textContent, /\b(undefined|NaN)\b|\[object Object\]/);
   if (pathname === '/' || pathname === '/about/') {
-    assert.equal(doc.querySelector('.paper-citation a').href, paper.paperURL);
+    const doiURL = 'https://doi.org/' + paper.doi;
+    const citationLink = doc.querySelector('.paper-citation a');
+    assert.equal(citationLink.href, doiURL);
+    assert.equal(citationLink.textContent, doiURL);
+    assert.ok(doc.querySelector('#bibtex-entry').textContent.includes(`url = {${doiURL}}`));
     assert.ok(doc.querySelector('button#copy-bibtex'));
     assert.equal(doc.querySelector('#bibtex-entry').textContent, read('about/personas.bib').trim());
     assert.equal(doc.querySelectorAll('[download]').length, 0);
@@ -51,6 +55,7 @@ for (const url of routes) {
       paper.authors.map(([name, , url]) => [name, url]));
     assert.equal(doc.querySelector('a[href*="orcid.org"]'), null);
     assert.equal(doc.querySelector('[name=citation_doi]').content, paper.doi);
+    assert.equal(page.mainEntity.sameAs, 'https://doi.org/' + paper.doi);
     assert.equal(page.mainEntity.abstract, paper.abstract);
     assert.equal(doc.querySelector('.venue'), null);
     assert.equal(doc.querySelector('#study-title').textContent, 'About');
