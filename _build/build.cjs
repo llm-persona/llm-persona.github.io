@@ -283,9 +283,10 @@ function render(path, alternate) {
   } else {
     // The homepage needs only the sharing icons, not the interactive guide bundle.
     const icons = {};
-    for (const name of ['share-2','link','copy','check','download','x'])
+    for (const name of ['share-2','link','copy','check','download','x','chevron-right'])
       icons[name] = run('icon')(name, name === 'x' ? 20 : 18);
-    const home = {url: origin + '/', image: imageURL('share-guidelines.png'), icons};
+    const images = ['share-guidelines-list.png', 'share-guidelines.png'].map(imageURL);
+    const home = {url: origin + '/', images, icons};
     setup.textContent += '\nwindow.guideShare = ' + json(home) + ';';
     const subtitle = doc.querySelector('.hero p');
     subtitle.innerHTML = `<a href="/about/">${subtitle.innerHTML}</a>`;

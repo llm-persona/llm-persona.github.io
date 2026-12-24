@@ -2035,7 +2035,7 @@ figcaption {
 #column-head {
   display: contents;
 }
-:is(#value-mode, #result-mode, #share-mode) {
+:is(#value-mode, #result-mode) {
   display: flex;
   align-items: center;
   padding: 3px;
@@ -2043,7 +2043,7 @@ figcaption {
   border-radius: 10px;
   gap: 2px;
 }
-:is(#value-mode, #result-mode, #share-mode) button {
+:is(#value-mode, #result-mode) button {
   justify-content: center;
   min-height: 34px;
   padding: 4px 14px;
@@ -2052,12 +2052,12 @@ figcaption {
   font-size: 0.96rem;
   font-weight: 610;
 }
-:is(#value-mode, #result-mode, #share-mode) button:hover {
+:is(#value-mode, #result-mode) button:hover {
   color: var(--ink);
   background: white;
 }
-:is(#value-mode, #result-mode, #share-mode) [aria-pressed='true'],
-:is(#value-mode, #result-mode, #share-mode) [aria-pressed='true']:hover {
+:is(#value-mode, #result-mode) [aria-pressed='true'],
+:is(#value-mode, #result-mode) [aria-pressed='true']:hover {
   background: var(--ink);
   color: white;
 }
@@ -2650,8 +2650,8 @@ figcaption {
 }
 .share-actions > * { min-height: 46px; border: 1px solid #b1c8c3; }
 .share-actions button:hover, #copy-link:hover { background: #d3ebe7; }
-#copy-text, #save-card { background: var(--teal); color: white; border-color: var(--teal); }
-#copy-text:hover, #save-card:hover { background: #104c4d; }
+#save-card { background: var(--teal); color: white; border-color: var(--teal); }
+#save-card:hover { background: #104c4d; }
 #save-card:not([href]) { opacity: .55; cursor: default; }
 @media (max-width: 570px) {
   .share-preview[data-format="wide"] { height: min(44dvh, calc((94vw - 32px) * .525)); }
@@ -2838,39 +2838,73 @@ figcaption {
   padding: 0 12px;
   font-size: .96rem;
 }
-#share-mode { margin: 16px 0; }
-#share-mode button { flex: 1; min-height: 38px; transition: none; }
-#share-dialog #share-list, #share-mode ~ .share-preview {
-  flex: 0 1 min(58dvh, 570px);
-  min-height: 128px;
-  margin: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+.share-gallery {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  min-height: 170px;
 }
-#share-list { padding: 0 4px; }
-#share-list h3 {
-  background: #edf4f2;
-  padding: 7px 12px;
-  border: none;
-  border-radius: 7px;
-  margin: 0;
+#share-dialog > .share-gallery { flex: 0 1 min(69dvh, 700px); }
+.share-pages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
-#share-list p {
+.share-pages::-webkit-scrollbar { display: none; }
+.share-pages button {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 2px;
+  scroll-snap-align: start;
   display: grid;
-  grid-template-columns: 2.4em 1fr;
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.42;
-  padding: 10px 12px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  cursor: zoom-in;
+  outline-offset: -3px;
+  overflow: hidden;
 }
-#share-list p + p { border-top: 1px solid var(--line); }
-#share-list strong { color: var(--teal); }
-#share-mode ~ .share-preview { cursor: zoom-in; }
-#share-mode ~ .share-preview.enlarged {
+.share-pages img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #e0e4dd;
+}
+.share-pages button.enlarged {
   display: block;
   cursor: zoom-out;
+  overflow-y: auto;
 }
-.share-preview.enlarged img { width: 100%; max-height: none; }
+.share-pages .enlarged img { width: 100%; max-height: none; }
+.share-pager { display: flex; justify-content: center; margin-top: 4px; }
+.share-pager button {
+  height: 40px;
+  width: 40px;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--teal);
+}
+.share-pager button:disabled { opacity: .3; cursor: default; }
+.share-pager button:first-child svg { transform: rotate(180deg); }
+.share-pager button:enabled:hover { background: var(--mint); }
+.share-pager .share-dot { width: 28px; }
+.share-dot::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--teal);
+  box-sizing: border-box;
+}
+.share-dot[aria-current="true"]::before { background: var(--teal); }
+.share-gallery + .share-status:empty { margin: 0 0 6px; }
+@media (pointer: coarse) {
+  .share-pager button:not(.share-dot) { display: none; }
+}
 @media (max-width: 360px) {
   #share-all { padding: 0 8px; gap: 4px; }
 }

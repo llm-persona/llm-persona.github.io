@@ -17,27 +17,62 @@
   addTrigger(document.querySelector('#guideline-index thead th'), true);
   addTrigger($('number'), false);
 
-  // Read the same groups and sentences that appear in the homepage table.
-  function guidelineList(list) {
-    const lines = ['LLM Persona Guide'];
-    for (const section of $('guideline-index').tBodies) {
-      const title = section.querySelector('.topic strong').textContent.trim();
-      lines.push('', title);
-      const heading = document.createElement('h3');
-      heading.textContent = title;
-      list.append(heading);
-      for (const link of section.querySelectorAll('.guideline-row a')) {
-        const label = link.querySelector('span').textContent;
-        const sentence = link.textContent.slice(label.length).trim();
-        lines.push(label + '  ' + sentence);
-        const row = document.createElement('p');
-        const number = document.createElement('strong');
-        number.textContent = label;
-        row.append(number, sentence);
-        list.append(row);
-      }
+  const pages = ['All 11 guidelines by topic', 'All 11 guidelines with supporting charts'];
+  function gallery() {
+    return `<div class="share-gallery" role="group" aria-label="Guideline images">
+      <div class="share-pages">
+        ${pages.map((label) => `<button aria-label="Enlarge: ${label}"><img hidden draggable="false" alt="${label}"></button>`).join('')}
+      </div>
+      <div class="share-pager">
+        <button aria-label="Previous image">${mark('chevron-right', 20)}</button>
+        ${pages.map((label) => `<button class="share-dot" aria-label="${label}"></button>`).join('')}
+        <button aria-label="Next image">${mark('chevron-right', 20)}</button>
+      </div>
+    </div>`;
+  }
+
+  function setupGallery(dialog, select) {
+    const strip = dialog.querySelector('.share-pages');
+    const slides = [...strip.children];
+    const dots = [...dialog.querySelectorAll('.share-dot')];
+    const pager = dialog.querySelector('.share-pager');
+    let current = -1;
+    function update() {
+      const index = Math.round(strip.scrollLeft / strip.clientWidth);
+      if (current === index || !slides[index]) return;
+      current = index;
+      pager.firstElementChild.disabled = index === 0;
+      pager.lastElementChild.disabled = index === slides.length - 1;
+      slides.forEach((slide, i) => {
+        dots[i].setAttribute('aria-current', String(i === index));
+        slide.inert = i !== index;
+      });
+      select(index);
     }
-    return [...lines, '', window.guideShare.url].join('\n');
+    function go(index) {
+      strip.scrollTo({ left: index * strip.clientWidth, behavior: 'instant' });
+      update();
+    }
+    pager.firstElementChild.onclick = () => go(0);
+    pager.lastElementChild.onclick = () => go(1);
+    dots.forEach((dot, i) => (dot.onclick = () => go(i)));
+    slides.forEach((slide, i) => {
+      slide.onclick = () => {
+        const large = slide.classList.toggle('enlarged');
+        slide.setAttribute('aria-label', (large ? 'Fit: ' : 'Enlarge: ') + pages[i]);
+        slide.scrollTop = 0;
+      };
+    });
+    dialog.onkeydown = (event) => {
+      if (event.target.tagName === 'INPUT' || !['ArrowLeft', 'ArrowRight'].includes(event.key))
+        return;
+      event.preventDefault();
+      const inSlide = strip.contains(event.target);
+      go(event.key === 'ArrowRight' ? 1 : 0);
+      if (inSlide) slides[current].focus({ preventScroll: true });
+    };
+    strip.onscroll = update;
+    update();
   }
 
   const formats = [
@@ -63,27 +98,13 @@
       </div>
       ${
         home
-          ? `
-        <div id="share-mode" role="group" aria-label="Share format">
-          <button aria-pressed="true">Text list</button>
-          <button aria-pressed="false">Chart</button>
-        </div>
-        <div id="share-list" tabindex="0" role="region" aria-label="11 guidelines"></div>`
-          : ''
-      }
-      <button class="share-preview" type="button" aria-label="Show next card format" aria-describedby="share-description">
+          ? gallery()
+          : `<button class="share-preview" type="button" aria-label="Show next card format" aria-describedby="share-description">
         <img hidden alt="">
       </button>
-      <span class="sr" id="share-description"></span>
-      <div class="share-status" role="status"></div>
-      ${
-        home
-          ? `<div class="share-actions" id="text-actions">
-        <button id="send-text" hidden>${mark('share-2', 18)} Share text</button>
-        <button id="copy-text">${mark('copy', 18)} Copy text</button>
-      </div>`
-          : ''
+      <span class="sr" id="share-description"></span>`
       }
+      <div class="share-status" role="status"></div>
       <div class="share-actions" id="image-actions">
         <button id="send-card" hidden></button>
         <a id="save-card">${mark('download', 19)} Download PNG</a>
@@ -94,35 +115,52 @@
     input.onclick = () => input.select();
     const status = dialog.querySelector('.share-status');
     const copyLink = $('copy-link');
-    const preview = dialog.querySelector('img');
-    $('share-description').textContent = home
-      ? 'All 11 guidelines and their supporting charts in two columns and six rows.'
-      : card.alt;
     const stage = dialog.querySelector('.share-preview');
-    if (home) {
-      stage.setAttribute('aria-label', 'Enlarge chart');
-      stage.onclick = () => {
-        const large = stage.classList.toggle('enlarged');
-        stage.setAttribute('aria-label', large ? 'Fit chart' : 'Enlarge chart');
-        stage.scrollTop = 0;
-      };
-    } else
+    if (!home) {
+      $('share-description').textContent = card.alt;
       stage.onclick = () => {
         selected = (selected + formats.length - 1) % formats.length;
-        loadCard();
+        loadCard(selected);
       };
+    }
     const save = $('save-card');
     const send = $('send-card');
-    let url, request;
-    function reset() {
-      request?.abort();
-      if (url) URL.revokeObjectURL(url);
-      url = null;
+    const request = new AbortController();
+    const { signal } = request;
+    const cache = new Map();
+    const urls = [];
+    let generation = 0;
+    async function prepare(index) {
+      const response = await fetch(card.images[index], { signal });
+      if (!response.ok) throw Error();
+      const blob = await response.blob();
+      if (signal.aborted) return;
+      const url = URL.createObjectURL(blob);
+      urls.push(url);
+      if (home) {
+        const img = dialog.querySelectorAll('.share-pages img')[index];
+        img.src = url;
+        await img.decode();
+        img.hidden = false;
+      }
+      return { url, blob };
+    }
+    function getImage(index) {
+      if (!cache.has(index))
+        cache.set(
+          index,
+          prepare(index).catch((error) => {
+            cache.delete(index);
+            throw error;
+          }),
+        );
+      return cache.get(index);
     }
     const close = () => dialog.close();
     window.addEventListener('hashchange', close);
     dialog.onclose = () => {
-      reset();
+      request.abort();
+      urls.forEach((url) => URL.revokeObjectURL(url));
       window.removeEventListener('hashchange', close);
       dialog.remove();
     };
@@ -145,32 +183,37 @@
         status.textContent = 'Copy the selected link';
       }
     };
-    async function loadCard() {
-      reset();
-      request = new AbortController();
-      const { signal } = request;
-      const [label, key] = home ? ['Chart', '9x16'] : formats[selected];
+    async function loadCard(index) {
+      const id = ++generation;
+      const stale = () => signal.aborted || id !== generation;
+      const [label, key] = home ? ['Guidelines', '9x16'] : formats[index];
       const suffix = card.example ? '-' + card.example.id : '';
       const filename = home
-        ? 'llm-persona-guidelines.png'
+        ? index === 0
+          ? 'llm-persona-guidelines-list.png'
+          : 'llm-persona-guidelines.png'
         : `llm-persona-g${g}${suffix}-${key}.png`;
       status.textContent = 'Loading image…';
-      preview.hidden = send.hidden = true;
+      send.hidden = true;
       save.removeAttribute('href');
       save.download = filename;
-      stage.dataset.format = key;
-      if (!home) stage.setAttribute('aria-label', `${label} card. Show next format`);
+      if (!home) {
+        stage.querySelector('img').hidden = true;
+        stage.dataset.format = key;
+        stage.setAttribute('aria-label', `${label} card. Show next format`);
+      }
       try {
-        const response = await fetch(home ? card.image : card.images[selected], { signal });
-        if (!response.ok) throw Error();
-        const blob = await response.blob();
-        if (signal.aborted) return;
+        const data = await getImage(index);
+        if (stale()) return;
+        const { url, blob } = data;
         const file = new File([blob], filename, { type: 'image/png' });
-        url = URL.createObjectURL(file);
-        preview.src = url;
-        await preview.decode();
-        if (signal.aborted) return;
-        preview.hidden = false;
+        if (!home) {
+          const preview = stage.querySelector('img');
+          preview.src = url;
+          await preview.decode();
+          if (stale()) return;
+          preview.hidden = false;
+        }
         save.href = url;
         status.textContent = '';
         // Prepare the file before the click so the system share sheet has user activation.
@@ -185,56 +228,21 @@
             if (native) await navigator.share({ files: [file] });
             else {
               await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
-              if (!signal.aborted) status.textContent = label + ' image copied';
+              if (!stale()) status.textContent = label + ' image copied';
             }
           } catch (e) {
-            if (!signal.aborted && e.name !== 'AbortError')
-              status.textContent = 'Please use Download PNG';
+            if (!stale() && e.name !== 'AbortError') status.textContent = 'Please use Download PNG';
           }
         };
       } catch {
-        if (!signal.aborted) status.textContent = 'Image unavailable. Reopen to retry.';
+        if (!stale()) status.textContent = 'Image unavailable. Reopen to retry.';
       }
-    }
-    if (home) {
-      const list = $('share-list');
-      const text = guidelineList(list);
-      const [asText, asChart] = $('share-mode').children;
-      const sendText = $('send-text');
-      if (navigator.share && (!navigator.canShare || navigator.canShare({ text }))) {
-        sendText.hidden = false;
-        sendText.onclick = async () => {
-          try {
-            await navigator.share({ text });
-          } catch (e) {
-            if (e.name !== 'AbortError') status.textContent = 'Please use Copy text';
-          }
-        };
-      }
-      $('copy-text').onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          status.textContent = 'All 11 guidelines copied';
-        } catch {
-          list.focus();
-          window.getSelection().selectAllChildren(list);
-          status.textContent = 'Copy the selected guidelines';
-        }
-      };
-      function choose(chart) {
-        asText.setAttribute('aria-pressed', String(!chart));
-        asChart.setAttribute('aria-pressed', String(chart));
-        list.hidden = $('text-actions').hidden = chart;
-        stage.hidden = $('image-actions').hidden = !chart;
-        status.textContent = '';
-        if (chart && !save.hasAttribute('href')) loadCard();
-        if (!chart && !save.hasAttribute('href')) reset();
-      }
-      asText.onclick = () => choose(false);
-      asChart.onclick = () => choose(true);
-      choose(false);
     }
     dialog.showModal();
-    if (!home) loadCard();
+    if (home) {
+      setupGallery(dialog, loadCard);
+      // Prepare the neighboring page for a swipe. Selection retries a failed preload.
+      getImage(1).catch(() => {});
+    } else loadCard(selected);
   }
 })();

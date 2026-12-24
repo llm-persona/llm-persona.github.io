@@ -115,5 +115,52 @@ ${cards.join('')}</main></html>`;
   assert.equal(report.width, 1080);
   assert.equal(report.height, 1920);
   await p.screenshot({ path: path.join(root, 'assets/share-guidelines.png'), scale: 'device' });
+  // The list uses the actual homepage rows, including the three section icons.
+  const table = new JSDOM(read('index.html')).window.document.querySelector('#guideline-index');
+  assert.equal(table.querySelectorAll('.guideline-row').length, 11);
+  table.querySelectorAll('caption, thead, td, .topic span').forEach((el) => el.remove());
+  await p.setContent(`<!doctype html><html lang="en"><meta charset="utf-8"><style>
+    ${font('Source', 'assets/source-sans-3-normal.woff2')}
+    ${font('Petrona', 'assets/petrona-latin-wght-normal.woff2')}
+    ${font('Petrona', '_build/petrona-italic.woff2', 'italic')}
+    *{box-sizing:border-box}
+    body{margin:0;padding:48px 46px 36px;background:#faf9f4;color:#1e3030;font:500 36px/1.16 Source;letter-spacing:-.014em;height:1920px;display:flex;flex-direction:column}
+    h1{margin:0;display:flex;align-items:center;justify-content:center;gap:22px;font:500 76px/1.1 Petrona;letter-spacing:-.05em}
+    h1 svg{width:85px;height:85px}
+    em,svg,a span,footer{color:#176566}
+    p{margin:22px auto 36px;text-align:center;max-width:960px;font-size:31px;color:#455c57;text-wrap:balance}
+    table{flex:auto;display:flex;flex-direction:column;gap:22px}
+    tbody{display:flex;flex-direction:column;flex:auto;background:white;border-radius:20px;overflow:hidden}
+    tr{display:flex;align-items:center;flex:auto;padding:0 25px}
+    th{padding:0;text-align:left;font-weight:510}
+    .topic{flex:none;padding:17px 25px;background:#e6f1ee}
+    .topic strong{display:flex;align-items:center;gap:22px;font-weight:700;font-size:38px}
+    .topic svg{width:42px;height:42px}
+    .guideline-row + tr{border-top:2px solid #e4e9e6}
+    a{display:grid;grid-template-columns:86px 1fr;color:inherit;text-decoration:none;text-wrap:pretty}
+    a span{font-weight:720}
+    footer{text-align:center;margin-top:26px;font-size:32px;font-weight:660}
+  </style><h1>${logo}<span>LLM <em>Persona</em> Guide</span></h1>
+  <p>${paper.title}</p>${table.outerHTML}<footer>llm-persona.github.io</footer></html>`);
+  const padding = await p.evaluate(async () => {
+    await document.fonts.ready;
+    const rows = [...document.querySelectorAll('.guideline-row')];
+    const space = () =>
+      Math.min(
+        ...rows.map(
+          (row) =>
+            row.getBoundingClientRect().height -
+            row.firstElementChild.getBoundingClientRect().height,
+        ),
+      );
+    for (let size = 36; size > 30 && space() < 24; )
+      document.body.style.fontSize = (size -= 0.25) + 'px';
+    return space();
+  });
+  assert.ok(padding >= 24, 'Guidelines no longer fit the list image');
+  await p.screenshot({
+    path: path.join(root, 'assets/share-guidelines-list.png'),
+    scale: 'device',
+  });
   await p.close();
 };
