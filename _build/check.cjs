@@ -20,6 +20,8 @@ for (const url of routes) {
   assert.equal(doc.querySelectorAll('h1').length, 1, pathname);
   assert.equal(doc.querySelectorAll('.page-links a').length, 4);
   assert.equal(doc.querySelectorAll('.page-links [aria-current="page"]').length, 1);
+  assert.equal(doc.querySelector('a.paper').href, paper.paperURL);
+  if (pathname === '/') assert.equal(doc.querySelector('.hero p a').href, paper.paperURL);
   assert.equal(doc.querySelector('#about').textContent, 'About');
   assert.equal(doc.querySelector('#about').pathname, '/about/');
   assert.equal(doc.querySelector('.credit'), null);
@@ -33,6 +35,7 @@ for (const url of routes) {
   assert.equal(new Set(ids).size, ids.length, pathname);
   assert.doesNotMatch(doc.body.textContent, /\b(undefined|NaN)\b|\[object Object\]/);
   if (pathname === '/' || pathname === '/about/') {
+    assert.equal(doc.querySelector('.paper-citation a').href, paper.paperURL);
     assert.ok(doc.querySelector('button#copy-bibtex'));
     assert.equal(doc.querySelector('#bibtex-entry').textContent, read('about/personas.bib').trim());
     assert.equal(doc.querySelectorAll('[download]').length, 0);

@@ -29,7 +29,7 @@ const bib = `@inproceedings{Zhong${paper.year}Personas,
   publisher = {Association for Computing Machinery},
   year = {${paper.year}},
   doi = {${paper.doi}},
-  url = {${doi}}
+  url = {${paper.paperURL}}
 }`;
 const safe = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const json = value => JSON.stringify(value).replaceAll('<', '\\u003c');
@@ -45,12 +45,12 @@ const article = {
   isPartOf: { '@type': 'Book', name: paper.venue, isbn: paper.isbn, datePublished: paper.year },
   publisher: { '@type': 'Organization', name: 'Association for Computing Machinery' },
   identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: paper.doi },
-  sameAs: doi, mainEntityOfPage: aboutURL,
+  sameAs: [doi, paper.paperURL], mainEntityOfPage: aboutURL,
 };
 const citationHTML = `<section class="paper-citation" id="citation" aria-labelledby="citation-title">
     <h2 id="citation-title">Citation</h2>
     <p>${paper.authors.map(([name], i) => (i === 2 ? 'and ' : '') + name).join(', ')}. ${paper.year}.
-    ${safe(paper.title)}. In <em>${paper.venue}</em> (CHI ’27). ACM. <a href="${doi}">${doi}</a></p>
+    ${safe(paper.title)}. In <em>${paper.venue}</em> (CHI ’27). ACM. <a href="${paper.paperURL}">${paper.paperURL}</a></p>
     <div class="bibtex">
       <details><summary>BibTeX</summary><pre><code id="bibtex-entry">${safe(bib)}</code></pre></details>
       <button id="copy-bibtex" type="button" hidden>Copy BibTeX</button>
@@ -145,7 +145,9 @@ function results({dataGroups, groupData, catalog, cellText}, modelResults) {
     <details id="models"><summary>Model results</summary>${byModel.join('')}</details></div>`;
 }
 
-const template = read('_build/template.html').replace('<!-- Paper citation -->', citationHTML);
+const template = read('_build/template.html')
+  .replaceAll('{{paperURL}}', safe(paper.paperURL))
+  .replace('<!-- Paper citation -->', citationHTML);
 const scripts = ['guide.js','data.js','datasets.js','methods.js','model-data.js'];
 const version = name => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);
 function imageURL(name) {
@@ -288,8 +290,6 @@ function render(path, alternate) {
     const images = ['share-guidelines-list.png', 'share-guidelines.png'].map(imageURL);
     const home = {url: origin + '/', images, icons};
     setup.textContent += '\nwindow.guideShare = ' + json(home) + ';';
-    const subtitle = doc.querySelector('.hero p');
-    subtitle.innerHTML = `<a href="/about/">${subtitle.innerHTML}</a>`;
     metadata(doc, path, doc.title, doc.querySelector('[name=description]').content, null,
       api.lessons.slice(1).map((lesson, i) => ({name: lesson[1], url: origin + paths[i+1]})));
   }
