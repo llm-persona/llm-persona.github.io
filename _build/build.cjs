@@ -148,7 +148,17 @@ function results({dataGroups, groupData, catalog, cellText}, modelResults) {
 const template = read('_build/template.html').replace('<!-- Paper citation -->', citationHTML);
 const scripts = ['guide.js','data.js','datasets.js','methods.js','model-data.js'];
 const version = name => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);
-function render(path) {
+function shareData(card) {
+  const images = [card.file, card.square, card['9x16']].map(name => {
+    const bytes = readFileSync(join(root, 'assets', name));
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+    return '/assets/' + name + '?v=' + hash;
+  });
+  return {url: card.url, alt: card.alt, images, example: card.example};
+}
+
+function render(path, alternate) {
+  const publicPath = alternate ? new URL(alternate.url).pathname : path;
   const n = paths.indexOf(path);
   const hash = n > 0 ? '#g' + n : path === '/datasets/' ? '#datasets' : '';
   const dom = new JSDOM(template, {url: origin + '/' + hash, runScripts: 'outside-only', pretendToBeVisual: true});
@@ -215,14 +225,15 @@ function render(path) {
     $('overview-link').href = '#overview';
     $('examples-link').href = '#examples';
     $('dataset-link').href = '#datasets';
-    const figures = overview(n, $('heading').textContent);
+    const card = alternate || cardIndex?.[n-1];
+    const figures = overview(n, $('heading').textContent, card?.example);
     const methods = `<div class="method-heading"><h3 id="overview-methods-title">${n >= 10 ? 'What we compared' : 'Methods compared'}</h3>${api.learnButton()}</div>${api.methodList(n, 'overview')}`;
     $('overview').innerHTML = figures;
     $('overview-methods').innerHTML = methods;
-    offlineOverviews[n] = {figures, methods};
+    if (!alternate) offlineOverviews[n] = {figures, methods};
     // Keep an example and the complete results available without client-side scripts.
     $('examples').hidden = false;
-    run("document.getElementById('method-summary').innerHTML = methodSummary(g); comparisonTable(dataGroups())");
+    run(`document.getElementById('method-summary').innerHTML = methodSummary(g); comparisonTable(dataGroups(), ${json(card?.example?.id || null)})`);
     // The full chooser is installed only after the comparison handlers are ready.
     doc.querySelectorAll('#example-rows [aria-pressed=false]').forEach(el => el.remove());
     $('example-panel').removeAttribute('role');
@@ -233,16 +244,15 @@ function render(path) {
     $('datasets').innerHTML = results(api, w.modelResults);
     $('overview-methods').after($('examples'));
     if (cardIndex) {
-      const card = cardIndex[n-1];
-      if (card.url !== origin + path || !card.alt.startsWith($('heading').textContent))
+      if (card.url !== origin + publicPath || !card.alt.startsWith($('heading').textContent))
         throw Error('Guideline changed. Run npm run cards to refresh previews.');
-      const images = [card.file, card.square, card['9x16']].map(name => {
-        const bytes = readFileSync(join(root, 'assets', name));
-        const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
-        return '/assets/' + name + '?v=' + hash;
-      });
-      const image = origin + images[0];
-      setup.textContent += '\nwindow.guideCards = ' + json({[n]: {url: card.url, alt: card.alt, images}}) + ';';
+      const data = shareData(card);
+      if (card.example) {
+        const base = cardIndex[n-1];
+        data.alternates = [base, ...base.alternates].filter(c => c !== card).map(shareData);
+      }
+      const image = origin + data.images[0];
+      setup.textContent += '\nwindow.guideCards = ' + json({[n]: data}) + ';';
       const share = doc.createElement('script');
       share.defer = true;
       share.src = '/share.js?v=' + version('share.js');
@@ -253,6 +263,13 @@ function render(path) {
     metadata(doc, path, paper.guidelines[n-1][0] + ' · ' + brand, $('lead').textContent,
       {'@type': 'LearningResource', name: $('heading').textContent, description: $('result').textContent,
        url: origin + path, inLanguage: 'en', isBasedOn: {'@id': articleID}});
+    // A distinct URL lets link crawlers see the chosen chart without JavaScript.
+    // Keep the main guideline as the sole search canonical and sitemap entry.
+    if (alternate) {
+      doc.querySelector('[property="og:url"]').content = alternate.url;
+      for (const tag of doc.querySelectorAll('[property="og:description"],[name="twitter:description"]'))
+        tag.content = alternate.example.description;
+    }
     if (!$('detail').textContent.trim() || !$('result').textContent) throw Error('Incomplete ' + path);
   } else if (path === '/about/') {
     aboutPage(doc);
@@ -279,10 +296,11 @@ function render(path) {
     if (a.hash === '#home') a.href = '/';
     if (a.id === 'library-link') a.href = '/datasets/';
   }
-  write(path.slice(1) + 'index.html', dom.serialize().replace(/[ \t]+$/gm, '') + '\n');
+  write(publicPath.slice(1) + 'index.html', dom.serialize().replace(/[ \t]+$/gm, '') + '\n');
   w.close();
 }
-routes.forEach(render);
+routes.forEach(path => render(path));
+for (const card of cardIndex?.[2].alternates || []) render(paths[3], card);
 // Existing bookmarks and citation links remain usable outside the sitemap.
 write('study/index.html', `<!doctype html>
 <html lang="en"><head>

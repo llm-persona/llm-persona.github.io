@@ -228,8 +228,8 @@ function supporting(n) {
   ];
 }
 
-module.exports = function overview(n, title) {
-  const main = info(n, title, false);
+module.exports = function overview(n, title, example) {
+  const main = info(n, title, false, example);
   // Both responsive variants live in one document, so their clip paths need distinct IDs.
   const chart = (svg, prefix) =>
     svg
@@ -238,10 +238,10 @@ module.exports = function overview(n, title) {
       .replaceAll('url(#', `url(#${prefix}-`);
   return `<div class="metric-grid" data-guideline="${n}">
     <figure class="main-metric">
-      <figcaption>${main.caption}</figcaption>
+      <figcaption>${n === 3 ? `<span class="task-caption">${main.caption}</span><button hidden id="refresh-need" type="button" aria-label="Show another example" title="Show another example"></button>` : main.caption}</figcaption>
       <span class="sr">${main.alt.slice(title.length + 1)}</span>
       ${chart(main.chart, 'broad')}
-      ${chart(info(n, title, true).chart, 'compact')}
+      ${chart(info(n, title, true, example).chart, 'compact')}
     </figure>
     ${supporting(n).join('')}
   </div>`;

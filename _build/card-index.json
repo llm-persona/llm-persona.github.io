@@ -17,11 +17,383 @@
   },
   {
     "number": 3,
-    "alt": "Avoid prompting with irrelevant needs. In the shopping task, the error rate was 17.6% with a need to avoid manipulation and 22.8% with an unrelated need for color-accessible figures.",
+    "example": {
+      "id": "dark_patterns",
+      "caption": "Error rate when spotting deceptive shopping designs",
+      "labels": [
+        "Avoid manipulation",
+        "Read color-coded figures"
+      ],
+      "values": [
+        "17.6",
+        "22.8"
+      ],
+      "description": "Error rate when spotting deceptive shopping designs. The error rate was 17.6% for the relevant need “Avoid manipulation” and 22.8% for the irrelevant need “Read color-coded figures”."
+    },
+    "alt": "Avoid prompting with irrelevant needs. Error rate when spotting deceptive shopping designs. The error rate was 17.6% for the relevant need “Avoid manipulation” and 22.8% for the irrelevant need “Read color-coded figures”.",
     "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/",
     "file": "share-g03.png",
     "square": "share-g03-square.png",
-    "9x16": "share-g03-9x16.png"
+    "9x16": "share-g03-9x16.png",
+    "alternates": [
+      {
+        "number": 3,
+        "example": {
+          "id": "ads_inaccessibility",
+          "caption": "Error rate when checking ads for low-vision access",
+          "labels": [
+            "Read ads with low vision",
+            "Recognize images later"
+          ],
+          "values": [
+            "33.9",
+            "54.0"
+          ],
+          "description": "Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/ads_inaccessibility/",
+        "file": "share-g03-ads_inaccessibility.png",
+        "square": "share-g03-ads_inaccessibility-square.png",
+        "9x16": "share-g03-ads_inaccessibility-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "alttext-itstrained",
+          "caption": "Error rate when judging photo clarity for alt text",
+          "labels": [
+            "See photos clearly",
+            "Recognize images later"
+          ],
+          "values": [
+            "30.7",
+            "32.6"
+          ],
+          "description": "Error rate when judging photo clarity for alt text. The error rate was 30.7% for the relevant need “See photos clearly” and 32.6% for the irrelevant need “Recognize images later”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when judging photo clarity for alt text. The error rate was 30.7% for the relevant need “See photos clearly” and 32.6% for the irrelevant need “Recognize images later”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/alttext-itstrained/",
+        "file": "share-g03-alttext-itstrained.png",
+        "square": "share-g03-alttext-itstrained-square.png",
+        "9x16": "share-g03-alttext-itstrained-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "contextref",
+          "caption": "Error rate when evaluating captions in context",
+          "labels": [
+            "Match captions to context",
+            "Recognize images later"
+          ],
+          "values": [
+            "30.4",
+            "34.3"
+          ],
+          "description": "Error rate when evaluating captions in context. The error rate was 30.4% for the relevant need “Match captions to context” and 34.3% for the irrelevant need “Recognize images later”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when evaluating captions in context. The error rate was 30.4% for the relevant need “Match captions to context” and 34.3% for the irrelevant need “Recognize images later”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/contextref/",
+        "file": "share-g03-contextref.png",
+        "square": "share-g03-contextref-square.png",
+        "9x16": "share-g03-contextref-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "cvd-figures",
+          "caption": "Error rate when checking figures for color accessibility",
+          "labels": [
+            "Read color-coded figures",
+            "Understand hard words"
+          ],
+          "values": [
+            "46.5",
+            "45.5"
+          ],
+          "description": "Error rate when checking figures for color accessibility. The error rate was 46.5% for the relevant need “Read color-coded figures” and 45.5% for the irrelevant need “Understand hard words”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when checking figures for color accessibility. The error rate was 46.5% for the relevant need “Read color-coded figures” and 45.5% for the irrelevant need “Understand hard words”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/cvd-figures/",
+        "file": "share-g03-cvd-figures.png",
+        "square": "share-g03-cvd-figures-square.png",
+        "9x16": "share-g03-cvd-figures-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "kreiss",
+          "caption": "Error rate when evaluating image descriptions",
+          "labels": [
+            "Get accurate descriptions",
+            "Recognize images later"
+          ],
+          "values": [
+            "17.5",
+            "18.9"
+          ],
+          "description": "Error rate when evaluating image descriptions. The error rate was 17.5% for the relevant need “Get accurate descriptions” and 18.9% for the irrelevant need “Recognize images later”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when evaluating image descriptions. The error rate was 17.5% for the relevant need “Get accurate descriptions” and 18.9% for the irrelevant need “Recognize images later”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/kreiss/",
+        "file": "share-g03-kreiss.png",
+        "square": "share-g03-kreiss-square.png",
+        "9x16": "share-g03-kreiss-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "slideaudit",
+          "caption": "Error rate when spotting slide design problems",
+          "labels": [
+            "View well-designed slides",
+            "Understand hard words"
+          ],
+          "values": [
+            "31.7",
+            "32.7"
+          ],
+          "description": "Error rate when spotting slide design problems. The error rate was 31.7% for the relevant need “View well-designed slides” and 32.7% for the irrelevant need “Understand hard words”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when spotting slide design problems. The error rate was 31.7% for the relevant need “View well-designed slides” and 32.7% for the irrelevant need “Understand hard words”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/slideaudit/",
+        "file": "share-g03-slideaudit.png",
+        "square": "share-g03-slideaudit-square.png",
+        "9x16": "share-g03-slideaudit-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "vizwiz-captions",
+          "caption": "Error rate when checking photo captions",
+          "labels": [
+            "Get accurate captions",
+            "Recognize images later"
+          ],
+          "values": [
+            "37.3",
+            "37.6"
+          ],
+          "description": "Error rate when checking photo captions. The error rate was 37.3% for the relevant need “Get accurate captions” and 37.6% for the irrelevant need “Recognize images later”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when checking photo captions. The error rate was 37.3% for the relevant need “Get accurate captions” and 37.6% for the irrelevant need “Recognize images later”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/vizwiz-captions/",
+        "file": "share-g03-vizwiz-captions.png",
+        "square": "share-g03-vizwiz-captions-square.png",
+        "9x16": "share-g03-vizwiz-captions-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "vizwiz-lf",
+          "caption": "Error rate when judging if a photo answers a question",
+          "labels": [
+            "Get a clear answer",
+            "Recognize images later"
+          ],
+          "values": [
+            "23.0",
+            "23.3"
+          ],
+          "description": "Error rate when judging if a photo answers a question. The error rate was 23.0% for the relevant need “Get a clear answer” and 23.3% for the irrelevant need “Recognize images later”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when judging if a photo answers a question. The error rate was 23.0% for the relevant need “Get a clear answer” and 23.3% for the irrelevant need “Recognize images later”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/vizwiz-lf/",
+        "file": "share-g03-vizwiz-lf.png",
+        "square": "share-g03-vizwiz-lf-square.png",
+        "9x16": "share-g03-vizwiz-lf-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "what-makes-a-memorability",
+          "caption": "Error rate when predicting which charts people recall",
+          "labels": [
+            "Remember charts",
+            "Identify table headers"
+          ],
+          "values": [
+            "15.5",
+            "26.7"
+          ],
+          "description": "Error rate when predicting which charts people recall. The error rate was 15.5% for the relevant need “Remember charts” and 26.7% for the irrelevant need “Identify table headers”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when predicting which charts people recall. The error rate was 15.5% for the relevant need “Remember charts” and 26.7% for the irrelevant need “Identify table headers”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/what-makes-a-memorability/",
+        "file": "share-g03-what-makes-a-memorability.png",
+        "square": "share-g03-what-makes-a-memorability-square.png",
+        "9x16": "share-g03-what-makes-a-memorability-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "autalic",
+          "caption": "Error rate when spotting ableist language about autism",
+          "labels": [
+            "Avoid ableist language",
+            "Complete web tasks"
+          ],
+          "values": [
+            "17.0",
+            "16.2"
+          ],
+          "description": "Error rate when spotting ableist language about autism. The error rate was 17.0% for the relevant need “Avoid ableist language” and 16.2% for the irrelevant need “Complete web tasks”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when spotting ableist language about autism. The error rate was 17.0% for the relevant need “Avoid ableist language” and 16.2% for the irrelevant need “Complete web tasks”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/autalic/",
+        "file": "share-g03-autalic.png",
+        "square": "share-g03-autalic-square.png",
+        "9x16": "share-g03-autalic-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "easier",
+          "caption": "Error rate when spotting difficult Spanish words",
+          "labels": [
+            "Read plain language",
+            "Complete web tasks"
+          ],
+          "values": [
+            "18.0",
+            "16.6"
+          ],
+          "description": "Error rate when spotting difficult Spanish words. The error rate was 18.0% for the relevant need “Read plain language” and 16.6% for the irrelevant need “Complete web tasks”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when spotting difficult Spanish words. The error rate was 18.0% for the relevant need “Read plain language” and 16.6% for the irrelevant need “Complete web tasks”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/easier/",
+        "file": "share-g03-easier.png",
+        "square": "share-g03-easier-square.png",
+        "9x16": "share-g03-easier-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "tabular_accessibility",
+          "caption": "Error rate when checking table accessibility",
+          "labels": [
+            "Use a screen reader",
+            "Avoid manipulation"
+          ],
+          "values": [
+            "49.3",
+            "48.9"
+          ],
+          "description": "Error rate when checking table accessibility. The error rate was 49.3% for the relevant need “Use a screen reader” and 48.9% for the irrelevant need “Avoid manipulation”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when checking table accessibility. The error rate was 49.3% for the relevant need “Use a screen reader” and 48.9% for the irrelevant need “Avoid manipulation”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/tabular_accessibility/",
+        "file": "share-g03-tabular_accessibility.png",
+        "square": "share-g03-tabular_accessibility-square.png",
+        "9x16": "share-g03-tabular_accessibility-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "mind2web",
+          "caption": "Error rate when choosing the next element on a page",
+          "labels": [
+            "Select the right element",
+            "Avoid manipulation"
+          ],
+          "values": [
+            "94.4",
+            "95.4"
+          ],
+          "description": "Error rate when choosing the next element on a page. The error rate was 94.4% for the relevant need “Select the right element” and 95.4% for the irrelevant need “Avoid manipulation”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when choosing the next element on a page. The error rate was 94.4% for the relevant need “Select the right element” and 95.4% for the irrelevant need “Avoid manipulation”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/mind2web/",
+        "file": "share-g03-mind2web.png",
+        "square": "share-g03-mind2web-square.png",
+        "9x16": "share-g03-mind2web-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "persona2web_objective",
+          "caption": "Error rate when applying stated web preferences",
+          "labels": [
+            "Honor user preferences",
+            "Understand hard words"
+          ],
+          "values": [
+            "38.5",
+            "40.6"
+          ],
+          "description": "Error rate when applying stated web preferences. The error rate was 38.5% for the relevant need “Honor user preferences” and 40.6% for the irrelevant need “Understand hard words”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when applying stated web preferences. The error rate was 38.5% for the relevant need “Honor user preferences” and 40.6% for the irrelevant need “Understand hard words”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/persona2web_objective/",
+        "file": "share-g03-persona2web_objective.png",
+        "square": "share-g03-persona2web_objective-square.png",
+        "9x16": "share-g03-persona2web_objective-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "webarena",
+          "caption": "Error rate when completing web tasks",
+          "labels": [
+            "Complete web tasks",
+            "Avoid manipulation"
+          ],
+          "values": [
+            "92.0",
+            "93.0"
+          ],
+          "description": "Error rate when completing web tasks. The error rate was 92.0% for the relevant need “Complete web tasks” and 93.0% for the irrelevant need “Avoid manipulation”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when completing web tasks. The error rate was 92.0% for the relevant need “Complete web tasks” and 93.0% for the irrelevant need “Avoid manipulation”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/webarena/",
+        "file": "share-g03-webarena.png",
+        "square": "share-g03-webarena-square.png",
+        "9x16": "share-g03-webarena-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "dont_click_ruc",
+          "caption": "Error rate when choosing between similar click targets",
+          "labels": [
+            "Avoid decoy buttons",
+            "Understand hard words"
+          ],
+          "values": [
+            "90.5",
+            "90.5"
+          ],
+          "description": "Error rate when choosing between similar click targets. The error rate was 90.5% for the relevant need “Avoid decoy buttons” and 90.5% for the irrelevant need “Understand hard words”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when choosing between similar click targets. The error rate was 90.5% for the relevant need “Avoid decoy buttons” and 90.5% for the irrelevant need “Understand hard words”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/dont_click_ruc/",
+        "file": "share-g03-dont_click_ruc.png",
+        "square": "share-g03-dont_click_ruc-square.png",
+        "9x16": "share-g03-dont_click_ruc-9x16.png"
+      },
+      {
+        "number": 3,
+        "example": {
+          "id": "muianno",
+          "caption": "Error rate when identifying mobile interface elements",
+          "labels": [
+            "Find the right control",
+            "Understand hard words"
+          ],
+          "values": [
+            "46.0",
+            "47.0"
+          ],
+          "description": "Error rate when identifying mobile interface elements. The error rate was 46.0% for the relevant need “Find the right control” and 47.0% for the irrelevant need “Understand hard words”."
+        },
+        "alt": "Avoid prompting with irrelevant needs. Error rate when identifying mobile interface elements. The error rate was 46.0% for the relevant need “Find the right control” and 47.0% for the irrelevant need “Understand hard words”.",
+        "url": "https://llm-persona.github.io/guidelines/irrelevant-user-needs/muianno/",
+        "file": "share-g03-muianno.png",
+        "square": "share-g03-muianno-square.png",
+        "9x16": "share-g03-muianno-9x16.png"
+      }
+    ]
   },
   {
     "number": 4,

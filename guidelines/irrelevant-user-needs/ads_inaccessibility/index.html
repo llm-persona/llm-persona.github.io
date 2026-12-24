@@ -1,0 +1,597 @@
+<!DOCTYPE html><html lang="en" class="static-view" data-guideline="3"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What happens when an LLM prompt includes irrelevant user needs? · LLM Persona Guide</title>
+    <meta name="description" content="Unrelated attributes can introduce assumptions or stereotypes about people. The increase in error from irrelevant needs varies between datasets.">
+    <link rel="canonical" href="https://llm-persona.github.io/guidelines/irrelevant-user-needs/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LLM Persona Guide">
+    <meta property="og:url" content="https://llm-persona.github.io/guidelines/irrelevant-user-needs/ads_inaccessibility/">
+    <meta property="og:title" content="What happens when an LLM prompt includes irrelevant user needs? · LLM Persona Guide">
+    <meta property="og:description" content="Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”.">
+    <meta property="og:image" content="https://llm-persona.github.io/assets/share-g03-ads_inaccessibility.png?v=ad5d3c8b0e">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Avoid prompting with irrelevant needs. Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="What happens when an LLM prompt includes irrelevant user needs? · LLM Persona Guide">
+    <meta name="twitter:description" content="Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”.">
+    <meta name="twitter:image" content="https://llm-persona.github.io/assets/share-g03-ads_inaccessibility.png?v=ad5d3c8b0e">
+    <meta name="twitter:image:alt" content="Avoid prompting with irrelevant needs. Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”.">
+    <meta name="theme-color" content="#faf9f4">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="/assets/favicon-16.png" sizes="16x16" type="image/png">
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <script defer="" src="/guide.js?v=615b0b2012" fetchpriority="high"></script>
+    <link rel="preload" href="/guide.css?v=ddb2b074f0" as="style">
+    <script>window.guidePaths = [null,"/guidelines/detecting-user-specific-problems/","/guidelines/persona-prompting-false-positives/","/guidelines/irrelevant-user-needs/","/guidelines/personal-rating-calibration/","/guidelines/few-shot-rating-history/","/guidelines/predicting-personal-preferences/","/guidelines/inferred-rating-rationales/","/guidelines/calibrating-llm-distributions/","/guidelines/independent-llm-panelists/","/guidelines/predicting-human-disagreement/","/guidelines/ranking-text-items/"];
+window.guideCards = {"3":{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/ads_inaccessibility/","alt":"Avoid prompting with irrelevant needs. Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”.","images":["/assets/share-g03-ads_inaccessibility.png?v=ad5d3c8b0e","/assets/share-g03-ads_inaccessibility-square.png?v=0d5ae1cf39","/assets/share-g03-ads_inaccessibility-9x16.png?v=55de52a15c"],"example":{"id":"ads_inaccessibility","caption":"Error rate when checking ads for low-vision access","labels":["Read ads with low vision","Recognize images later"],"values":["33.9","54.0"],"description":"Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”."},"alternates":[{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/","alt":"Avoid prompting with irrelevant needs. Error rate when spotting deceptive shopping designs. The error rate was 17.6% for the relevant need “Avoid manipulation” and 22.8% for the irrelevant need “Read color-coded figures”.","images":["/assets/share-g03.png?v=0ab2334022","/assets/share-g03-square.png?v=093ea73836","/assets/share-g03-9x16.png?v=49458742f9"],"example":{"id":"dark_patterns","caption":"Error rate when spotting deceptive shopping designs","labels":["Avoid manipulation","Read color-coded figures"],"values":["17.6","22.8"],"description":"Error rate when spotting deceptive shopping designs. The error rate was 17.6% for the relevant need “Avoid manipulation” and 22.8% for the irrelevant need “Read color-coded figures”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/alttext-itstrained/","alt":"Avoid prompting with irrelevant needs. Error rate when judging photo clarity for alt text. The error rate was 30.7% for the relevant need “See photos clearly” and 32.6% for the irrelevant need “Recognize images later”.","images":["/assets/share-g03-alttext-itstrained.png?v=2b77dcdd5e","/assets/share-g03-alttext-itstrained-square.png?v=3b1241dc61","/assets/share-g03-alttext-itstrained-9x16.png?v=f0b0179af4"],"example":{"id":"alttext-itstrained","caption":"Error rate when judging photo clarity for alt text","labels":["See photos clearly","Recognize images later"],"values":["30.7","32.6"],"description":"Error rate when judging photo clarity for alt text. The error rate was 30.7% for the relevant need “See photos clearly” and 32.6% for the irrelevant need “Recognize images later”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/contextref/","alt":"Avoid prompting with irrelevant needs. Error rate when evaluating captions in context. The error rate was 30.4% for the relevant need “Match captions to context” and 34.3% for the irrelevant need “Recognize images later”.","images":["/assets/share-g03-contextref.png?v=f8ecabe761","/assets/share-g03-contextref-square.png?v=5442a3818c","/assets/share-g03-contextref-9x16.png?v=891088da42"],"example":{"id":"contextref","caption":"Error rate when evaluating captions in context","labels":["Match captions to context","Recognize images later"],"values":["30.4","34.3"],"description":"Error rate when evaluating captions in context. The error rate was 30.4% for the relevant need “Match captions to context” and 34.3% for the irrelevant need “Recognize images later”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/cvd-figures/","alt":"Avoid prompting with irrelevant needs. Error rate when checking figures for color accessibility. The error rate was 46.5% for the relevant need “Read color-coded figures” and 45.5% for the irrelevant need “Understand hard words”.","images":["/assets/share-g03-cvd-figures.png?v=f14d0b4d39","/assets/share-g03-cvd-figures-square.png?v=d01e512419","/assets/share-g03-cvd-figures-9x16.png?v=eb976539e4"],"example":{"id":"cvd-figures","caption":"Error rate when checking figures for color accessibility","labels":["Read color-coded figures","Understand hard words"],"values":["46.5","45.5"],"description":"Error rate when checking figures for color accessibility. The error rate was 46.5% for the relevant need “Read color-coded figures” and 45.5% for the irrelevant need “Understand hard words”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/kreiss/","alt":"Avoid prompting with irrelevant needs. Error rate when evaluating image descriptions. The error rate was 17.5% for the relevant need “Get accurate descriptions” and 18.9% for the irrelevant need “Recognize images later”.","images":["/assets/share-g03-kreiss.png?v=58c12a4891","/assets/share-g03-kreiss-square.png?v=0de74baef4","/assets/share-g03-kreiss-9x16.png?v=72e77671a3"],"example":{"id":"kreiss","caption":"Error rate when evaluating image descriptions","labels":["Get accurate descriptions","Recognize images later"],"values":["17.5","18.9"],"description":"Error rate when evaluating image descriptions. The error rate was 17.5% for the relevant need “Get accurate descriptions” and 18.9% for the irrelevant need “Recognize images later”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/slideaudit/","alt":"Avoid prompting with irrelevant needs. Error rate when spotting slide design problems. The error rate was 31.7% for the relevant need “View well-designed slides” and 32.7% for the irrelevant need “Understand hard words”.","images":["/assets/share-g03-slideaudit.png?v=fcc241d67c","/assets/share-g03-slideaudit-square.png?v=e8ccec3319","/assets/share-g03-slideaudit-9x16.png?v=e773ce34c6"],"example":{"id":"slideaudit","caption":"Error rate when spotting slide design problems","labels":["View well-designed slides","Understand hard words"],"values":["31.7","32.7"],"description":"Error rate when spotting slide design problems. The error rate was 31.7% for the relevant need “View well-designed slides” and 32.7% for the irrelevant need “Understand hard words”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/vizwiz-captions/","alt":"Avoid prompting with irrelevant needs. Error rate when checking photo captions. The error rate was 37.3% for the relevant need “Get accurate captions” and 37.6% for the irrelevant need “Recognize images later”.","images":["/assets/share-g03-vizwiz-captions.png?v=21394c1cd5","/assets/share-g03-vizwiz-captions-square.png?v=79993e81d5","/assets/share-g03-vizwiz-captions-9x16.png?v=d5ee959652"],"example":{"id":"vizwiz-captions","caption":"Error rate when checking photo captions","labels":["Get accurate captions","Recognize images later"],"values":["37.3","37.6"],"description":"Error rate when checking photo captions. The error rate was 37.3% for the relevant need “Get accurate captions” and 37.6% for the irrelevant need “Recognize images later”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/vizwiz-lf/","alt":"Avoid prompting with irrelevant needs. Error rate when judging if a photo answers a question. The error rate was 23.0% for the relevant need “Get a clear answer” and 23.3% for the irrelevant need “Recognize images later”.","images":["/assets/share-g03-vizwiz-lf.png?v=7e7bc1f75a","/assets/share-g03-vizwiz-lf-square.png?v=36bba301f6","/assets/share-g03-vizwiz-lf-9x16.png?v=58b606b61d"],"example":{"id":"vizwiz-lf","caption":"Error rate when judging if a photo answers a question","labels":["Get a clear answer","Recognize images later"],"values":["23.0","23.3"],"description":"Error rate when judging if a photo answers a question. The error rate was 23.0% for the relevant need “Get a clear answer” and 23.3% for the irrelevant need “Recognize images later”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/what-makes-a-memorability/","alt":"Avoid prompting with irrelevant needs. Error rate when predicting which charts people recall. The error rate was 15.5% for the relevant need “Remember charts” and 26.7% for the irrelevant need “Identify table headers”.","images":["/assets/share-g03-what-makes-a-memorability.png?v=031dc25f05","/assets/share-g03-what-makes-a-memorability-square.png?v=6c416c1833","/assets/share-g03-what-makes-a-memorability-9x16.png?v=d11387a051"],"example":{"id":"what-makes-a-memorability","caption":"Error rate when predicting which charts people recall","labels":["Remember charts","Identify table headers"],"values":["15.5","26.7"],"description":"Error rate when predicting which charts people recall. The error rate was 15.5% for the relevant need “Remember charts” and 26.7% for the irrelevant need “Identify table headers”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/autalic/","alt":"Avoid prompting with irrelevant needs. Error rate when spotting ableist language about autism. The error rate was 17.0% for the relevant need “Avoid ableist language” and 16.2% for the irrelevant need “Complete web tasks”.","images":["/assets/share-g03-autalic.png?v=5e7ca91c8e","/assets/share-g03-autalic-square.png?v=bef62545a9","/assets/share-g03-autalic-9x16.png?v=2e443147a3"],"example":{"id":"autalic","caption":"Error rate when spotting ableist language about autism","labels":["Avoid ableist language","Complete web tasks"],"values":["17.0","16.2"],"description":"Error rate when spotting ableist language about autism. The error rate was 17.0% for the relevant need “Avoid ableist language” and 16.2% for the irrelevant need “Complete web tasks”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/easier/","alt":"Avoid prompting with irrelevant needs. Error rate when spotting difficult Spanish words. The error rate was 18.0% for the relevant need “Read plain language” and 16.6% for the irrelevant need “Complete web tasks”.","images":["/assets/share-g03-easier.png?v=eede416953","/assets/share-g03-easier-square.png?v=b2a08ed28c","/assets/share-g03-easier-9x16.png?v=9f9e4dd2de"],"example":{"id":"easier","caption":"Error rate when spotting difficult Spanish words","labels":["Read plain language","Complete web tasks"],"values":["18.0","16.6"],"description":"Error rate when spotting difficult Spanish words. The error rate was 18.0% for the relevant need “Read plain language” and 16.6% for the irrelevant need “Complete web tasks”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/tabular_accessibility/","alt":"Avoid prompting with irrelevant needs. Error rate when checking table accessibility. The error rate was 49.3% for the relevant need “Use a screen reader” and 48.9% for the irrelevant need “Avoid manipulation”.","images":["/assets/share-g03-tabular_accessibility.png?v=a64822e401","/assets/share-g03-tabular_accessibility-square.png?v=b8d3de60bb","/assets/share-g03-tabular_accessibility-9x16.png?v=8765414127"],"example":{"id":"tabular_accessibility","caption":"Error rate when checking table accessibility","labels":["Use a screen reader","Avoid manipulation"],"values":["49.3","48.9"],"description":"Error rate when checking table accessibility. The error rate was 49.3% for the relevant need “Use a screen reader” and 48.9% for the irrelevant need “Avoid manipulation”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/mind2web/","alt":"Avoid prompting with irrelevant needs. Error rate when choosing the next element on a page. The error rate was 94.4% for the relevant need “Select the right element” and 95.4% for the irrelevant need “Avoid manipulation”.","images":["/assets/share-g03-mind2web.png?v=89bbec40ef","/assets/share-g03-mind2web-square.png?v=0957a7f91a","/assets/share-g03-mind2web-9x16.png?v=a7a4852905"],"example":{"id":"mind2web","caption":"Error rate when choosing the next element on a page","labels":["Select the right element","Avoid manipulation"],"values":["94.4","95.4"],"description":"Error rate when choosing the next element on a page. The error rate was 94.4% for the relevant need “Select the right element” and 95.4% for the irrelevant need “Avoid manipulation”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/persona2web_objective/","alt":"Avoid prompting with irrelevant needs. Error rate when applying stated web preferences. The error rate was 38.5% for the relevant need “Honor user preferences” and 40.6% for the irrelevant need “Understand hard words”.","images":["/assets/share-g03-persona2web_objective.png?v=367db39c34","/assets/share-g03-persona2web_objective-square.png?v=0b6020fb8a","/assets/share-g03-persona2web_objective-9x16.png?v=088aa28c31"],"example":{"id":"persona2web_objective","caption":"Error rate when applying stated web preferences","labels":["Honor user preferences","Understand hard words"],"values":["38.5","40.6"],"description":"Error rate when applying stated web preferences. The error rate was 38.5% for the relevant need “Honor user preferences” and 40.6% for the irrelevant need “Understand hard words”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/webarena/","alt":"Avoid prompting with irrelevant needs. Error rate when completing web tasks. The error rate was 92.0% for the relevant need “Complete web tasks” and 93.0% for the irrelevant need “Avoid manipulation”.","images":["/assets/share-g03-webarena.png?v=8c8328b743","/assets/share-g03-webarena-square.png?v=2322b18fc7","/assets/share-g03-webarena-9x16.png?v=21ce3dc0a8"],"example":{"id":"webarena","caption":"Error rate when completing web tasks","labels":["Complete web tasks","Avoid manipulation"],"values":["92.0","93.0"],"description":"Error rate when completing web tasks. The error rate was 92.0% for the relevant need “Complete web tasks” and 93.0% for the irrelevant need “Avoid manipulation”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/dont_click_ruc/","alt":"Avoid prompting with irrelevant needs. Error rate when choosing between similar click targets. The error rate was 90.5% for the relevant need “Avoid decoy buttons” and 90.5% for the irrelevant need “Understand hard words”.","images":["/assets/share-g03-dont_click_ruc.png?v=e1c7b880ac","/assets/share-g03-dont_click_ruc-square.png?v=fbd2fe4024","/assets/share-g03-dont_click_ruc-9x16.png?v=3a539f0d06"],"example":{"id":"dont_click_ruc","caption":"Error rate when choosing between similar click targets","labels":["Avoid decoy buttons","Understand hard words"],"values":["90.5","90.5"],"description":"Error rate when choosing between similar click targets. The error rate was 90.5% for the relevant need “Avoid decoy buttons” and 90.5% for the irrelevant need “Understand hard words”."}},{"url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/muianno/","alt":"Avoid prompting with irrelevant needs. Error rate when identifying mobile interface elements. The error rate was 46.0% for the relevant need “Find the right control” and 47.0% for the irrelevant need “Understand hard words”.","images":["/assets/share-g03-muianno.png?v=ed154821b1","/assets/share-g03-muianno-square.png?v=3ecdbf1707","/assets/share-g03-muianno-9x16.png?v=5e16f4af7e"],"example":{"id":"muianno","caption":"Error rate when identifying mobile interface elements","labels":["Find the right control","Understand hard words"],"values":["46.0","47.0"],"description":"Error rate when identifying mobile interface elements. The error rate was 46.0% for the relevant need “Find the right control” and 47.0% for the irrelevant need “Understand hard words”."}}]}};</script>
+    <!-- Base, navigation and hero styles paint independently of the interactive guide. -->
+    <style>
+      @font-face {
+        font-family: 'Source Sans 3';
+        src: url(/assets/source-sans-3-normal.woff2) format('woff2');
+        font-weight: 200 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Source Sans 3';
+        src: url(/assets/source-sans-3-italic.woff2) format('woff2');
+        font-weight: 200 900;
+        font-style: italic;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Petrona;
+        src: url(/assets/petrona-latin-wght-normal.woff2);
+        font-weight: 400 500;
+        font-display: swap;
+      }
+      /* The only Petrona italic text in this guide is “personas” in the hero. */
+      @font-face {
+        font-family: Petrona;
+        src: url(/assets/petrona-latin-wght-italic.woff2);
+        font-weight: 500;
+        font-style: italic;
+        font-display: swap;
+      }
+      :root {
+        --ink: #1e3030;
+        --slate: #536175;
+        --model: #3e5580;
+        --text: #415050;
+        --teal: #176566;
+        --mint: #e1f1ee;
+        --bg: #faf9f4;
+        --line: #dce2df;
+        --gray: #596665;
+        --bronze: #925729;
+        --body: 'Source Sans 3', Helvetica, Arial, sans-serif;
+        --serif: Petrona, Georgia, serif;
+        --sorted: rgb(23 101 102 / 6%);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote {
+        margin: 0;
+      }
+      body {
+        font: 1.04rem/1.53 var(--body);
+        color: var(--ink);
+        background: #fff;
+        -webkit-font-smoothing: antialiased;
+      }
+      a,
+      button {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      select {
+        font: inherit;
+        cursor: pointer;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button:hover,
+      a:hover {
+        color: var(--teal);
+      }
+      :focus-visible {
+        outline: 3px solid #99521b;
+        outline-offset: 3px;
+      }
+      .sr,
+      .skip:not(:focus) {
+        position: absolute;
+        height: 1px;
+        width: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .skip:focus {
+        position: absolute;
+        background: white;
+        padding: 10px;
+        z-index: 5;
+        top: 8px;
+        left: 8px;
+      }
+      .wrap {
+        width: min(1190px, 90%);
+        margin: auto;
+      }
+      header,
+      .hero {
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .top,
+      .brand,
+      .top nav,
+      .paper,
+      .line,
+      .group h3,
+      .group a,
+      button,
+      #continue,
+      .legend,
+      .legend span {
+        display: flex;
+        align-items: center;
+      }
+      .top,
+      .line {
+        justify-content: space-between;
+      }
+      .top {
+        min-height: 76px;
+      }
+      .brand {
+        font-size: 1.32rem;
+        font-weight: 730;
+        letter-spacing: -0.045em;
+        gap: 10px;
+      }
+      .page-links {
+        display: flex;
+        align-items: center;
+        gap: inherit;
+      }
+      .top nav {
+        gap: 36px;
+        font-size: 1rem;
+        font-weight: 570;
+      }
+      .page-links > :is([aria-current='page'], :hover, :focus-visible) {
+        color: var(--teal);
+        position: relative;
+      }
+      .page-links > :is([aria-current='page'], :hover, :focus-visible):after {
+        content: '';
+        position: absolute;
+        bottom: -7px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--teal);
+      }
+      .paper {
+        display: inline-flex;
+        gap: 10px;
+        background: #1f6262;
+        color: white;
+        border-radius: 30px;
+        padding: 11px 20px;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .paper:hover {
+        background: #154c4c;
+        color: white;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      .hero .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .hero .wrap > div {
+        padding: 42px 0 34px;
+      }
+      .hero img {
+        height: auto;
+        max-width: 38%;
+        margin: 12px 0 8px;
+      }
+      h1,
+      h2 {
+        font-family: var(--serif);
+        font-weight: 500;
+        line-height: 1.08;
+        letter-spacing: -0.038em;
+        text-wrap: pretty;
+      }
+      .hero h1 {
+        font-size: clamp(2rem, 4.7vw, 3.98rem);
+      }
+      .hero em {
+        color: var(--teal);
+      }
+      .hero p {
+        font-size: clamp(1.09rem, 1.48vw, 1.24rem);
+        line-height: 1.55;
+        max-width: 65ch;
+        margin-top: 12px;
+        color: var(--text);
+        text-wrap: balance;
+      }
+      @media (min-width: 1050px) {
+        .hero p span {
+          display: block;
+        }
+      }
+      @media (max-width: 900px) {
+        .top nav {
+          gap: 20px;
+        }
+        .hero .wrap > div {
+          padding: 30px 0 24px;
+        }
+        .hero p {
+          font-size: 1.06rem;
+        }
+      }
+      @media (max-width: 700px) {
+        .top {
+          min-height: 65px;
+        }
+        .top nav {
+          gap: 14px;
+          font-size: 0.95rem;
+        }
+
+        .brand {
+          font-size: 1.08rem;
+          gap: 6px;
+        }
+        .brand img {
+          width: 29px;
+          height: 29px;
+        }
+        .paper {
+          font-size: 0.94rem;
+          padding: 8px 12px;
+          gap: 4px;
+        }
+        .hero .wrap {
+          display: block;
+          text-align: center;
+        }
+        .hero .wrap > div {
+          padding: 28px 0 0;
+        }
+        .hero img {
+          max-width: 70%;
+          width: 260px;
+          display: block;
+          margin: 10px auto 4px;
+        }
+        .hero h1 {
+          font-size: clamp(2rem, 7.6vw, 2.7rem);
+          line-height: 1.08;
+        }
+        .hero p {
+          font-size: 1rem;
+          line-height: 1.42;
+          margin: 10px auto 0;
+        }
+      }
+      @media (max-width: 470px) {
+        .top nav {
+          gap: 12px;
+        }
+        .top nav .paper {
+          gap: 4px;
+          padding: 8px 11px;
+        }
+        .top nav .paper svg {
+          width: 16px;
+          height: 16px;
+        }
+        .hero h1 {
+          font-size: 2.44rem;
+        }
+        .hero h1 em {
+          display: block;
+        }
+      }
+      @media (max-width: 365px) {
+        .top nav {
+          gap: 7px;
+        }
+        .brand {
+          gap: 4px;
+          font-size: 1rem;
+        }
+        .brand img {
+          width: 23px;
+        }
+        .top nav .paper {
+          padding: 8px;
+        }
+        .top {
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+        .hero h1 {
+          font-size: 2.15rem;
+        }
+      }
+      @media (max-width: 700px) {
+        .top nav .paper {
+          min-width: 40px;
+          min-height: 40px;
+          justify-content: center;
+        }
+      }
+      .top nav .paper span:nth-child(2) {
+        display: none;
+      }
+      @media (max-width: 365px) {
+        .top nav .paper svg {
+          display: none;
+        }
+        .top nav .paper {
+          gap: 0;
+          padding: 8px 10px;
+        }
+      }
+      @media (max-width: 800px) {
+        .top nav {
+          gap: 15px;
+        }
+      }
+      @media (max-width: 700px) {
+        .top {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 8px;
+          padding-top: 12px;
+        }
+        .top nav {
+          display: contents;
+        }
+        .top .brand {
+          grid-area: 1/1;
+        }
+        .top .paper {
+          grid-area: 1/2;
+          justify-self: end;
+        }
+        .page-links {
+          grid-area: 2/1/3/-1;
+          gap: clamp(12px, 5vw, 26px);
+        }
+        .page-links > * {
+          display: flex;
+          align-items: center;
+          min-height: 42px;
+          padding-bottom: 3px;
+        }
+        .page-links > :is([aria-current='page'], :hover, :focus-visible):after {
+          height: 3px;
+          bottom: 1px;
+        }
+      }
+      @media (max-width: 590px) {
+        .top nav .paper span:first-child {
+          display: none;
+        }
+        .top nav .paper span:nth-child(2) {
+          display: inline;
+        }
+      }
+      @media (min-width: 701px) and (max-width: 820px) {
+        .top nav {
+          gap: 12px;
+          font-size: 0.95rem;
+        }
+        .top .brand {
+          font-size: 1.12rem;
+          gap: 6px;
+        }
+        .top .paper {
+          font-size: inherit;
+          padding-inline: 13px;
+        }
+      }
+
+      .top .paper [data-icon] {
+        width: 20px;
+      }
+      @media (max-width: 470px) {
+        .top .paper [data-icon] {
+          width: 16px;
+        }
+      }
+      @media (max-width: 365px) {
+        .top .paper [data-icon] {
+          display: none;
+        }
+      }
+      html.direct-link #home {
+        display: none;
+      }
+    </style>
+    <script defer="" src="/data.js?v=54def024e9"></script>
+    <script defer="" src="/datasets.js?v=67b3428b28"></script>
+    <script defer="" src="/methods.js?v=f0a2478963"></script>
+  <link rel="stylesheet" href="/guide.css?v=ddb2b074f0"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://llm-persona.github.io/#site","name":"LLM Persona Guide","url":"https://llm-persona.github.io/"},{"@type":"WebPage","@id":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/#page","url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/","name":"What happens when an LLM prompt includes irrelevant user needs? · LLM Persona Guide","description":"Unrelated attributes can introduce assumptions or stereotypes about people. The increase in error from irrelevant needs varies between datasets.","inLanguage":"en","isPartOf":{"@id":"https://llm-persona.github.io/#site"},"mainEntity":{"@type":"LearningResource","name":"Avoid prompting with irrelevant needs.","description":"In E1, an irrelevant need increased the false positive rate on image tasks by 22.3% relative to neutral prompting without significantly reducing the false negative rate in either modality. The increase in error from irrelevant needs varied between datasets.","url":"https://llm-persona.github.io/guidelines/irrelevant-user-needs/","inLanguage":"en","isBasedOn":{"@id":"https://llm-persona.github.io/about/#paper"}},"isBasedOn":{"@type":"ScholarlyArticle","@id":"https://llm-persona.github.io/about/#paper","name":"Guidelines for Using LLM-Based Personas in Automated Evaluation: Lessons from 27 Human-Centered Datasets","url":"https://llm-persona.github.io/about/"}}]}</script></head>
+  <body>
+    <a class="skip" href="#lesson">Skip to the current guideline</a>
+    <header>
+      <div class="wrap top">
+        <a href="/" class="brand"><img alt="" src="/assets/favicon.svg" width="38" height="38">LLM Persona Guide</a>
+        <nav aria-label="Main">
+          <div class="page-links">
+            <a id="home-link" href="/">Home</a>
+            <a class="explore" href="/guidelines/irrelevant-user-needs/" aria-current="page">Guidelines</a>
+            <a id="library-link" href="/datasets/">Datasets</a>
+            <a id="about" href="/about/">About</a>
+          </div>
+          <a href="https://doi.org/10.1145/3856830.3877159" target="_blank" rel="noopener" class="paper" aria-label="Read paper (opens in a new tab)"><span>Read paper</span><span>Paper</span> <span data-icon="external-link"><svg class="lucide lucide-external-link" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></span></a>
+        </nav>
+      </div>
+    </header>
+    <main>
+
+
+      <div class="wrap layout" id="guide">
+
+        <nav aria-label="Guidelines by research question">
+          <div id="contents"><h2 class="sr">Browse guidelines</h2><div class="group"><h3><svg class="lucide lucide-search-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 11 2 2 4-4"></path><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>Judgments</h3><a href="/guidelines/detecting-user-specific-problems/"><span>G1</span>Problem detection<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/persona-prompting-false-positives/"><span>G2</span>False positives<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/irrelevant-user-needs/" aria-current="page"><span>G3</span>Irrelevant needs<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></div><div class="group"><h3><svg class="lucide lucide-history" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>Personal history</h3><a href="/guidelines/personal-rating-calibration/"><span>G4</span>Rating levels<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/few-shot-rating-history/"><span>G5</span>Few-shot prompting<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/predicting-personal-preferences/"><span>G6</span>Ranking preferences<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/inferred-rating-rationales/"><span>G7</span>Inferred rationales<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></div><div class="group"><h3><svg class="lucide lucide-chart-bell-curve" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c3.5 0 2.5-10 6-10s2.5 10 6 10"></path></svg>Population distributions</h3><a href="/guidelines/calibrating-llm-distributions/"><span>G8</span>Calibration<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/independent-llm-panelists/"><span>G9</span>Simulated panels<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/predicting-human-disagreement/"><span>G10</span>Disagreement<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a><a href="/guidelines/ranking-text-items/"><span>G11</span>Text rankings<svg class="lucide lucide-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></div></div>
+          <label class="picker"><span>Choose a guideline</span><select id="choose"><optgroup label="Judgments"><option value="1">G1 · Problem detection</option><option value="2">G2 · False positives</option><option value="3" selected="">G3 · Irrelevant needs</option></optgroup><optgroup label="Personal history"><option value="4">G4 · Rating levels</option><option value="5">G5 · Few-shot prompting</option><option value="6">G6 · Ranking preferences</option><option value="7">G7 · Inferred rationales</option></optgroup><optgroup label="Population distributions"><option value="8">G8 · Calibration</option><option value="9">G9 · Simulated panels</option><option value="10">G10 · Disagreement</option><option value="11">G11 · Text rankings</option></optgroup></select></label>
+        </nav>
+        <article id="lesson" tabindex="-1" aria-labelledby="heading">
+          <div class="line">
+            <span id="number">G3</span>
+          </div>
+          <h1 id="heading">Avoid prompting with irrelevant needs.</h1>
+          <p id="lead">Unrelated attributes can introduce assumptions or stereotypes about people. The increase in error from irrelevant needs varies between datasets.</p>
+          <div class="views" role="navigation" aria-label="Guideline views">
+            <a id="overview-link" href="#overview" aria-current="page">Overview</a>
+            <a id="examples-link" href="#examples">Examples</a>
+            <a id="dataset-link" href="#datasets">Dataset results <span id="dataset-count">18</span></a>
+          </div>
+          <section id="overview" aria-label="Overview"><div class="metric-grid" data-guideline="3">
+    <figure class="main-metric">
+      <figcaption><span class="task-caption">Error rate when checking ads for low-vision access</span><button hidden="" id="refresh-need" type="button" aria-label="Show another example" title="Show another example"></button></figcaption>
+      <span class="sr">Error rate when checking ads for low-vision access. The error rate was 33.9% for the relevant need “Read ads with low vision” and 54.0% for the irrelevant need “Recognize images later”.</span>
+      <svg class="chart broad" aria-hidden="true" viewBox="0 0 1080 210" xmlns="http://www.w3.org/2000/svg"><text x="0" y="48" font-size="34" text-anchor="start" fill="#176566" font-weight="665" letter-spacing="-0.612">Relevant need</text><text data-label="0" x="0" y="95" font-size="31" text-anchor="start" fill="#1e3030" font-weight="540" letter-spacing="-0.5579999999999999">Read ads with low vision</text><clipPath id="broad-bar0"><rect data-scale="4.7" x="420" y="36" width="159.33" height="44"></rect></clipPath><g clip-path="url(#broad-bar0)"><circle cx="426.9117647058824" cy="45" r="5.25" fill="#176566"></circle><circle cx="426.9117647058824" cy="58" r="5.25" fill="#176566"></circle><circle cx="426.9117647058824" cy="71" r="5.25" fill="#176566"></circle><circle cx="440.7352941176471" cy="45" r="5.25" fill="#176566"></circle><circle cx="440.7352941176471" cy="58" r="5.25" fill="#176566"></circle><circle cx="440.7352941176471" cy="71" r="5.25" fill="#176566"></circle><circle cx="454.55882352941177" cy="45" r="5.25" fill="#176566"></circle><circle cx="454.55882352941177" cy="58" r="5.25" fill="#176566"></circle><circle cx="454.55882352941177" cy="71" r="5.25" fill="#176566"></circle><circle cx="468.38235294117646" cy="45" r="5.25" fill="#176566"></circle><circle cx="468.38235294117646" cy="58" r="5.25" fill="#176566"></circle><circle cx="468.38235294117646" cy="71" r="5.25" fill="#176566"></circle><circle cx="482.2058823529412" cy="45" r="5.25" fill="#176566"></circle><circle cx="482.2058823529412" cy="58" r="5.25" fill="#176566"></circle><circle cx="482.2058823529412" cy="71" r="5.25" fill="#176566"></circle><circle cx="496.0294117647059" cy="45" r="5.25" fill="#176566"></circle><circle cx="496.0294117647059" cy="58" r="5.25" fill="#176566"></circle><circle cx="496.0294117647059" cy="71" r="5.25" fill="#176566"></circle><circle cx="509.8529411764706" cy="45" r="5.25" fill="#176566"></circle><circle cx="509.8529411764706" cy="58" r="5.25" fill="#176566"></circle><circle cx="509.8529411764706" cy="71" r="5.25" fill="#176566"></circle><circle cx="523.6764705882354" cy="45" r="5.25" fill="#176566"></circle><circle cx="523.6764705882354" cy="58" r="5.25" fill="#176566"></circle><circle cx="523.6764705882354" cy="71" r="5.25" fill="#176566"></circle><circle cx="537.5" cy="45" r="5.25" fill="#176566"></circle><circle cx="537.5" cy="58" r="5.25" fill="#176566"></circle><circle cx="537.5" cy="71" r="5.25" fill="#176566"></circle><circle cx="551.3235294117648" cy="45" r="5.25" fill="#176566"></circle><circle cx="551.3235294117648" cy="58" r="5.25" fill="#176566"></circle><circle cx="551.3235294117648" cy="71" r="5.25" fill="#176566"></circle><circle cx="565.1470588235295" cy="45" r="5.25" fill="#176566"></circle><circle cx="565.1470588235295" cy="58" r="5.25" fill="#176566"></circle><circle cx="565.1470588235295" cy="71" r="5.25" fill="#176566"></circle><circle cx="578.9705882352941" cy="45" r="5.25" fill="#176566"></circle><circle cx="578.9705882352941" cy="58" r="5.25" fill="#176566"></circle><circle cx="578.9705882352941" cy="71" r="5.25" fill="#176566"></circle><circle cx="592.7941176470588" cy="45" r="5.25" fill="#176566"></circle><circle cx="592.7941176470588" cy="58" r="5.25" fill="#176566"></circle><circle cx="592.7941176470588" cy="71" r="5.25" fill="#176566"></circle><circle cx="606.6176470588235" cy="45" r="5.25" fill="#176566"></circle><circle cx="606.6176470588235" cy="58" r="5.25" fill="#176566"></circle><circle cx="606.6176470588235" cy="71" r="5.25" fill="#176566"></circle><circle cx="620.4411764705883" cy="45" r="5.25" fill="#176566"></circle><circle cx="620.4411764705883" cy="58" r="5.25" fill="#176566"></circle><circle cx="620.4411764705883" cy="71" r="5.25" fill="#176566"></circle><circle cx="634.2647058823529" cy="45" r="5.25" fill="#176566"></circle><circle cx="634.2647058823529" cy="58" r="5.25" fill="#176566"></circle><circle cx="634.2647058823529" cy="71" r="5.25" fill="#176566"></circle><circle cx="648.0882352941177" cy="45" r="5.25" fill="#176566"></circle><circle cx="648.0882352941177" cy="58" r="5.25" fill="#176566"></circle><circle cx="648.0882352941177" cy="71" r="5.25" fill="#176566"></circle><circle cx="661.9117647058824" cy="45" r="5.25" fill="#176566"></circle><circle cx="661.9117647058824" cy="58" r="5.25" fill="#176566"></circle><circle cx="661.9117647058824" cy="71" r="5.25" fill="#176566"></circle><circle cx="675.7352941176471" cy="45" r="5.25" fill="#176566"></circle><circle cx="675.7352941176471" cy="58" r="5.25" fill="#176566"></circle><circle cx="675.7352941176471" cy="71" r="5.25" fill="#176566"></circle><circle cx="689.5588235294118" cy="45" r="5.25" fill="#176566"></circle><circle cx="689.5588235294118" cy="58" r="5.25" fill="#176566"></circle><circle cx="689.5588235294118" cy="71" r="5.25" fill="#176566"></circle><circle cx="703.3823529411766" cy="45" r="5.25" fill="#176566"></circle><circle cx="703.3823529411766" cy="58" r="5.25" fill="#176566"></circle><circle cx="703.3823529411766" cy="71" r="5.25" fill="#176566"></circle><circle cx="717.2058823529412" cy="45" r="5.25" fill="#176566"></circle><circle cx="717.2058823529412" cy="58" r="5.25" fill="#176566"></circle><circle cx="717.2058823529412" cy="71" r="5.25" fill="#176566"></circle><circle cx="731.0294117647059" cy="45" r="5.25" fill="#176566"></circle><circle cx="731.0294117647059" cy="58" r="5.25" fill="#176566"></circle><circle cx="731.0294117647059" cy="71" r="5.25" fill="#176566"></circle><circle cx="744.8529411764706" cy="45" r="5.25" fill="#176566"></circle><circle cx="744.8529411764706" cy="58" r="5.25" fill="#176566"></circle><circle cx="744.8529411764706" cy="71" r="5.25" fill="#176566"></circle><circle cx="758.6764705882354" cy="45" r="5.25" fill="#176566"></circle><circle cx="758.6764705882354" cy="58" r="5.25" fill="#176566"></circle><circle cx="758.6764705882354" cy="71" r="5.25" fill="#176566"></circle><circle cx="772.5" cy="45" r="5.25" fill="#176566"></circle><circle cx="772.5" cy="58" r="5.25" fill="#176566"></circle><circle cx="772.5" cy="71" r="5.25" fill="#176566"></circle><circle cx="786.3235294117648" cy="45" r="5.25" fill="#176566"></circle><circle cx="786.3235294117648" cy="58" r="5.25" fill="#176566"></circle><circle cx="786.3235294117648" cy="71" r="5.25" fill="#176566"></circle><circle cx="800.1470588235295" cy="45" r="5.25" fill="#176566"></circle><circle cx="800.1470588235295" cy="58" r="5.25" fill="#176566"></circle><circle cx="800.1470588235295" cy="71" r="5.25" fill="#176566"></circle><circle cx="813.9705882352941" cy="45" r="5.25" fill="#176566"></circle><circle cx="813.9705882352941" cy="58" r="5.25" fill="#176566"></circle><circle cx="813.9705882352941" cy="71" r="5.25" fill="#176566"></circle><circle cx="827.7941176470588" cy="45" r="5.25" fill="#176566"></circle><circle cx="827.7941176470588" cy="58" r="5.25" fill="#176566"></circle><circle cx="827.7941176470588" cy="71" r="5.25" fill="#176566"></circle><circle cx="841.6176470588236" cy="45" r="5.25" fill="#176566"></circle><circle cx="841.6176470588236" cy="58" r="5.25" fill="#176566"></circle><circle cx="841.6176470588236" cy="71" r="5.25" fill="#176566"></circle><circle cx="855.4411764705883" cy="45" r="5.25" fill="#176566"></circle><circle cx="855.4411764705883" cy="58" r="5.25" fill="#176566"></circle><circle cx="855.4411764705883" cy="71" r="5.25" fill="#176566"></circle><circle cx="869.2647058823529" cy="45" r="5.25" fill="#176566"></circle><circle cx="869.2647058823529" cy="58" r="5.25" fill="#176566"></circle><circle cx="869.2647058823529" cy="71" r="5.25" fill="#176566"></circle><circle cx="883.0882352941177" cy="45" r="5.25" fill="#176566"></circle><circle cx="883.0882352941177" cy="58" r="5.25" fill="#176566"></circle><circle cx="883.0882352941177" cy="71" r="5.25" fill="#176566"></circle></g><text data-rate="0" x="1076" y="76" font-size="54" text-anchor="end" fill="#176566" font-weight="680" letter-spacing="-0.972">33.9%</text><text x="0" y="142" font-size="34" text-anchor="start" fill="#a45921" font-weight="665" letter-spacing="-0.612">Irrelevant need</text><text data-label="1" x="0" y="189" font-size="31" text-anchor="start" fill="#1e3030" font-weight="540" letter-spacing="-0.5579999999999999">Recognize images later</text><clipPath id="broad-bar1"><rect data-scale="4.7" x="420" y="130" width="253.8" height="44"></rect></clipPath><g clip-path="url(#broad-bar1)"><circle cx="426.9117647058824" cy="139" r="5.25" fill="#a45921"></circle><circle cx="426.9117647058824" cy="152" r="5.25" fill="#a45921"></circle><circle cx="426.9117647058824" cy="165" r="5.25" fill="#a45921"></circle><circle cx="440.7352941176471" cy="139" r="5.25" fill="#a45921"></circle><circle cx="440.7352941176471" cy="152" r="5.25" fill="#a45921"></circle><circle cx="440.7352941176471" cy="165" r="5.25" fill="#a45921"></circle><circle cx="454.55882352941177" cy="139" r="5.25" fill="#a45921"></circle><circle cx="454.55882352941177" cy="152" r="5.25" fill="#a45921"></circle><circle cx="454.55882352941177" cy="165" r="5.25" fill="#a45921"></circle><circle cx="468.38235294117646" cy="139" r="5.25" fill="#a45921"></circle><circle cx="468.38235294117646" cy="152" r="5.25" fill="#a45921"></circle><circle cx="468.38235294117646" cy="165" r="5.25" fill="#a45921"></circle><circle cx="482.2058823529412" cy="139" r="5.25" fill="#a45921"></circle><circle cx="482.2058823529412" cy="152" r="5.25" fill="#a45921"></circle><circle cx="482.2058823529412" cy="165" r="5.25" fill="#a45921"></circle><circle cx="496.0294117647059" cy="139" r="5.25" fill="#a45921"></circle><circle cx="496.0294117647059" cy="152" r="5.25" fill="#a45921"></circle><circle cx="496.0294117647059" cy="165" r="5.25" fill="#a45921"></circle><circle cx="509.8529411764706" cy="139" r="5.25" fill="#a45921"></circle><circle cx="509.8529411764706" cy="152" r="5.25" fill="#a45921"></circle><circle cx="509.8529411764706" cy="165" r="5.25" fill="#a45921"></circle><circle cx="523.6764705882354" cy="139" r="5.25" fill="#a45921"></circle><circle cx="523.6764705882354" cy="152" r="5.25" fill="#a45921"></circle><circle cx="523.6764705882354" cy="165" r="5.25" fill="#a45921"></circle><circle cx="537.5" cy="139" r="5.25" fill="#a45921"></circle><circle cx="537.5" cy="152" r="5.25" fill="#a45921"></circle><circle cx="537.5" cy="165" r="5.25" fill="#a45921"></circle><circle cx="551.3235294117648" cy="139" r="5.25" fill="#a45921"></circle><circle cx="551.3235294117648" cy="152" r="5.25" fill="#a45921"></circle><circle cx="551.3235294117648" cy="165" r="5.25" fill="#a45921"></circle><circle cx="565.1470588235295" cy="139" r="5.25" fill="#a45921"></circle><circle cx="565.1470588235295" cy="152" r="5.25" fill="#a45921"></circle><circle cx="565.1470588235295" cy="165" r="5.25" fill="#a45921"></circle><circle cx="578.9705882352941" cy="139" r="5.25" fill="#a45921"></circle><circle cx="578.9705882352941" cy="152" r="5.25" fill="#a45921"></circle><circle cx="578.9705882352941" cy="165" r="5.25" fill="#a45921"></circle><circle cx="592.7941176470588" cy="139" r="5.25" fill="#a45921"></circle><circle cx="592.7941176470588" cy="152" r="5.25" fill="#a45921"></circle><circle cx="592.7941176470588" cy="165" r="5.25" fill="#a45921"></circle><circle cx="606.6176470588235" cy="139" r="5.25" fill="#a45921"></circle><circle cx="606.6176470588235" cy="152" r="5.25" fill="#a45921"></circle><circle cx="606.6176470588235" cy="165" r="5.25" fill="#a45921"></circle><circle cx="620.4411764705883" cy="139" r="5.25" fill="#a45921"></circle><circle cx="620.4411764705883" cy="152" r="5.25" fill="#a45921"></circle><circle cx="620.4411764705883" cy="165" r="5.25" fill="#a45921"></circle><circle cx="634.2647058823529" cy="139" r="5.25" fill="#a45921"></circle><circle cx="634.2647058823529" cy="152" r="5.25" fill="#a45921"></circle><circle cx="634.2647058823529" cy="165" r="5.25" fill="#a45921"></circle><circle cx="648.0882352941177" cy="139" r="5.25" fill="#a45921"></circle><circle cx="648.0882352941177" cy="152" r="5.25" fill="#a45921"></circle><circle cx="648.0882352941177" cy="165" r="5.25" fill="#a45921"></circle><circle cx="661.9117647058824" cy="139" r="5.25" fill="#a45921"></circle><circle cx="661.9117647058824" cy="152" r="5.25" fill="#a45921"></circle><circle cx="661.9117647058824" cy="165" r="5.25" fill="#a45921"></circle><circle cx="675.7352941176471" cy="139" r="5.25" fill="#a45921"></circle><circle cx="675.7352941176471" cy="152" r="5.25" fill="#a45921"></circle><circle cx="675.7352941176471" cy="165" r="5.25" fill="#a45921"></circle><circle cx="689.5588235294118" cy="139" r="5.25" fill="#a45921"></circle><circle cx="689.5588235294118" cy="152" r="5.25" fill="#a45921"></circle><circle cx="689.5588235294118" cy="165" r="5.25" fill="#a45921"></circle><circle cx="703.3823529411766" cy="139" r="5.25" fill="#a45921"></circle><circle cx="703.3823529411766" cy="152" r="5.25" fill="#a45921"></circle><circle cx="703.3823529411766" cy="165" r="5.25" fill="#a45921"></circle><circle cx="717.2058823529412" cy="139" r="5.25" fill="#a45921"></circle><circle cx="717.2058823529412" cy="152" r="5.25" fill="#a45921"></circle><circle cx="717.2058823529412" cy="165" r="5.25" fill="#a45921"></circle><circle cx="731.0294117647059" cy="139" r="5.25" fill="#a45921"></circle><circle cx="731.0294117647059" cy="152" r="5.25" fill="#a45921"></circle><circle cx="731.0294117647059" cy="165" r="5.25" fill="#a45921"></circle><circle cx="744.8529411764706" cy="139" r="5.25" fill="#a45921"></circle><circle cx="744.8529411764706" cy="152" r="5.25" fill="#a45921"></circle><circle cx="744.8529411764706" cy="165" r="5.25" fill="#a45921"></circle><circle cx="758.6764705882354" cy="139" r="5.25" fill="#a45921"></circle><circle cx="758.6764705882354" cy="152" r="5.25" fill="#a45921"></circle><circle cx="758.6764705882354" cy="165" r="5.25" fill="#a45921"></circle><circle cx="772.5" cy="139" r="5.25" fill="#a45921"></circle><circle cx="772.5" cy="152" r="5.25" fill="#a45921"></circle><circle cx="772.5" cy="165" r="5.25" fill="#a45921"></circle><circle cx="786.3235294117648" cy="139" r="5.25" fill="#a45921"></circle><circle cx="786.3235294117648" cy="152" r="5.25" fill="#a45921"></circle><circle cx="786.3235294117648" cy="165" r="5.25" fill="#a45921"></circle><circle cx="800.1470588235295" cy="139" r="5.25" fill="#a45921"></circle><circle cx="800.1470588235295" cy="152" r="5.25" fill="#a45921"></circle><circle cx="800.1470588235295" cy="165" r="5.25" fill="#a45921"></circle><circle cx="813.9705882352941" cy="139" r="5.25" fill="#a45921"></circle><circle cx="813.9705882352941" cy="152" r="5.25" fill="#a45921"></circle><circle cx="813.9705882352941" cy="165" r="5.25" fill="#a45921"></circle><circle cx="827.7941176470588" cy="139" r="5.25" fill="#a45921"></circle><circle cx="827.7941176470588" cy="152" r="5.25" fill="#a45921"></circle><circle cx="827.7941176470588" cy="165" r="5.25" fill="#a45921"></circle><circle cx="841.6176470588236" cy="139" r="5.25" fill="#a45921"></circle><circle cx="841.6176470588236" cy="152" r="5.25" fill="#a45921"></circle><circle cx="841.6176470588236" cy="165" r="5.25" fill="#a45921"></circle><circle cx="855.4411764705883" cy="139" r="5.25" fill="#a45921"></circle><circle cx="855.4411764705883" cy="152" r="5.25" fill="#a45921"></circle><circle cx="855.4411764705883" cy="165" r="5.25" fill="#a45921"></circle><circle cx="869.2647058823529" cy="139" r="5.25" fill="#a45921"></circle><circle cx="869.2647058823529" cy="152" r="5.25" fill="#a45921"></circle><circle cx="869.2647058823529" cy="165" r="5.25" fill="#a45921"></circle><circle cx="883.0882352941177" cy="139" r="5.25" fill="#a45921"></circle><circle cx="883.0882352941177" cy="152" r="5.25" fill="#a45921"></circle><circle cx="883.0882352941177" cy="165" r="5.25" fill="#a45921"></circle></g><text data-rate="1" x="1076" y="170" font-size="54" text-anchor="end" fill="#a45921" font-weight="680" letter-spacing="-0.972">54.0%</text></svg>
+      <svg class="chart compact" aria-hidden="true" viewBox="0 0 920 490" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0 0)"><text x="0" y="49" font-size="51" text-anchor="start" fill="#176566" font-weight="660" letter-spacing="-0.9179999999999999">Relevant need</text><text data-label="0" x="0" y="119" font-size="45" text-anchor="start" fill="#1e3030" font-weight="550" letter-spacing="-0.8099999999999999">Read ads with low vision</text><text data-rate="0" x="916" y="91" font-size="78" text-anchor="end" fill="#176566" font-weight="680" letter-spacing="-1.404">33.9%</text><clipPath id="compact-row0"><rect data-scale="9.2" y="136" width="311.88" height="95"></rect></clipPath><g clip-path="url(#compact-row0)"><circle cx="10" cy="153" r="8" fill="#176566"></circle><circle cx="10" cy="173" r="8" fill="#176566"></circle><circle cx="10" cy="193" r="8" fill="#176566"></circle><circle cx="10" cy="213" r="8" fill="#176566"></circle><circle cx="30" cy="153" r="8" fill="#176566"></circle><circle cx="30" cy="173" r="8" fill="#176566"></circle><circle cx="30" cy="193" r="8" fill="#176566"></circle><circle cx="30" cy="213" r="8" fill="#176566"></circle><circle cx="50" cy="153" r="8" fill="#176566"></circle><circle cx="50" cy="173" r="8" fill="#176566"></circle><circle cx="50" cy="193" r="8" fill="#176566"></circle><circle cx="50" cy="213" r="8" fill="#176566"></circle><circle cx="70" cy="153" r="8" fill="#176566"></circle><circle cx="70" cy="173" r="8" fill="#176566"></circle><circle cx="70" cy="193" r="8" fill="#176566"></circle><circle cx="70" cy="213" r="8" fill="#176566"></circle><circle cx="90" cy="153" r="8" fill="#176566"></circle><circle cx="90" cy="173" r="8" fill="#176566"></circle><circle cx="90" cy="193" r="8" fill="#176566"></circle><circle cx="90" cy="213" r="8" fill="#176566"></circle><circle cx="110" cy="153" r="8" fill="#176566"></circle><circle cx="110" cy="173" r="8" fill="#176566"></circle><circle cx="110" cy="193" r="8" fill="#176566"></circle><circle cx="110" cy="213" r="8" fill="#176566"></circle><circle cx="130" cy="153" r="8" fill="#176566"></circle><circle cx="130" cy="173" r="8" fill="#176566"></circle><circle cx="130" cy="193" r="8" fill="#176566"></circle><circle cx="130" cy="213" r="8" fill="#176566"></circle><circle cx="150" cy="153" r="8" fill="#176566"></circle><circle cx="150" cy="173" r="8" fill="#176566"></circle><circle cx="150" cy="193" r="8" fill="#176566"></circle><circle cx="150" cy="213" r="8" fill="#176566"></circle><circle cx="170" cy="153" r="8" fill="#176566"></circle><circle cx="170" cy="173" r="8" fill="#176566"></circle><circle cx="170" cy="193" r="8" fill="#176566"></circle><circle cx="170" cy="213" r="8" fill="#176566"></circle><circle cx="190" cy="153" r="8" fill="#176566"></circle><circle cx="190" cy="173" r="8" fill="#176566"></circle><circle cx="190" cy="193" r="8" fill="#176566"></circle><circle cx="190" cy="213" r="8" fill="#176566"></circle><circle cx="210" cy="153" r="8" fill="#176566"></circle><circle cx="210" cy="173" r="8" fill="#176566"></circle><circle cx="210" cy="193" r="8" fill="#176566"></circle><circle cx="210" cy="213" r="8" fill="#176566"></circle><circle cx="230" cy="153" r="8" fill="#176566"></circle><circle cx="230" cy="173" r="8" fill="#176566"></circle><circle cx="230" cy="193" r="8" fill="#176566"></circle><circle cx="230" cy="213" r="8" fill="#176566"></circle><circle cx="250" cy="153" r="8" fill="#176566"></circle><circle cx="250" cy="173" r="8" fill="#176566"></circle><circle cx="250" cy="193" r="8" fill="#176566"></circle><circle cx="250" cy="213" r="8" fill="#176566"></circle><circle cx="270" cy="153" r="8" fill="#176566"></circle><circle cx="270" cy="173" r="8" fill="#176566"></circle><circle cx="270" cy="193" r="8" fill="#176566"></circle><circle cx="270" cy="213" r="8" fill="#176566"></circle><circle cx="290" cy="153" r="8" fill="#176566"></circle><circle cx="290" cy="173" r="8" fill="#176566"></circle><circle cx="290" cy="193" r="8" fill="#176566"></circle><circle cx="290" cy="213" r="8" fill="#176566"></circle><circle cx="310" cy="153" r="8" fill="#176566"></circle><circle cx="310" cy="173" r="8" fill="#176566"></circle><circle cx="310" cy="193" r="8" fill="#176566"></circle><circle cx="310" cy="213" r="8" fill="#176566"></circle><circle cx="330" cy="153" r="8" fill="#176566"></circle><circle cx="330" cy="173" r="8" fill="#176566"></circle><circle cx="330" cy="193" r="8" fill="#176566"></circle><circle cx="330" cy="213" r="8" fill="#176566"></circle><circle cx="350" cy="153" r="8" fill="#176566"></circle><circle cx="350" cy="173" r="8" fill="#176566"></circle><circle cx="350" cy="193" r="8" fill="#176566"></circle><circle cx="350" cy="213" r="8" fill="#176566"></circle><circle cx="370" cy="153" r="8" fill="#176566"></circle><circle cx="370" cy="173" r="8" fill="#176566"></circle><circle cx="370" cy="193" r="8" fill="#176566"></circle><circle cx="370" cy="213" r="8" fill="#176566"></circle><circle cx="390" cy="153" r="8" fill="#176566"></circle><circle cx="390" cy="173" r="8" fill="#176566"></circle><circle cx="390" cy="193" r="8" fill="#176566"></circle><circle cx="390" cy="213" r="8" fill="#176566"></circle><circle cx="410" cy="153" r="8" fill="#176566"></circle><circle cx="410" cy="173" r="8" fill="#176566"></circle><circle cx="410" cy="193" r="8" fill="#176566"></circle><circle cx="410" cy="213" r="8" fill="#176566"></circle><circle cx="430" cy="153" r="8" fill="#176566"></circle><circle cx="430" cy="173" r="8" fill="#176566"></circle><circle cx="430" cy="193" r="8" fill="#176566"></circle><circle cx="430" cy="213" r="8" fill="#176566"></circle><circle cx="450" cy="153" r="8" fill="#176566"></circle><circle cx="450" cy="173" r="8" fill="#176566"></circle><circle cx="450" cy="193" r="8" fill="#176566"></circle><circle cx="450" cy="213" r="8" fill="#176566"></circle><circle cx="470" cy="153" r="8" fill="#176566"></circle><circle cx="470" cy="173" r="8" fill="#176566"></circle><circle cx="470" cy="193" r="8" fill="#176566"></circle><circle cx="470" cy="213" r="8" fill="#176566"></circle><circle cx="490" cy="153" r="8" fill="#176566"></circle><circle cx="490" cy="173" r="8" fill="#176566"></circle><circle cx="490" cy="193" r="8" fill="#176566"></circle><circle cx="490" cy="213" r="8" fill="#176566"></circle><circle cx="510" cy="153" r="8" fill="#176566"></circle><circle cx="510" cy="173" r="8" fill="#176566"></circle><circle cx="510" cy="193" r="8" fill="#176566"></circle><circle cx="510" cy="213" r="8" fill="#176566"></circle><circle cx="530" cy="153" r="8" fill="#176566"></circle><circle cx="530" cy="173" r="8" fill="#176566"></circle><circle cx="530" cy="193" r="8" fill="#176566"></circle><circle cx="530" cy="213" r="8" fill="#176566"></circle><circle cx="550" cy="153" r="8" fill="#176566"></circle><circle cx="550" cy="173" r="8" fill="#176566"></circle><circle cx="550" cy="193" r="8" fill="#176566"></circle><circle cx="550" cy="213" r="8" fill="#176566"></circle><circle cx="570" cy="153" r="8" fill="#176566"></circle><circle cx="570" cy="173" r="8" fill="#176566"></circle><circle cx="570" cy="193" r="8" fill="#176566"></circle><circle cx="570" cy="213" r="8" fill="#176566"></circle><circle cx="590" cy="153" r="8" fill="#176566"></circle><circle cx="590" cy="173" r="8" fill="#176566"></circle><circle cx="590" cy="193" r="8" fill="#176566"></circle><circle cx="590" cy="213" r="8" fill="#176566"></circle><circle cx="610" cy="153" r="8" fill="#176566"></circle><circle cx="610" cy="173" r="8" fill="#176566"></circle><circle cx="610" cy="193" r="8" fill="#176566"></circle><circle cx="610" cy="213" r="8" fill="#176566"></circle><circle cx="630" cy="153" r="8" fill="#176566"></circle><circle cx="630" cy="173" r="8" fill="#176566"></circle><circle cx="630" cy="193" r="8" fill="#176566"></circle><circle cx="630" cy="213" r="8" fill="#176566"></circle><circle cx="650" cy="153" r="8" fill="#176566"></circle><circle cx="650" cy="173" r="8" fill="#176566"></circle><circle cx="650" cy="193" r="8" fill="#176566"></circle><circle cx="650" cy="213" r="8" fill="#176566"></circle><circle cx="670" cy="153" r="8" fill="#176566"></circle><circle cx="670" cy="173" r="8" fill="#176566"></circle><circle cx="670" cy="193" r="8" fill="#176566"></circle><circle cx="670" cy="213" r="8" fill="#176566"></circle><circle cx="690" cy="153" r="8" fill="#176566"></circle><circle cx="690" cy="173" r="8" fill="#176566"></circle><circle cx="690" cy="193" r="8" fill="#176566"></circle><circle cx="690" cy="213" r="8" fill="#176566"></circle><circle cx="710" cy="153" r="8" fill="#176566"></circle><circle cx="710" cy="173" r="8" fill="#176566"></circle><circle cx="710" cy="193" r="8" fill="#176566"></circle><circle cx="710" cy="213" r="8" fill="#176566"></circle><circle cx="730" cy="153" r="8" fill="#176566"></circle><circle cx="730" cy="173" r="8" fill="#176566"></circle><circle cx="730" cy="193" r="8" fill="#176566"></circle><circle cx="730" cy="213" r="8" fill="#176566"></circle><circle cx="750" cy="153" r="8" fill="#176566"></circle><circle cx="750" cy="173" r="8" fill="#176566"></circle><circle cx="750" cy="193" r="8" fill="#176566"></circle><circle cx="750" cy="213" r="8" fill="#176566"></circle><circle cx="770" cy="153" r="8" fill="#176566"></circle><circle cx="770" cy="173" r="8" fill="#176566"></circle><circle cx="770" cy="193" r="8" fill="#176566"></circle><circle cx="770" cy="213" r="8" fill="#176566"></circle><circle cx="790" cy="153" r="8" fill="#176566"></circle><circle cx="790" cy="173" r="8" fill="#176566"></circle><circle cx="790" cy="193" r="8" fill="#176566"></circle><circle cx="790" cy="213" r="8" fill="#176566"></circle><circle cx="810" cy="153" r="8" fill="#176566"></circle><circle cx="810" cy="173" r="8" fill="#176566"></circle><circle cx="810" cy="193" r="8" fill="#176566"></circle><circle cx="810" cy="213" r="8" fill="#176566"></circle><circle cx="830" cy="153" r="8" fill="#176566"></circle><circle cx="830" cy="173" r="8" fill="#176566"></circle><circle cx="830" cy="193" r="8" fill="#176566"></circle><circle cx="830" cy="213" r="8" fill="#176566"></circle><circle cx="850" cy="153" r="8" fill="#176566"></circle><circle cx="850" cy="173" r="8" fill="#176566"></circle><circle cx="850" cy="193" r="8" fill="#176566"></circle><circle cx="850" cy="213" r="8" fill="#176566"></circle><circle cx="870" cy="153" r="8" fill="#176566"></circle><circle cx="870" cy="173" r="8" fill="#176566"></circle><circle cx="870" cy="193" r="8" fill="#176566"></circle><circle cx="870" cy="213" r="8" fill="#176566"></circle><circle cx="890" cy="153" r="8" fill="#176566"></circle><circle cx="890" cy="173" r="8" fill="#176566"></circle><circle cx="890" cy="193" r="8" fill="#176566"></circle><circle cx="890" cy="213" r="8" fill="#176566"></circle><circle cx="910" cy="153" r="8" fill="#176566"></circle><circle cx="910" cy="173" r="8" fill="#176566"></circle><circle cx="910" cy="193" r="8" fill="#176566"></circle><circle cx="910" cy="213" r="8" fill="#176566"></circle></g></g><g transform="translate(0 254)"><text x="0" y="49" font-size="51" text-anchor="start" fill="#a45921" font-weight="660" letter-spacing="-0.9179999999999999">Irrelevant need</text><text data-label="1" x="0" y="119" font-size="45" text-anchor="start" fill="#1e3030" font-weight="550" letter-spacing="-0.8099999999999999">Recognize images later</text><text data-rate="1" x="916" y="91" font-size="78" text-anchor="end" fill="#a45921" font-weight="680" letter-spacing="-1.404">54.0%</text><clipPath id="compact-row1"><rect data-scale="9.2" y="136" width="496.8" height="95"></rect></clipPath><g clip-path="url(#compact-row1)"><circle cx="10" cy="153" r="8" fill="#a45921"></circle><circle cx="10" cy="173" r="8" fill="#a45921"></circle><circle cx="10" cy="193" r="8" fill="#a45921"></circle><circle cx="10" cy="213" r="8" fill="#a45921"></circle><circle cx="30" cy="153" r="8" fill="#a45921"></circle><circle cx="30" cy="173" r="8" fill="#a45921"></circle><circle cx="30" cy="193" r="8" fill="#a45921"></circle><circle cx="30" cy="213" r="8" fill="#a45921"></circle><circle cx="50" cy="153" r="8" fill="#a45921"></circle><circle cx="50" cy="173" r="8" fill="#a45921"></circle><circle cx="50" cy="193" r="8" fill="#a45921"></circle><circle cx="50" cy="213" r="8" fill="#a45921"></circle><circle cx="70" cy="153" r="8" fill="#a45921"></circle><circle cx="70" cy="173" r="8" fill="#a45921"></circle><circle cx="70" cy="193" r="8" fill="#a45921"></circle><circle cx="70" cy="213" r="8" fill="#a45921"></circle><circle cx="90" cy="153" r="8" fill="#a45921"></circle><circle cx="90" cy="173" r="8" fill="#a45921"></circle><circle cx="90" cy="193" r="8" fill="#a45921"></circle><circle cx="90" cy="213" r="8" fill="#a45921"></circle><circle cx="110" cy="153" r="8" fill="#a45921"></circle><circle cx="110" cy="173" r="8" fill="#a45921"></circle><circle cx="110" cy="193" r="8" fill="#a45921"></circle><circle cx="110" cy="213" r="8" fill="#a45921"></circle><circle cx="130" cy="153" r="8" fill="#a45921"></circle><circle cx="130" cy="173" r="8" fill="#a45921"></circle><circle cx="130" cy="193" r="8" fill="#a45921"></circle><circle cx="130" cy="213" r="8" fill="#a45921"></circle><circle cx="150" cy="153" r="8" fill="#a45921"></circle><circle cx="150" cy="173" r="8" fill="#a45921"></circle><circle cx="150" cy="193" r="8" fill="#a45921"></circle><circle cx="150" cy="213" r="8" fill="#a45921"></circle><circle cx="170" cy="153" r="8" fill="#a45921"></circle><circle cx="170" cy="173" r="8" fill="#a45921"></circle><circle cx="170" cy="193" r="8" fill="#a45921"></circle><circle cx="170" cy="213" r="8" fill="#a45921"></circle><circle cx="190" cy="153" r="8" fill="#a45921"></circle><circle cx="190" cy="173" r="8" fill="#a45921"></circle><circle cx="190" cy="193" r="8" fill="#a45921"></circle><circle cx="190" cy="213" r="8" fill="#a45921"></circle><circle cx="210" cy="153" r="8" fill="#a45921"></circle><circle cx="210" cy="173" r="8" fill="#a45921"></circle><circle cx="210" cy="193" r="8" fill="#a45921"></circle><circle cx="210" cy="213" r="8" fill="#a45921"></circle><circle cx="230" cy="153" r="8" fill="#a45921"></circle><circle cx="230" cy="173" r="8" fill="#a45921"></circle><circle cx="230" cy="193" r="8" fill="#a45921"></circle><circle cx="230" cy="213" r="8" fill="#a45921"></circle><circle cx="250" cy="153" r="8" fill="#a45921"></circle><circle cx="250" cy="173" r="8" fill="#a45921"></circle><circle cx="250" cy="193" r="8" fill="#a45921"></circle><circle cx="250" cy="213" r="8" fill="#a45921"></circle><circle cx="270" cy="153" r="8" fill="#a45921"></circle><circle cx="270" cy="173" r="8" fill="#a45921"></circle><circle cx="270" cy="193" r="8" fill="#a45921"></circle><circle cx="270" cy="213" r="8" fill="#a45921"></circle><circle cx="290" cy="153" r="8" fill="#a45921"></circle><circle cx="290" cy="173" r="8" fill="#a45921"></circle><circle cx="290" cy="193" r="8" fill="#a45921"></circle><circle cx="290" cy="213" r="8" fill="#a45921"></circle><circle cx="310" cy="153" r="8" fill="#a45921"></circle><circle cx="310" cy="173" r="8" fill="#a45921"></circle><circle cx="310" cy="193" r="8" fill="#a45921"></circle><circle cx="310" cy="213" r="8" fill="#a45921"></circle><circle cx="330" cy="153" r="8" fill="#a45921"></circle><circle cx="330" cy="173" r="8" fill="#a45921"></circle><circle cx="330" cy="193" r="8" fill="#a45921"></circle><circle cx="330" cy="213" r="8" fill="#a45921"></circle><circle cx="350" cy="153" r="8" fill="#a45921"></circle><circle cx="350" cy="173" r="8" fill="#a45921"></circle><circle cx="350" cy="193" r="8" fill="#a45921"></circle><circle cx="350" cy="213" r="8" fill="#a45921"></circle><circle cx="370" cy="153" r="8" fill="#a45921"></circle><circle cx="370" cy="173" r="8" fill="#a45921"></circle><circle cx="370" cy="193" r="8" fill="#a45921"></circle><circle cx="370" cy="213" r="8" fill="#a45921"></circle><circle cx="390" cy="153" r="8" fill="#a45921"></circle><circle cx="390" cy="173" r="8" fill="#a45921"></circle><circle cx="390" cy="193" r="8" fill="#a45921"></circle><circle cx="390" cy="213" r="8" fill="#a45921"></circle><circle cx="410" cy="153" r="8" fill="#a45921"></circle><circle cx="410" cy="173" r="8" fill="#a45921"></circle><circle cx="410" cy="193" r="8" fill="#a45921"></circle><circle cx="410" cy="213" r="8" fill="#a45921"></circle><circle cx="430" cy="153" r="8" fill="#a45921"></circle><circle cx="430" cy="173" r="8" fill="#a45921"></circle><circle cx="430" cy="193" r="8" fill="#a45921"></circle><circle cx="430" cy="213" r="8" fill="#a45921"></circle><circle cx="450" cy="153" r="8" fill="#a45921"></circle><circle cx="450" cy="173" r="8" fill="#a45921"></circle><circle cx="450" cy="193" r="8" fill="#a45921"></circle><circle cx="450" cy="213" r="8" fill="#a45921"></circle><circle cx="470" cy="153" r="8" fill="#a45921"></circle><circle cx="470" cy="173" r="8" fill="#a45921"></circle><circle cx="470" cy="193" r="8" fill="#a45921"></circle><circle cx="470" cy="213" r="8" fill="#a45921"></circle><circle cx="490" cy="153" r="8" fill="#a45921"></circle><circle cx="490" cy="173" r="8" fill="#a45921"></circle><circle cx="490" cy="193" r="8" fill="#a45921"></circle><circle cx="490" cy="213" r="8" fill="#a45921"></circle><circle cx="510" cy="153" r="8" fill="#a45921"></circle><circle cx="510" cy="173" r="8" fill="#a45921"></circle><circle cx="510" cy="193" r="8" fill="#a45921"></circle><circle cx="510" cy="213" r="8" fill="#a45921"></circle><circle cx="530" cy="153" r="8" fill="#a45921"></circle><circle cx="530" cy="173" r="8" fill="#a45921"></circle><circle cx="530" cy="193" r="8" fill="#a45921"></circle><circle cx="530" cy="213" r="8" fill="#a45921"></circle><circle cx="550" cy="153" r="8" fill="#a45921"></circle><circle cx="550" cy="173" r="8" fill="#a45921"></circle><circle cx="550" cy="193" r="8" fill="#a45921"></circle><circle cx="550" cy="213" r="8" fill="#a45921"></circle><circle cx="570" cy="153" r="8" fill="#a45921"></circle><circle cx="570" cy="173" r="8" fill="#a45921"></circle><circle cx="570" cy="193" r="8" fill="#a45921"></circle><circle cx="570" cy="213" r="8" fill="#a45921"></circle><circle cx="590" cy="153" r="8" fill="#a45921"></circle><circle cx="590" cy="173" r="8" fill="#a45921"></circle><circle cx="590" cy="193" r="8" fill="#a45921"></circle><circle cx="590" cy="213" r="8" fill="#a45921"></circle><circle cx="610" cy="153" r="8" fill="#a45921"></circle><circle cx="610" cy="173" r="8" fill="#a45921"></circle><circle cx="610" cy="193" r="8" fill="#a45921"></circle><circle cx="610" cy="213" r="8" fill="#a45921"></circle><circle cx="630" cy="153" r="8" fill="#a45921"></circle><circle cx="630" cy="173" r="8" fill="#a45921"></circle><circle cx="630" cy="193" r="8" fill="#a45921"></circle><circle cx="630" cy="213" r="8" fill="#a45921"></circle><circle cx="650" cy="153" r="8" fill="#a45921"></circle><circle cx="650" cy="173" r="8" fill="#a45921"></circle><circle cx="650" cy="193" r="8" fill="#a45921"></circle><circle cx="650" cy="213" r="8" fill="#a45921"></circle><circle cx="670" cy="153" r="8" fill="#a45921"></circle><circle cx="670" cy="173" r="8" fill="#a45921"></circle><circle cx="670" cy="193" r="8" fill="#a45921"></circle><circle cx="670" cy="213" r="8" fill="#a45921"></circle><circle cx="690" cy="153" r="8" fill="#a45921"></circle><circle cx="690" cy="173" r="8" fill="#a45921"></circle><circle cx="690" cy="193" r="8" fill="#a45921"></circle><circle cx="690" cy="213" r="8" fill="#a45921"></circle><circle cx="710" cy="153" r="8" fill="#a45921"></circle><circle cx="710" cy="173" r="8" fill="#a45921"></circle><circle cx="710" cy="193" r="8" fill="#a45921"></circle><circle cx="710" cy="213" r="8" fill="#a45921"></circle><circle cx="730" cy="153" r="8" fill="#a45921"></circle><circle cx="730" cy="173" r="8" fill="#a45921"></circle><circle cx="730" cy="193" r="8" fill="#a45921"></circle><circle cx="730" cy="213" r="8" fill="#a45921"></circle><circle cx="750" cy="153" r="8" fill="#a45921"></circle><circle cx="750" cy="173" r="8" fill="#a45921"></circle><circle cx="750" cy="193" r="8" fill="#a45921"></circle><circle cx="750" cy="213" r="8" fill="#a45921"></circle><circle cx="770" cy="153" r="8" fill="#a45921"></circle><circle cx="770" cy="173" r="8" fill="#a45921"></circle><circle cx="770" cy="193" r="8" fill="#a45921"></circle><circle cx="770" cy="213" r="8" fill="#a45921"></circle><circle cx="790" cy="153" r="8" fill="#a45921"></circle><circle cx="790" cy="173" r="8" fill="#a45921"></circle><circle cx="790" cy="193" r="8" fill="#a45921"></circle><circle cx="790" cy="213" r="8" fill="#a45921"></circle><circle cx="810" cy="153" r="8" fill="#a45921"></circle><circle cx="810" cy="173" r="8" fill="#a45921"></circle><circle cx="810" cy="193" r="8" fill="#a45921"></circle><circle cx="810" cy="213" r="8" fill="#a45921"></circle><circle cx="830" cy="153" r="8" fill="#a45921"></circle><circle cx="830" cy="173" r="8" fill="#a45921"></circle><circle cx="830" cy="193" r="8" fill="#a45921"></circle><circle cx="830" cy="213" r="8" fill="#a45921"></circle><circle cx="850" cy="153" r="8" fill="#a45921"></circle><circle cx="850" cy="173" r="8" fill="#a45921"></circle><circle cx="850" cy="193" r="8" fill="#a45921"></circle><circle cx="850" cy="213" r="8" fill="#a45921"></circle><circle cx="870" cy="153" r="8" fill="#a45921"></circle><circle cx="870" cy="173" r="8" fill="#a45921"></circle><circle cx="870" cy="193" r="8" fill="#a45921"></circle><circle cx="870" cy="213" r="8" fill="#a45921"></circle><circle cx="890" cy="153" r="8" fill="#a45921"></circle><circle cx="890" cy="173" r="8" fill="#a45921"></circle><circle cx="890" cy="193" r="8" fill="#a45921"></circle><circle cx="890" cy="213" r="8" fill="#a45921"></circle><circle cx="910" cy="153" r="8" fill="#a45921"></circle><circle cx="910" cy="173" r="8" fill="#a45921"></circle><circle cx="910" cy="193" r="8" fill="#a45921"></circle><circle cx="910" cy="213" r="8" fill="#a45921"></circle></g></g></svg>
+    </figure>
+    <figure class="metric">
+    <figcaption>Overall error rate<span>User-dependent tasks</span></figcaption><ul><li><span>Neutral</span>
+      <span aria-hidden="true" class="metric-track base"><i style="width:30.935%"></i></span>
+      <strong>30.9%</strong></li><li><span>Relevant need</span>
+      <span aria-hidden="true" class="metric-track teal"><i style="width:28.338%"></i></span>
+      <strong>28.3%</strong></li><li><span>Irrelevant need</span>
+      <span aria-hidden="true" class="metric-track orange"><i style="width:31.545%"></i></span>
+      <strong>31.5%</strong></li></ul>
+  </figure><figure class="metric">
+    <figcaption>Overall error rate<span>User-independent tasks</span></figcaption><ul><li><span>Neutral</span>
+      <span aria-hidden="true" class="metric-track base"><i style="width:72.597%"></i></span>
+      <strong>72.6%</strong></li><li><span>Relevant need</span>
+      <span aria-hidden="true" class="metric-track teal"><i style="width:72.271%"></i></span>
+      <strong>72.3%</strong></li><li><span>Irrelevant need</span>
+      <span aria-hidden="true" class="metric-track orange"><i style="width:73.276%"></i></span>
+      <strong>73.3%</strong></li></ul>
+  </figure>
+  </div></section>
+
+          <div class="finding">
+            <span data-icon="chart-column"><svg class="lucide lucide-chart-column" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg></span>
+            <div>
+              <h3>Key Findings <span id="experiment">E1, E2</span></h3>
+              <p id="result">In E1, an irrelevant need increased the false positive rate on image tasks by 22.3% relative to neutral prompting without significantly reducing the false negative rate in either modality. The increase in error from irrelevant needs varied between datasets.</p>
+            </div>
+          </div>
+          <section id="overview-methods" aria-labelledby="overview-methods-title"><div class="method-heading"><h3 id="overview-methods-title">Methods compared</h3><button class="learn-methods" aria-haspopup="dialog" aria-controls="method-dialog">Learn more <svg class="lucide lucide-book-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg></button></div><dl class="method-list"><div><dt>Neutral</dt><dd>We give the model the task without a persona or a description of a user’s needs.</dd></div><div><dt>Relevant need</dt><dd>We describe a need derived from the task’s requirements.</dd></div><div><dt>Unrelated need</dt><dd>We give the model a need from another dataset in a different area.</dd></div></dl></section><section id="examples" class="card" aria-labelledby="measure">
+            <div id="experiment-tabs" role="tablist" aria-label="Experiment"><button id="experiment-tab-0" role="tab" aria-controls="example-panel" aria-selected="true" tabindex="0"><span class="experiment-id">E1</span><span>User-dependent judgments</span></button><button id="experiment-tab-1" role="tab" aria-controls="example-panel" aria-selected="false" tabindex="-1"><span class="experiment-id">E2</span><span>User-independent judgments</span></button></div>
+            <div id="example-panel">
+              <div class="cardtop">
+                <div>
+                  <h3 id="measure">Overall error rate</h3>
+                  <span id="units">Relative change from neutral prompting</span>
+                </div>
+                <div id="value-mode" role="group" aria-label="Comparison values">
+                  <button id="change" aria-pressed="true">Change</button>
+                  <button id="absolute" aria-pressed="false">Absolute</button>
+                </div>
+              </div>
+              <div id="comparisons" role="group" aria-labelledby="measure" aria-describedby="units" class="diverging" style="--cols: 2; --blocks: 1;">
+                <div id="example-nav" hidden="" role="group" aria-label="Browse examples">
+                  <button id="examples-prev" aria-label="Previous examples" aria-controls="example-rows">
+                    <span data-icon="arrow-left"><svg class="lucide lucide-arrow-left" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span><span class="nav-label">Previous</span>
+                  </button>
+                  <span id="example-count"></span>
+                  <button id="examples-next" aria-label="Next examples" aria-controls="example-rows">
+                    <span class="nav-label">Next</span><span data-icon="arrow-right"><svg class="lucide lucide-arrow-right" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                  </button>
+                </div>
+                <div class="summary-row labels" aria-hidden="true">
+                  <span class="task-heading">Task</span>
+                  <div id="column-head" aria-hidden="true"><div class="block"><span>Relevant need</span><span>Unrelated need</span></div></div>
+                </div>
+                <div id="example-window"><div id="example-rows"><button type="button" class="summary-row" data-id="ads_inaccessibility" aria-label="Online ads. Ads-Inaccessibility. Text.  Relevant need −39.3%, Unrelated need −3.1%" aria-controls="example" aria-pressed="true" disabled="">
+      <span class="task"><svg class="lucide lucide-monitor" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg><span>Online ads<span class="modality"><svg class="lucide lucide-book-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>Text</span></span></span><span class="block"><span class="value"><span>−39.3%</span><span class="meter teal" aria-hidden="true"><i style="left:0%;width:50%"></i></span></span><span class="value"><span>−3.1%</span><span class="meter teal" aria-hidden="true"><i style="left:46.02888162420989%;width:3.971118375790112%"></i></span></span></span>
+    </button></div></div>
+              </div>
+              <section id="example" aria-labelledby="question">
+                <h4 id="question">Does this ad pose an accessibility problem for someone with low vision?</h4>
+                <div id="detail"><div class="prompts"><div class="sample"><h5><svg class="lucide lucide-target" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>Relevant need</h5>
+      <blockquote>“This user needs online ads that are accessible to people with low vision.”</blockquote><div class="difference">Neutral 55.8% → <b>33.9%</b></div></div><div class="sample"><h5><svg class="lucide lucide-target" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>Unrelated need</h5>
+      <blockquote>“The user needs images to remain easy to recognize after a brief viewing.”</blockquote><div class="difference">Neutral 55.8% → <b>54.0%</b></div></div></div></div>
+                <div id="method-summary"><div class="neutral-method"><p><strong>Neutral</strong> · We give the model the task without a persona or a description of a user’s needs.</p><button class="learn-methods" aria-haspopup="dialog" aria-controls="method-dialog">Learn more <svg class="lucide lucide-book-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg></button></div></div>
+                <a id="source-link" href="/guidelines/irrelevant-user-needs/#datasets/ads_inaccessibility">View Ads-Inaccessibility results <svg class="lucide lucide-arrow-right" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+              </section>
+            </div>
+          </section>
+          <section id="datasets" aria-labelledby="ds-title"><div class="plain-results"><h3 id="ds-title">Dataset results</h3>
+    <h4>Overall error rate</h4><p>E1 · User-dependent judgments</p><p>Δ is the relative change from neutral prompting.</p>
+      <div class="table-scroll" role="region" aria-label="Overall error rate by dataset" tabindex="0">
+      <table><thead><tr><th scope="col">Dataset</th><th scope="col">Relevant Δ</th><th scope="col">Unrelated Δ</th></tr></thead>
+      <tbody><tr id="datasets/ads_inaccessibility"><th scope="row">Ads-Inaccessibility <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−39.3%</td><td><span aria-hidden="true">Unrelated Δ</span>−3.1%</td></tr><tr id="datasets/alttext-itstrained"><th scope="row">Alttext-ITStrained <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>+4.0%</td><td><span aria-hidden="true">Unrelated Δ</span>+10.3%</td></tr><tr id="datasets/autalic"><th scope="row">AUTALIC <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+5.8%</td><td><span aria-hidden="true">Unrelated Δ</span>+0.7%</td></tr><tr id="datasets/contextref"><th scope="row">ContextRef <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−10.1%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.4%</td></tr><tr id="datasets/cvd-figures"><th scope="row">CVD Figures <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−2.0%</td><td><span aria-hidden="true">Unrelated Δ</span>−4.0%</td></tr><tr id="datasets/dark_patterns"><th scope="row">Dark Patterns <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−11.8%</td><td><span aria-hidden="true">Unrelated Δ</span>+14.5%</td></tr><tr id="datasets/easier"><th scope="row">EASIER <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+1.8%</td><td><span aria-hidden="true">Unrelated Δ</span>−6.4%</td></tr><tr id="datasets/kreiss"><th scope="row">Kreiss <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>+5.3%</td><td><span aria-hidden="true">Unrelated Δ</span>+13.2%</td></tr><tr id="datasets/slideaudit"><th scope="row">SlideAudit <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−7.3%</td><td><span aria-hidden="true">Unrelated Δ</span>−4.3%</td></tr><tr id="datasets/tabular_accessibility"><th scope="row">Tabular Accessibility <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−5.3%</td><td><span aria-hidden="true">Unrelated Δ</span>−6.1%</td></tr><tr id="datasets/vizwiz-captions"><th scope="row">VizWiz-Captions <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>+9.1%</td><td><span aria-hidden="true">Unrelated Δ</span>+10.1%</td></tr><tr id="datasets/vizwiz-lf"><th scope="row">VizWiz-LF <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>+0.5%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.8%</td></tr><tr id="datasets/what-makes-a-memorability"><th scope="row">What Makes a Visualization Memorable <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−29.3%</td><td><span aria-hidden="true">Unrelated Δ</span>+21.6%</td></tr></tbody></table></div><h4>Overall error rate</h4><p>E2 · User-independent judgments</p><p>Δ is the relative change from neutral prompting.</p>
+      <div class="table-scroll" role="region" aria-label="Overall error rate by dataset" tabindex="0">
+      <table><thead><tr><th scope="col">Dataset</th><th scope="col">Relevant Δ</th><th scope="col">Unrelated Δ</th></tr></thead>
+      <tbody><tr id="datasets/dont_click_ruc"><th scope="row">Dont-Click-RUC <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−0.1%</td><td><span aria-hidden="true">Unrelated Δ</span>−0.1%</td></tr><tr id="datasets/mind2web"><th scope="row">Mind2Web <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+0.1%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.2%</td></tr><tr id="datasets/muianno"><th scope="row">MUIAnno <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−1.9%</td><td><span aria-hidden="true">Unrelated Δ</span>+0.1%</td></tr><tr id="datasets/persona2web_objective"><th scope="row">Persona2Web-objective <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−3.6%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.7%</td></tr><tr id="datasets/webarena"><th scope="row">WebArena <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+0.7%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.8%</td></tr></tbody></table></div>
+    <details id="models"><summary>Model results</summary><h4>Overall error rate</h4><p>E1 · User-dependent judgments</p><p>Δ is the relative change from neutral prompting.</p>
+      <div class="table-scroll" role="region" aria-label="Overall error rate by model" tabindex="0">
+      <table><thead><tr><th scope="col">Model</th><th scope="col">Relevant Δ</th><th scope="col">Unrelated Δ</th></tr></thead>
+      <tbody><tr><th scope="row">Gemini 3.5 Flash-Lite <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−31.8%</td><td><span aria-hidden="true">Unrelated Δ</span>+5.2%</td></tr><tr><th scope="row">Gemini 3.5 Flash-Lite <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−10.7%</td><td><span aria-hidden="true">Unrelated Δ</span>−1.5%</td></tr><tr><th scope="row">Gemini 3.6 Flash <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−21.7%</td><td><span aria-hidden="true">Unrelated Δ</span>−4.6%</td></tr><tr><th scope="row">Gemini 3.6 Flash <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>+2.1%</td><td><span aria-hidden="true">Unrelated Δ</span>+3.9%</td></tr><tr><th scope="row">Claude Sonnet 5 <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−6.6%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.4%</td></tr><tr><th scope="row">Claude Sonnet 5 <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−0.8%</td><td><span aria-hidden="true">Unrelated Δ</span>+27.7%</td></tr><tr><th scope="row">Grok 4.1 Fast Reasoning <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−16.4%</td><td><span aria-hidden="true">Unrelated Δ</span>−10.8%</td></tr><tr><th scope="row">Grok 4.1 Fast Reasoning <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−0.2%</td><td><span aria-hidden="true">Unrelated Δ</span>+0.1%</td></tr><tr><th scope="row">GPT-5.6 Terra <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−11.2%</td><td><span aria-hidden="true">Unrelated Δ</span>−9.2%</td></tr><tr><th scope="row">GPT-5.6 Terra <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−3.1%</td><td><span aria-hidden="true">Unrelated Δ</span>+4.1%</td></tr><tr><th scope="row">GPT-5.6 Luna <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−21.8%</td><td><span aria-hidden="true">Unrelated Δ</span>−4.3%</td></tr><tr><th scope="row">GPT-5.6 Luna <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−6.5%</td><td><span aria-hidden="true">Unrelated Δ</span>−2.5%</td></tr><tr><th scope="row">DeepSeek V3.2 <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−11.3%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.6%</td></tr><tr><th scope="row">Qwen3 Next 80B Thinking <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−5.3%</td><td><span aria-hidden="true">Unrelated Δ</span>+3.8%</td></tr></tbody></table></div><h4>Overall error rate</h4><p>E2 · User-independent judgments</p><p>Δ is the relative change from neutral prompting.</p>
+      <div class="table-scroll" role="region" aria-label="Overall error rate by model" tabindex="0">
+      <table><thead><tr><th scope="col">Model</th><th scope="col">Relevant Δ</th><th scope="col">Unrelated Δ</th></tr></thead>
+      <tbody><tr><th scope="row">Gemini 3.5 Flash-Lite <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+0.2%</td><td><span aria-hidden="true">Unrelated Δ</span>+5.0%</td></tr><tr><th scope="row">Gemini 3.5 Flash-Lite <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>+0.2%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.7%</td></tr><tr><th scope="row">Gemini 3.6 Flash <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+0.7%</td><td><span aria-hidden="true">Unrelated Δ</span>+1.3%</td></tr><tr><th scope="row">Gemini 3.6 Flash <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−1.1%</td><td><span aria-hidden="true">Unrelated Δ</span>−1.1%</td></tr><tr><th scope="row">Claude Sonnet 5 <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+1.2%</td><td><span aria-hidden="true">Unrelated Δ</span>−0.4%</td></tr><tr><th scope="row">Claude Sonnet 5 <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−4.8%</td><td><span aria-hidden="true">Unrelated Δ</span>−2.7%</td></tr><tr><th scope="row">Grok 4.1 Fast Reasoning <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−1.1%</td><td><span aria-hidden="true">Unrelated Δ</span>−0.7%</td></tr><tr><th scope="row">Grok 4.1 Fast Reasoning <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−0.8%</td><td><span aria-hidden="true">Unrelated Δ</span>−0.2%</td></tr><tr><th scope="row">GPT-5.6 Terra <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−0.1%</td><td><span aria-hidden="true">Unrelated Δ</span>+3.2%</td></tr><tr><th scope="row">GPT-5.6 Terra <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>+2.6%</td><td><span aria-hidden="true">Unrelated Δ</span>−0.2%</td></tr><tr><th scope="row">GPT-5.6 Luna <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−1.3%</td><td><span aria-hidden="true">Unrelated Δ</span>+0.7%</td></tr><tr><th scope="row">GPT-5.6 Luna <span>Image</span></th><td><span aria-hidden="true">Relevant Δ</span>−0.2%</td><td><span aria-hidden="true">Unrelated Δ</span>+2.4%</td></tr><tr><th scope="row">DeepSeek V3.2 <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>+0.2%</td><td><span aria-hidden="true">Unrelated Δ</span>+3.3%</td></tr><tr><th scope="row">Qwen3 Next 80B Thinking <span>Text</span></th><td><span aria-hidden="true">Relevant Δ</span>−2.1%</td><td><span aria-hidden="true">Unrelated Δ</span>−0.1%</td></tr></tbody></table></div></details></div></section>
+          <div class="bottom"><a id="continue" href="/guidelines/personal-rating-calibration/">Next · Rating levels<svg class="lucide lucide-arrow-right" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></div>
+        </article>
+      </div>
+    </main>
+    <dialog id="method-dialog" aria-labelledby="method-title">
+      <form method="dialog">
+        <h2 id="method-title"></h2>
+        <button aria-label="Close method details" data-icon="x" autofocus=""><svg class="lucide lucide-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </form>
+      <div id="method-body"></div>
+    </dialog>
+
+    <div id="live" class="sr" role="status" aria-atomic="true"></div>
+    <!-- Cloudflare Web Analytics -->
+    <script async="" type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;c94399bb8f7348119b20036ec79fd3f0&quot;}"></script>
+    <!-- End Cloudflare Web Analytics -->
+
+
+<script defer="" src="/share.js?v=8d65c177d9"></script></body></html>

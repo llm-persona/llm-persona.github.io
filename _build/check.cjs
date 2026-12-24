@@ -123,4 +123,33 @@ for (const [pathname, doc] of pages) {
     if (url.hash) assert.ok(target.getElementById(url.hash.slice(1)), pathname + ' → ' + url.href);
   }
 }
-console.log('All 14 static pages, internal links, metadata and result sections passed.');
+// G3 has one search canonical and a static preview for every E1/E2 dataset.
+const g3 = require('./card-index.json')[2];
+const examples = [g3, ...g3.alternates];
+const expected = require('./needs.cjs')(require('./cards.cjs').study);
+assert.deepEqual(examples.map(c => c.example), expected);
+for (const card of examples) {
+  const {example, url} = card;
+  const doc = new JSDOM(read(new URL(url).pathname + 'index.html'), {url}).window.document;
+  assert.equal(doc.querySelector('[rel=canonical]').href, g3.url);
+  assert.equal(doc.querySelector('[property="og:url"]').content, url);
+  assert.equal(doc.querySelector('.task-caption').textContent, example.caption);
+  assert.equal(doc.querySelector('#example-rows .summary-row').dataset.id, example.id);
+  assert.ok(doc.querySelector('.main-metric #refresh-need[aria-label]'));
+  for (const plot of doc.querySelectorAll('.main-metric .chart')) {
+    assert.deepEqual([...plot.querySelectorAll('text[data-label]')].map(el => el.textContent), example.labels);
+    assert.deepEqual([...plot.querySelectorAll('text[data-rate]')].map(el => el.textContent), example.values.map(v => v + '%'));
+  }
+  for (const selector of ['[property="og:image"]','[name="twitter:image"]'])
+    assert.equal(new URL(doc.querySelector(selector).content).pathname, '/assets/' + card.file);
+  const data = JSON.parse(doc.querySelector('script:not([src])').textContent.split('window.guideCards = ')[1].slice(0,-1))[3];
+  assert.equal(data.url, url);
+  assert.equal(data.alt, card.alt);
+  assert.deepEqual(new Set([data, ...data.alternates].map(c => c.url)), new Set(examples.map(c => c.url)));
+  ['file','square','9x16'].forEach((key, i) => {
+    assert.equal(new URL(data.images[i], origin).pathname, '/assets/' + card[key]);
+    const png = readFileSync(join(root, 'assets', card[key]));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [[1200,630],[1080,1080],[1080,1920]][i]);
+  });
+}
+console.log('Static pages, internal links, metadata, results and all 18 G3 examples passed.');

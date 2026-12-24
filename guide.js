@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 // SVG elements from lucide-static 1.94.0 (https://lucide.dev/icons/).
 // The Lucide and Feather notices are included in assets/lucide-LICENSE.txt.
 const lucide = {
+  'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />',
   'share-2': '<circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
   'link': '<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" />',
   'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
@@ -304,7 +305,8 @@ let inModels = false;
 const paths = window.guidePaths;
 const pageNumber = Number(document.documentElement.dataset.guideline);
 function guidelineURL(n, view = '') {
-  return paths ? paths[n] + (view ? '#' + view.slice(1) : '') : '#g' + n + view;
+  const path = n === 3 && pageNumber === 3 ? location.pathname : paths?.[n];
+  return paths ? path + (view ? '#' + view.slice(1) : '') : '#g' + n + view;
 }
 const resultPath = () => (inModels ? '/models' : '/datasets');
 const currentPath = () => (inDatasets ? resultPath() : inExamples ? '/examples' : '');
@@ -462,15 +464,16 @@ function examplePage(ids, current, refresh) {
   return visible;
 }
 
-function comparisonTable(sections) {
-  const featured = lessons[g][5];
+function comparisonTable(sections, overviewId) {
+  const featured = overviewId ? [overviewId, ...lessons[g][5]] : lessons[g][5];
   const experiments = sections.map(({ title, ids }) => ({
     title,
     ids: [...new Set([...featured.filter((id) => ids.includes(id)), ...ids])],
   }));
   const tabs = $('experiment-tabs');
   const panel = $('example-panel');
-  const state = exampleState.get(g) || { current: 0, views: experiments.map(() => ({ top: 0 })) };
+  const first = overviewId ? experiments.findIndex(({ ids }) => ids.includes(overviewId)) : 0;
+  const state = exampleState.get(g) || { current: first, views: experiments.map(() => ({ top: 0 })) };
   exampleState.set(g, state);
 
   function display(index, announce = true) {
@@ -743,6 +746,56 @@ function graph(series, labels, upper, axis, description, compact) {
     .join('. ');
   return `<svg role="img" aria-label="${description}. ${axis} from ${labels[0]} to ${labels.at(-1)}. ${alt}" class="graph" viewBox="-5 0 329 184" font-size="${compact ? 19 : 16}" text-anchor="middle" fill="#415050">${grid}${ticks}<text x="168" y="176">${axis}</text>${lines}</svg>`;
 }
+// G3 links and downloads refer to the same dataset as the overview plot.
+// Each pass visits all 18 comparisons before repeating one.
+let offlineNeed;
+let remainingNeeds = [];
+function activeCard() {
+  const base = window.guideCards?.[g];
+  if (!base?.alternates) return base;
+  return base.alternates.find(c => paths ? new URL(c.url).pathname === location.pathname : c === offlineNeed) || base;
+}
+
+function showNeedExample(card) {
+  const btn = $('refresh-need');
+  if (!btn || !card?.example) return;
+  const main = btn.closest('figure');
+  const { caption, labels, values, description } = card.example;
+  if (paths) {
+    document.querySelector('[property="og:url"]').content = card.url;
+    for (const tag of document.querySelectorAll('[property="og:image"], [name="twitter:image"]'))
+      tag.content = new URL(card.images[0], location.href).href;
+    for (const tag of document.querySelectorAll('[property="og:image:alt"], [name="twitter:image:alt"]'))
+      tag.content = card.alt;
+    for (const tag of document.querySelectorAll('[property="og:description"], [name="twitter:description"]'))
+      tag.content = description;
+  }
+  main.querySelector('.task-caption').textContent = caption;
+  main.querySelector('.sr').textContent = description;
+  for (const chart of main.querySelectorAll('svg.chart')) {
+    chart.querySelectorAll('text[data-label]').forEach(t => t.textContent = labels[t.dataset.label]);
+    chart.querySelectorAll('text[data-rate]').forEach(t => t.textContent = values[t.dataset.rate] + '%');
+    chart.querySelectorAll('rect[data-scale]').forEach((rect, i) =>
+      rect.setAttribute('width', values[i] * Number(rect.dataset.scale)));
+  }
+  if (btn.hidden) {
+    btn.innerHTML = icon('refresh-cw', 18);
+    btn.hidden = false;
+  }
+  btn.onclick = () => {
+    const base = window.guideCards[3];
+    remainingNeeds = remainingNeeds.filter(c => c !== card);
+    if (!remainingNeeds.length) remainingNeeds = [base, ...base.alternates].filter(c => c !== card);
+    const [next] = remainingNeeds.splice(Math.floor(Math.random() * remainingNeeds.length), 1);
+    if (paths) history.replaceState(null, '', new URL(next.url).pathname + location.search + location.hash);
+    else offlineNeed = next;
+    exampleState.delete(3);
+    showGuideline();
+    showNeedExample(next);
+    $('live').textContent = next.example.description;
+  };
+}
+
 function showGuideline() {
   const [short, title, lead, experiment, finding] = lessons[g];
   const view = inModels ? ' · Model results' : ' · Dataset results';
@@ -762,7 +815,8 @@ function showGuideline() {
   $('overview').hidden = $('overview-methods').hidden = !overview;
   $('examples').hidden = !inExamples;
   $('datasets').hidden = !inDatasets;
-  if (overview && window.guideOverviews) {
+  if (overview && window.guideOverviews && $('overview').dataset.guideline !== String(g)) {
+    $('overview').dataset.guideline = g;
     $('overview').innerHTML = window.guideOverviews[g].figures;
     $('overview-methods').innerHTML = window.guideOverviews[g].methods;
   }
@@ -793,8 +847,8 @@ function showResults(selected) {
   if (inDatasets) datasetList(groups, selected);
   else if (inExamples) {
     $('method-summary').innerHTML = methodSummary(g);
-    comparisonTable(groups);
-  }
+    comparisonTable(groups, activeCard()?.example?.id);
+  } else if (g === 3) showNeedExample(activeCard());
 }
 function initHome() {
   for (const [name, mark, start, end, question] of groups) {

@@ -24,6 +24,7 @@ const line = (x, y, xx, yy, color, width = 2, attrs = '') =>
   `<line x1="${x}" y1="${y}" x2="${xx}" y2="${yy}" stroke="${color}" stroke-width="${width}" ${attrs}/>`;
 const text = (x, y, value, size = 34, fill = ink, weight = 550, anchor = 'start') =>
   `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" font-weight="${weight}" letter-spacing="${-size * 0.018}">${value}</text>`;
+const field = (type, index, mark) => mark.replace('<text ', `<text data-${type}="${index}" `);
 const plot = (content, story) =>
   `<svg class="chart" viewBox="0 0 ${story ? '920 490' : '1080 210'}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
 const dotted = (x, y, cols, rows, dx, dy, r, color) =>
@@ -88,12 +89,13 @@ function bars(rows, max, start, end) {
       // The clipping plane falls in data coordinates. Totals are labeled directly.
       const marks = dotted(start + spacing / 2, y - 13, n, 3, spacing, 13, 5.25, color);
       const label = Array.isArray(name)
-        ? text(0, y - 6, name[0], 34, color, 665) + text(0, y + 34, name[1], 31, ink, 540)
+        ? text(0, y - 10, name[0], 34, color, 665) +
+          field('label', i, text(0, y + 37, name[1], 31, ink, 540))
         : text(0, y + 12, name, 36, ink, 555);
       return (
         label +
-        `<clipPath id="bar${i}"><rect x="${start}" y="${y - 22}" width="${((end - start) * value) / max}" height="44"/></clipPath><g clip-path="url(#bar${i})">${marks}</g>` +
-        text(1076, y + 18, value + '%', 54, color, 680, 'end')
+        `<clipPath id="bar${i}"><rect data-scale="${(end - start) / max}" x="${start}" y="${y - 22}" width="${((end - start) * value) / max}" height="44"/></clipPath><g clip-path="url(#bar${i})">${marks}</g>` +
+        field('rate', i, text(1076, y + 18, value + '%', 54, color, 680, 'end'))
       );
     })
     .join('');
@@ -258,12 +260,12 @@ function storyChanges(rows) {
 function storyBars(rows, max) {
   return storyRows(rows, ([name, value, color], i) => {
     const label = Array.isArray(name)
-      ? text(0, 49, name[0], 51, color, 660) + text(0, 119, name[1], 46)
+      ? text(0, 49, name[0], 51, color, 660) + field('label', i, text(0, 119, name[1], 45))
       : text(0, 90, name, 56);
     return (
       label +
-      text(916, 91, value + '%', 78, color, 680, 'end') +
-      `<clipPath id="row${i}"><rect y="136" width="${(920 * value) / max}" height="95"/></clipPath>` +
+      field('rate', i, text(916, 91, value + '%', 78, color, 680, 'end')) +
+      `<clipPath id="row${i}"><rect data-scale="${920 / max}" y="136" width="${(920 * value) / max}" height="95"/></clipPath>` +
       `<g clip-path="url(#row${i})">${dotted(10, 153, 46, 4, 20, 20, 8, color)}</g>`
     );
   });
@@ -328,9 +330,25 @@ function storyRanks(rows) {
     );
   });
 }
-const error = (key) => Number(study.judgments.dark_patterns[key][2].toFixed(1));
-const relevant = error('needs_only'),
-  unrelated = error('irrelevant_need');
+const needs = require('./needs.cjs')(study);
+function needComparison(example) {
+  return [
+    'irrelevant needs',
+    example.caption,
+    (story) =>
+      (story ? storyBars : bars)(
+        example.labels.map((label, i) => [
+          [i ? 'Irrelevant need' : 'Relevant need', label],
+          example.values[i],
+          i ? orange : teal,
+        ]),
+        100,
+        420,
+        890,
+      ),
+    example.description,
+  ];
+}
 // One comparison per card. Headlines and visible copy stay in the guide's vocabulary.
 const cards = [
   null,
@@ -351,22 +369,7 @@ const cards = [
       ]),
     'Compared with neutral prompts, persona prompts lowered the miss rate by 28% and raised the false alarm rate by 18.6%.',
   ],
-  // E1 dark_patterns only. Need labels paraphrase the two prompts.
-  [
-    'irrelevant needs',
-    'Error rate when spotting deceptive shopping designs',
-    (story) =>
-      (story ? storyBars : bars)(
-        [
-          [['Relevant need', 'Avoid manipulation'], relevant, teal],
-          [['Irrelevant need', 'Read color-coded figures'], unrelated, orange],
-        ],
-        25,
-        410,
-        900,
-      ),
-    `In the shopping task, the error rate was ${relevant}% with a need to avoid manipulation and ${unrelated}% with an unrelated need for color-accessible figures.`,
-  ],
+  needComparison(needs[0]),
   // E3, tables/history-conditional.tex. Multiply normalized MAE by 100 for display.
   [
     'past ratings',
@@ -442,10 +445,11 @@ const cards = [
     'Model rankings correlated with mean human ratings at 0.46 on image tasks and only 0.05 on text tasks.',
   ],
 ];
-function info(n, title, story) {
-  const [em, caption, plotter, alt] = cards[n];
+function info(n, title, story, example) {
+  const [em, caption, plotter, alt] = example ? needComparison(example) : cards[n];
   if (!title.includes(em)) throw Error('Check emphasized phrase for G' + n);
-  const file = 'share-g' + String(n).padStart(2, '0') + '.png';
+  const suffix = example && example.id !== needs[0].id ? '-' + example.id : '';
+  const file = 'share-g' + String(n).padStart(2, '0') + suffix + '.png';
   return {
     file,
     em,
@@ -513,14 +517,21 @@ async function render() {
   `;
   try {
     const manifest = [];
+    const jobs = paper.guidelines.map(([, url], i) => ({
+      n: i + 1,
+      url,
+      example: i === 2 ? needs[0] : null,
+    }));
+    for (const example of needs.slice(1)) {
+      jobs.push({ n: 3, url: jobs[2].url + example.id + '/', example });
+    }
     const logo = read('assets/favicon.svg').toString();
     for (const [variant, width, height] of variants) {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
       if (dir) mkdirSync(join(dir, variant), { recursive: true });
-      for (const [i, [, url]] of paper.guidelines.entries()) {
-        const n = i + 1;
-        const doc = new JSDOM(read(url.slice(1) + 'index.html')).window.document;
-        const card = info(n, doc.querySelector('#heading').textContent, variant === '9x16');
+      for (const [i, { n, url, example }] of jobs.entries()) {
+        const doc = new JSDOM(read(paper.guidelines[n - 1][1].slice(1) + 'index.html')).window.document;
+        const card = info(n, doc.querySelector('#heading').textContent, variant === '9x16', example);
         const title = card.title
           .replace(card.em, `<em>${card.em}</em>`)
           .replace('text tasks', 'text&nbsp;tasks')
@@ -559,23 +570,25 @@ async function render() {
           return [size, Math.round(a.offsetHeight - h.offsetHeight), conflicts];
         }, variant);
         if (result[0] < 44 || result[1] < 40 || result[2].length)
-          throw Error('Review card layout ' + variant + ' G' + n + ' ' + JSON.stringify(result));
-        console.log('Rendered ' + variant + ' G' + n);
+          throw Error('Review card layout ' + variant + ' ' + card.file + ' ' + JSON.stringify(result));
+        console.log('Rendered ' + variant + ' ' + card.file);
         const img = await page.screenshot({ type: 'png' });
         const name = variant === 'wide' ? card.file : card.file.replace('.png', '-' + variant + '.png');
         writeFileSync(join(root, 'assets', name), img);
         if (variant === 'wide') {
           manifest.push({
             number: n,
+            ...(example ? { example } : {}),
             alt: card.alt,
             url: 'https://llm-persona.github.io' + url,
             file: card.file,
           });
         } else manifest[i][variant] = name;
-        if (dir) writeFileSync(join(dir, variant, card.file), img);
+        if (dir && i < paper.guidelines.length) writeFileSync(join(dir, variant, card.file), img);
       }
       await page.close();
     }
+    manifest[2].alternates = manifest.splice(paper.guidelines.length);
     writeFileSync(join(__dirname, 'card-index.json'), JSON.stringify(manifest, null, 2) + '\n');
     if (dir) {
       writeFileSync(

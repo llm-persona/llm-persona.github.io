@@ -13,7 +13,7 @@
     ['Story', '9x16'],
   ];
   trigger.onclick = () => {
-    const card = window.guideCards[g];
+    const card = activeCard();
     const phone = matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches;
     let selected = phone ? 2 : 1;
     const dialog = document.createElement('dialog');
@@ -87,7 +87,8 @@
       request = new AbortController();
       const { signal } = request;
       const [label, key] = formats[selected];
-      const filename = `llm-persona-g${g}-${key}.png`;
+      const suffix = card.example ? '-' + card.example.id : '';
+      const filename = `llm-persona-g${g}${suffix}-${key}.png`;
       status.textContent = 'Loading image…';
       preview.hidden = send.hidden = true;
       save.removeAttribute('href');
