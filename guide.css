@@ -2688,7 +2688,7 @@ figcaption {
 }
 .metric-grid .main-metric {
   grid-column: 1 / -1;
-  background: var(--bg);
+  background: white;
   padding: 20px 24px;
 }
 .metric-grid figcaption, #overview-methods-title {
@@ -2706,12 +2706,6 @@ figcaption {
   gap: 18px;
   align-items: center;
   margin-bottom: 14px;
-}
-.main-metric figcaption::after {
-  content: '';
-  height: 1px;
-  background: #c6d6cf;
-  flex: 1;
 }
 .main-metric > svg.chart {
   width: 100%;
@@ -2816,7 +2810,7 @@ figcaption {
   .metric ul { column-gap: 11px; }
 }
 @container (max-width: 525px) {
-  .main-metric .broad, .main-metric figcaption::after { display: none; }
+  .main-metric .broad { display: none; }
   .main-metric .compact { display: block; }
   .main-metric figcaption { font-size: 1.11rem; }
 }

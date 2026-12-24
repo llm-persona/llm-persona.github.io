@@ -125,6 +125,7 @@ for (const [pathname, doc] of pages) {
 }
 // G3 has one search canonical and a static preview for every E1/E2 dataset.
 const g3 = require('./card-index.json')[2];
+assert.equal(g3.example.id, 'dark_patterns', 'G3 opens on the online shopping example');
 const examples = [g3, ...g3.alternates];
 const expected = require('./needs.cjs')(require('./cards.cjs').study);
 assert.deepEqual(examples.map(c => c.example), expected);
