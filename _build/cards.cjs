@@ -588,6 +588,7 @@ async function render() {
       }
       await page.close();
     }
+    await require('./grid.cjs')(browser, info);
     manifest[2].alternates = manifest.splice(paper.guidelines.length);
     writeFileSync(join(__dirname, 'card-index.json'), JSON.stringify(manifest, null, 2) + '\n');
     if (dir) {

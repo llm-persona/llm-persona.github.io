@@ -54,6 +54,11 @@ for (const url of routes) {
   } else {
     assert.equal(doc.querySelectorAll('[name=citation_title]').length, 0);
     if (pathname === '/') {
+      assert.ok(doc.querySelector('script[defer][src^="/share.js?"]'));
+      const share = JSON.parse(doc.querySelector('script:not([src])').textContent.split('window.guideShare = ')[1].slice(0,-1));
+      assert.equal(share.url, origin + '/');
+      const grid = readFileSync(join(root, new URL(share.image, origin).pathname));
+      assert.deepEqual([grid.readUInt32BE(16), grid.readUInt32BE(20)], [2160,3840]);
       assert.deepEqual([...doc.querySelectorAll('.guideline-row a')].map(a => a.pathname), paper.guidelines.map(g => g[1]));
     } else if (pathname === '/datasets/') {
       assert.equal(doc.querySelectorAll('.library-row .citation').length, 27);

@@ -28,7 +28,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <link rel="preload" href="/assets/distribution.svg" as="image" fetchpriority="high">
 
-    <link rel="preload" href="/guide.css?v=130ff558db" as="style">
+    <link rel="preload" href="/guide.css?v=d8aca0624e" as="style">
     <script>
         // Preserve links shared before the guide had separate pages.
         function followOldLink() {
@@ -37,7 +37,8 @@
           else if (location.hash === '#datasets') location.replace('/datasets/' + location.search);
         }
         followOldLink();
-        window.addEventListener('hashchange', followOldLink);</script>
+        window.addEventListener('hashchange', followOldLink);
+window.guideShare = {"url":"https://llm-persona.github.io/","image":"/assets/share-guidelines.png?v=df1dd79b69","icons":{"share-2":"\u003csvg class=\"lucide lucide-share-2\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003ccircle cx=\"18\" cy=\"5\" r=\"3\" />\u003ccircle cx=\"6\" cy=\"12\" r=\"3\" />\u003ccircle cx=\"18\" cy=\"19\" r=\"3\" />\u003cline x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" />\u003cline x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />\u003c/svg>","link":"\u003csvg class=\"lucide lucide-link\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\" />\u003cpath d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\" />\u003cpath d=\"m9 15 6-6\" />\u003c/svg>","copy":"\u003csvg class=\"lucide lucide-copy\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003crect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" />\u003cpath d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />\u003c/svg>","check":"\u003csvg class=\"lucide lucide-check\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"M20 6 9 17l-5-5\" />\u003c/svg>","download":"\u003csvg class=\"lucide lucide-download\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"M12 15V3\" />\u003cpath d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />\u003cpath d=\"m7 10 5 5 5-5\" />\u003c/svg>","x":"\u003csvg class=\"lucide lucide-x\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"M18 6 6 18\" />\u003cpath d=\"m6 6 12 12\" />\u003c/svg>"}};</script>
     <!-- Base, navigation and hero styles paint independently of the interactive guide. -->
     <style>
       @font-face {
@@ -489,7 +490,7 @@
             <img fetchpriority="high" src="/assets/distribution.svg" alt="" width="510" height="244">
           </div>
         </div>
-        <link rel="stylesheet" href="/guide.css?v=130ff558db">
+        <link rel="stylesheet" href="/guide.css?v=d8aca0624e">
         <div class="wrap landing-table">
           <table id="guideline-index" tabindex="-1">
             <caption class="sr">
@@ -598,4 +599,4 @@ copyButton.addEventListener('click', async () => {
     <!-- End Cloudflare Web Analytics -->
 
 
-</body></html>
+<script defer="" src="/share.js?v=09ad20e591"></script></body></html>

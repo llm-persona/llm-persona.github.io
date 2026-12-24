@@ -148,12 +148,13 @@ function results({dataGroups, groupData, catalog, cellText}, modelResults) {
 const template = read('_build/template.html').replace('<!-- Paper citation -->', citationHTML);
 const scripts = ['guide.js','data.js','datasets.js','methods.js','model-data.js'];
 const version = name => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);
+function imageURL(name) {
+  const bytes = readFileSync(join(root, 'assets', name));
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+  return '/assets/' + name + '?v=' + hash;
+}
 function shareData(card) {
-  const images = [card.file, card.square, card['9x16']].map(name => {
-    const bytes = readFileSync(join(root, 'assets', name));
-    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
-    return '/assets/' + name + '?v=' + hash;
-  });
+  const images = [card.file, card.square, card['9x16']].map(imageURL);
   return {url: card.url, alt: card.alt, images, example: card.example};
 }
 
@@ -253,10 +254,6 @@ function render(path, alternate) {
       }
       const image = origin + data.images[0];
       setup.textContent += '\nwindow.guideCards = ' + json({[n]: data}) + ';';
-      const share = doc.createElement('script');
-      share.defer = true;
-      share.src = '/share.js?v=' + version('share.js');
-      doc.body.append(share);
       for (const tag of doc.querySelectorAll('[property="og:image"], [name="twitter:image"]')) tag.content = image;
       for (const tag of doc.querySelectorAll('[property="og:image:alt"], [name="twitter:image:alt"]')) tag.content = card.alt;
     }
@@ -284,10 +281,22 @@ function render(path, alternate) {
       'Browse the datasets used in six experiments on LLM personas, with tasks, modalities, item counts, participant counts and sources.',
       null, Object.values(api.catalog).sort((a,b) => a.name.localeCompare(b.name, 'en')));
   } else {
+    // The homepage needs only the sharing icons, not the interactive guide bundle.
+    const icons = {};
+    for (const name of ['share-2','link','copy','check','download','x'])
+      icons[name] = run('icon')(name, name === 'x' ? 20 : 18);
+    const home = {url: origin + '/', image: imageURL('share-guidelines.png'), icons};
+    setup.textContent += '\nwindow.guideShare = ' + json(home) + ';';
     const subtitle = doc.querySelector('.hero p');
     subtitle.innerHTML = `<a href="/about/">${subtitle.innerHTML}</a>`;
     metadata(doc, path, doc.title, doc.querySelector('[name=description]').content, null,
       api.lessons.slice(1).map((lesson, i) => ({name: lesson[1], url: origin + paths[i+1]})));
+  }
+  if (path === '/' || (n > 0 && cardIndex)) {
+    const share = doc.createElement('script');
+    share.defer = true;
+    share.src = '/share.js?v=' + version('share.js');
+    doc.body.append(share);
   }
   $('study').remove();
   for (const a of doc.querySelectorAll('a[href^="#"]')) {

@@ -52,7 +52,7 @@
   letter-spacing: 0.01em;
 }
 .group a:hover,
-#share-open:hover,
+.share-trigger:hover,
 form button:hover {
   background: #f0f5f4;
   color: var(--teal);
@@ -87,7 +87,7 @@ article:focus {
   font-weight: 720;
   letter-spacing: -.025em;
 }
-#share-open,
+.share-trigger,
 form button {
   height: 39px;
   width: 39px;
@@ -2035,7 +2035,7 @@ figcaption {
 #column-head {
   display: contents;
 }
-:is(#value-mode, #result-mode) {
+:is(#value-mode, #result-mode, #share-mode) {
   display: flex;
   align-items: center;
   padding: 3px;
@@ -2043,7 +2043,7 @@ figcaption {
   border-radius: 10px;
   gap: 2px;
 }
-:is(#value-mode, #result-mode) button {
+:is(#value-mode, #result-mode, #share-mode) button {
   justify-content: center;
   min-height: 34px;
   padding: 4px 14px;
@@ -2052,12 +2052,12 @@ figcaption {
   font-size: 0.96rem;
   font-weight: 610;
 }
-:is(#value-mode, #result-mode) button:hover {
+:is(#value-mode, #result-mode, #share-mode) button:hover {
   color: var(--ink);
   background: white;
 }
-:is(#value-mode, #result-mode) [aria-pressed='true'],
-:is(#value-mode, #result-mode) [aria-pressed='true']:hover {
+:is(#value-mode, #result-mode, #share-mode) [aria-pressed='true'],
+:is(#value-mode, #result-mode, #share-mode) [aria-pressed='true']:hover {
   background: var(--ink);
   color: white;
 }
@@ -2559,7 +2559,7 @@ figcaption {
 }
 
 /* Guideline sharing */
-#share-open {
+.share-trigger {
   width: auto;
   border-radius: 24px;
   padding: 0 16px;
@@ -2650,8 +2650,8 @@ figcaption {
 }
 .share-actions > * { min-height: 46px; border: 1px solid #b1c8c3; }
 .share-actions button:hover, #copy-link:hover { background: #d3ebe7; }
-#save-card { background: var(--teal); color: white; border-color: var(--teal); }
-#save-card:hover { background: #104c4d; }
+#copy-text, #save-card { background: var(--teal); color: white; border-color: var(--teal); }
+#copy-text:hover, #save-card:hover { background: #104c4d; }
 #save-card:not([href]) { opacity: .55; cursor: default; }
 @media (max-width: 570px) {
   .share-preview[data-format="wide"] { height: min(44dvh, calc((94vw - 32px) * .525)); }
@@ -2828,4 +2828,49 @@ figcaption {
   #dataset-count { display: none; }
   .views { justify-content: space-between; gap: 6px; }
   .views a { font-size: .94rem; }
+}
+
+/* Share the full set from the homepage. */
+#share-all {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: clamp(8px, 1.4vw, 18px);
+  padding: 0 12px;
+  font-size: .96rem;
+}
+#share-mode { margin: 16px 0; }
+#share-mode button { flex: 1; min-height: 38px; transition: none; }
+#share-dialog #share-list, #share-mode ~ .share-preview {
+  flex: 0 1 min(58dvh, 570px);
+  min-height: 128px;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#share-list { padding: 0 4px; }
+#share-list h3 {
+  background: #edf4f2;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 7px;
+  margin: 0;
+}
+#share-list p {
+  display: grid;
+  grid-template-columns: 2.4em 1fr;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.42;
+  padding: 10px 12px;
+}
+#share-list p + p { border-top: 1px solid var(--line); }
+#share-list strong { color: var(--teal); }
+#share-mode ~ .share-preview { cursor: zoom-in; }
+#share-mode ~ .share-preview.enlarged {
+  display: block;
+  cursor: zoom-out;
+}
+.share-preview.enlarged img { width: 100%; max-height: none; }
+@media (max-width: 360px) {
+  #share-all { padding: 0 8px; gap: 4px; }
 }
