@@ -1,4 +1,4 @@
-// The canonical link always unfurls the wide card. Image actions use the selected PNG.
+// The canonical link advertises the wide card. Image actions use the selected PNG.
 (() => {
   const trigger = document.createElement('button');
   trigger.id = 'share-open';
@@ -12,9 +12,10 @@
     ['Square', '1080 × 1080', 'square'],
     ['Story', '1080 × 1920', '9x16'],
   ];
-  let selected = 0;
   trigger.onclick = () => {
     const card = window.guideCards[g];
+    const phone = matchMedia('(max-width: 600px), (pointer: coarse) and (max-height: 500px)').matches;
+    let selected = phone ? 2 : 1;
     const dialog = document.createElement('dialog');
     dialog.id = 'share-dialog';
     dialog.setAttribute('aria-labelledby', 'share-title');
@@ -25,18 +26,10 @@
         <input aria-label="Guideline link" readonly>
         <button id="copy-link">${icon('link', 18)} Copy link</button>
       </div>
-      <fieldset>
-        <legend class="sr">Card format</legend>
-        ${formats
-          .map(
-            ([label, size, key], i) => `
-          <label><input class="sr" type="radio" name="format" value="${i}" ${selected === i ? 'checked' : ''}>
-            <span><i class="shape-${key}"></i>${label}${i === 2 ? ' 9:16' : ''}</span>
-          </label>`,
-          )
-          .join('')}
-      </fieldset>
-      <div class="share-preview"><img hidden></div>
+      <button class="share-preview" type="button" aria-label="Show next card format" aria-describedby="share-description">
+        <img hidden alt="">
+      </button>
+      <span class="sr" id="share-description"></span>
       <div class="share-status" role="status"></div>
       <div class="share-actions">
         <button id="send-card" hidden></button>
@@ -49,7 +42,12 @@
     const status = dialog.querySelector('.share-status');
     const copyLink = $('copy-link');
     const preview = dialog.querySelector('img');
-    preview.alt = card.alt;
+    $('share-description').textContent = card.alt;
+    const stage = dialog.querySelector('.share-preview');
+    stage.onclick = () => {
+      selected = (selected + formats.length - 1) % formats.length;
+      loadCard();
+    };
     const save = $('save-card');
     const send = $('send-card');
     let url, request;
@@ -94,8 +92,8 @@
       preview.hidden = send.hidden = true;
       save.removeAttribute('href');
       save.download = filename;
-      const stage = dialog.querySelector('.share-preview');
       stage.dataset.format = key;
+      stage.setAttribute('aria-label', `${label} card. Show next format`);
       try {
         const response = await fetch(card.images[selected], { signal });
         if (!response.ok) throw Error();
@@ -132,10 +130,6 @@
         if (!signal.aborted) status.textContent = 'Image unavailable. Reopen to retry.';
       }
     }
-    dialog.querySelector('fieldset').onchange = (e) => {
-      selected = Number(e.target.value);
-      loadCard();
-    };
     dialog.showModal();
     loadCard();
   };

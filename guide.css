@@ -2627,7 +2627,7 @@ figcaption {
   letter-spacing: -.03em;
   margin: 0 0 14px;
 }
-.share-url, .share-actions, #share-dialog fieldset {
+.share-url, .share-actions {
   display: flex;
   gap: 8px;
 }
@@ -2645,19 +2645,10 @@ figcaption {
   font: 1rem var(--body);
   text-overflow: ellipsis;
 }
-#share-dialog fieldset {
-  min-width: 0;
-  border: 0;
-  background: #f0f4f3;
-  border-radius: 10px;
-  padding: 4px;
-  margin: 22px 0 16px;
-  gap: 2px;
-}
-#share-dialog label, .share-actions > * {
+.share-actions > * {
   flex: 1;
 }
-#share-dialog label span, #copy-link, .share-actions > * {
+#copy-link, .share-actions > * {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2669,34 +2660,19 @@ figcaption {
   border-radius: 7px;
   font-size: 1rem;
 }
-#share-dialog label span { color: var(--text); }
-#share-dialog label:hover span, #copy-link { background: var(--mint); }
-#copy-link { padding: 0 13px; }
-#share-dialog label input:checked + span {
-  color: var(--teal);
-  background: white;
-  box-shadow: 0 1px 5px #21353226;
-}
-#share-dialog label input:focus-visible + span {
-  outline: 3px solid var(--bronze);
-}
-#share-dialog label i {
-  border: 1.8px solid currentColor;
-  border-radius: 3px;
-  width: 16px;
-  height: 16px;
-}
-#share-dialog .shape-wide { width: 21px; height: 13px; }
-#share-dialog .shape-9x16 { width: 12px; height: 20px; }
+#copy-link { padding: 0 13px; background: var(--mint); }
 .share-preview {
+  margin-top: 20px;
+  width: 100%;
+  border-radius: 8px;
   min-height: 160px;
   grid-template: minmax(0,1fr) / minmax(0,1fr);
   height: min(44dvh, 292px);
   display: grid;
   place-items: center;
 }
-.share-preview[data-format="square"] { height: min(46dvh, 388px); }
-.share-preview[data-format="9x16"] { height: min(53dvh, 548px); }
+.share-preview[data-format="square"] { height: min(58dvh, 500px); }
+.share-preview[data-format="9x16"] { height: min(66dvh, 640px); }
 .share-preview img {
   display: block;
   width: auto;
@@ -2719,12 +2695,12 @@ figcaption {
 @media (max-width: 570px) {
   #ticks { display: none; }
   .share-preview[data-format="wide"] { height: min(44dvh, calc((94vw - 32px) * .525)); }
-  .share-preview[data-format="square"] { height: min(46dvh, 94vw - 32px); }
-  #share-dialog label span, .share-actions > * { gap: 5px; font-size: .95rem; }
+  .share-preview[data-format="square"] { height: min(58dvh, 94vw - 32px); }
+  .share-actions > * { gap: 5px; font-size: .95rem; }
 }
 @media (max-width: 395px) {
   #share-open { padding: 0 11px; }
-  #share-dialog label i, .share-actions svg { display: none; }
+  .share-actions svg { display: none; }
 }
 
 @media (max-width: 366px) {
@@ -2732,7 +2708,7 @@ figcaption {
   #share-open span { display: none; }
 }
 @media (max-height: 720px) {
-  #share-dialog fieldset { margin: 12px 0; }
+  .share-preview { margin-top: 12px; }
   #share-dialog .share-status { margin: 6px 0; }
   #share-title { margin-bottom: 8px; }
 }
