@@ -2683,7 +2683,7 @@ figcaption {
 }
 .share-status {
   text-align: center;
-  margin: 9px 0 16px;
+  margin: 10px 0;
   font-size: .96rem;
   color: var(--gray);
 }

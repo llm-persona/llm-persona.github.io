@@ -8,9 +8,9 @@
   $('prev').before(trigger);
 
   const formats = [
-    ['Wide', '1200 × 630', 'wide'],
-    ['Square', '1080 × 1080', 'square'],
-    ['Story', '1080 × 1920', '9x16'],
+    ['Wide', 'wide'],
+    ['Square', 'square'],
+    ['Story', '9x16'],
   ];
   trigger.onclick = () => {
     const card = window.guideCards[g];
@@ -86,7 +86,7 @@
       reset();
       request = new AbortController();
       const { signal } = request;
-      const [label, size, key] = formats[selected];
+      const [label, key] = formats[selected];
       const filename = `llm-persona-g${g}-${key}.png`;
       status.textContent = 'Loading image…';
       preview.hidden = send.hidden = true;
@@ -106,7 +106,7 @@
         if (signal.aborted) return;
         preview.hidden = false;
         save.href = url;
-        status.textContent = size + ' px';
+        status.textContent = '';
         // Prepare the file before the click so the system share sheet has user activation.
         const native = navigator.share && navigator.canShare?.({ files: [file] });
         if (!native && !(window.ClipboardItem && navigator.clipboard?.write)) return;
