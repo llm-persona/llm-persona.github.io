@@ -21,7 +21,10 @@ for (const url of routes) {
   assert.equal(doc.querySelectorAll('.page-links a').length, 4);
   assert.equal(doc.querySelectorAll('.page-links [aria-current="page"]').length, 1);
   assert.equal(doc.querySelector('a.paper').href, paper.paperURL);
-  if (pathname === '/') assert.equal(doc.querySelector('.hero p a').href, paper.paperURL);
+  if (pathname === '/') {
+    assert.equal(doc.querySelector('.hero p a'), null);
+    assert.equal(doc.querySelector('.hero p').textContent.trim().replace(/\s+/g, ' '), paper.title);
+  }
   assert.equal(doc.querySelector('#about').textContent, 'About');
   assert.equal(doc.querySelector('#about').pathname, '/about/');
   assert.equal(doc.querySelector('.credit'), null);
